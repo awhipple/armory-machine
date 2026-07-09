@@ -6,6 +6,7 @@ apk/
 extracted/
 decompiled/
 unity-project/
+derived/
 
 # tooling
 tools/
