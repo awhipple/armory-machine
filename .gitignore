@@ -1,0 +1,11 @@
+# Nothing derived from the original binary is tracked. All of it is Uken /
+# Daybreak's copyrighted work, and the exported CONSTANTS.asset additionally
+# contains their live analytics API keys. Everything here is reproducible
+# from `rebuild.sh`.
+apk/
+extracted/
+decompiled/
+unity-project/
+
+# tooling
+tools/
