@@ -22,6 +22,9 @@ if [[ ${1:-} == --fresh || ! -d $WORK ]]; then
   rm -rf "$WORK"; cp -a "$SRC" "$WORK"
 fi
 
+echo "==> patching removed-API calls"
+"$ROOT/scripts/patch_project.sh"
+
 echo "==> importing (this can take several minutes on first run)"
 # -quit makes Unity exit once the import + compile settles.
 xvfb-run -a "$UNITY" \
