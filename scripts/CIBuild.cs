@@ -28,7 +28,9 @@ public static class CIBuild
         // static files, so use gzip (Unity emits a fallback decompressor for it).
         PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
         PlayerSettings.WebGL.decompressionFallback = true;
-        PlayerSettings.WebGL.template = "PROJECT:Default";
+        // APPLICATION: = Unity's built-in templates. PROJECT: would look in
+        // Assets/WebGLTemplates/, which this project doesn't have.
+        PlayerSettings.WebGL.template = "APPLICATION:Default";
         PlayerSettings.runInBackground = true;
 
         var opts = new BuildPlayerOptions
