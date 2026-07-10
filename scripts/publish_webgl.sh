@@ -34,6 +34,7 @@ cp "$ICONS/icon-192.png" "$ICONS/icon-512.png" "$ICONS/apple-touch-icon.png" "$D
 
 cat > "$DST/manifest.webmanifest" <<'JSON'
 {
+  "id": "/armory/",
   "name": "Armory & Machine",
   "short_name": "Armory & Machine",
   "description": "A machine sits alone in the darkness. It is warm.",
