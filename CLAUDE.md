@@ -384,6 +384,18 @@ Served as a **static app**: one entry in `gateway/static_apps.py` (gitignored),
 - The `armory` key won't be in `app_access.json` until granted; navigate to the
   URL directly, or use Dev mode on `/admin`.
 
+**Build caching.** The gateway serves static code assets `no-store`, so without
+help this ~19 MB of wasm+data would re-download (and the wasm recompile) on
+*every* open. `publish_webgl.sh` stamps each heavy Build URL with a per-file
+content hash (`webgl.wasm.unityweb?v=<hash>`), and the gateway serves any
+`?v=`-stamped asset `immutable` (see `dojo/gateway/CLAUDE.md` → `static_files.py`).
+So a repeat open re-downloads **only the files that changed since last visit**,
+and Chrome reuses the compiled wasm. `index.html` stays `no-store`, so it always
+carries the current hashes — publishing a new build is picked up immediately, with
+no stale-cache risk (a changed file is a different URL). What this does *not*
+remove is the engine boot itself (unpacking `.data` into the heap, building the
+scene) — that is inherent to WebGL and runs every open regardless.
+
 Read `~/projects/dojo/gateway/CLAUDE.md` before touching the gateway.
 
 ---

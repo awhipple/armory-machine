@@ -35,11 +35,32 @@ cp "$ICONS/icon-192.png" "$ICONS/icon-512.png" "$ICONS/apple-touch-icon.png" "$D
 
 # --- head injection ---------------------------------------------------------
 python3 - "$DST/index.html" <<'PY'
-import pathlib, re, sys
+import hashlib, pathlib, re, sys
 p = pathlib.Path(sys.argv[1]); t = p.read_text()
+build = p.parent / "Build"
 
 # Title only. NOT the loader's productName -- that would move persistentDataPath.
 t = re.sub(r'<title>[^<]*</title>', '<title>Armory &amp; Machine</title>', t, count=1)
+
+# Cache-bust the heavy Build files with a PER-FILE content hash. The gateway
+# serves any `?v=`-stamped asset `immutable` (static_files.serve_static), so the
+# ~19 MB of wasm+data stops re-downloading on every open: an unchanged file keeps
+# its URL and is served from cache, and only a file that actually changed since
+# the last build gets a new URL and is re-fetched. index.html itself stays
+# `no-store`, so it always carries the current hashes. Immune to CF stuck-cache
+# by construction -- a changed file is a different URL. Loader builds each URL as
+# `buildUrl + "/<name>"`, so we stamp the string literal.
+for name in ("webgl.loader.js", "webgl.data.unityweb",
+             "webgl.framework.js.unityweb", "webgl.wasm.unityweb"):
+    f = build / name
+    if not f.is_file():
+        continue
+    ver = hashlib.sha256(f.read_bytes()).hexdigest()[:12]
+    lit = f'"/{name}"'
+    stamped = f'"/{name}?v={ver}"'
+    if lit in t:
+        t = t.replace(lit, stamped, 1)
+    print(f"  versioned {name} -> ?v={ver}")
 
 # Favicon + theme only. NO manifest link and NO apple-mobile-* meta here: the
 # dojo's installable-apps feature (/admin/apps) mints this app its own subdomain
