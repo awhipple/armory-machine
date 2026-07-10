@@ -1,17 +1,27 @@
-// Stand-in for a shader AssetRipper could not export (its free edition emits
-// opaque stubs; ShaderExportMode:Decompile is a premium feature). The original
-// effect is unrecoverable -- its Properties block carried no custom inputs, so
-// the logic lived in UVs, vertex data and _Time.
+// Reconstruction of Unlit/EndBattleMosaic -- the block-dissolve wipe at the end of
+// combat. AssetRipper's free edition exports only opaque stubs, but
+// BattleEndOverlayView.cs pins the contract precisely:
 //
-// This restores correct UI semantics: alpha blend + vertex-color tint. Text
-// becomes legible, quads take their real colors, and Image.fillAmount-driven
-// bars work because that fill is geometry, not shader.
+//     const float MAX_DIVISION_FACTOR = 300f;
+//     overlayImage.material.SetFloat("_MosaicDivisionFactor", 300f);    // on start
+//     float divisionFactor = (1f - animationCurve.Evaluate(t)) * 300f;  // each frame
+//
+// So the property is BOTH the cell count and the progress: it runs 300 -> 0, and
+// coverage is recoverable as (1 - factor/300). The graphic is a sprite-less,
+// texture-less quad whose vertex colour is (0,0,0,1) -- here the colour really IS
+// a colour, unlike StaticShader where it was a parameter.
+//
+// Cells flip opaque once their per-cell hash falls under coverage, so the screen
+// dissolves to black in blocks that grow as the factor falls. The flat stand-in
+// ignored the property and painted solid black: a hard cut, not a wipe.
 Shader "Unlit/EndBattleMosaic"
 {
 	Properties
 	{
 		[PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
 		_Color ("Tint", Color) = (1,1,1,1)
+
+		_MosaicDivisionFactor ("Mosaic Division Factor", Float) = 300
 
 		_StencilComp ("Stencil Comparison", Float) = 8
 		_Stencil ("Stencil ID", Float) = 0
@@ -24,14 +34,7 @@ Shader "Unlit/EndBattleMosaic"
 
 	SubShader
 	{
-		Tags
-		{
-			"Queue" = "Transparent"
-			"IgnoreProjector" = "True"
-			"RenderType" = "Transparent"
-			"PreviewType" = "Plane"
-			"CanUseSpriteAtlas" = "True"
-		}
+		Tags { "Queue"="Transparent" "IgnoreProjector"="True" "RenderType"="Transparent" "PreviewType"="Plane" "CanUseSpriteAtlas"="True" }
 
 		Stencil
 		{
@@ -56,7 +59,6 @@ Shader "Unlit/EndBattleMosaic"
 			#pragma vertex vert
 			#pragma fragment frag
 			#pragma target 2.0
-
 			#include "UnityCG.cginc"
 
 			struct appdata_t
@@ -78,6 +80,7 @@ Shader "Unlit/EndBattleMosaic"
 			sampler2D _MainTex;
 			float4 _MainTex_ST;
 			fixed4 _Color;
+			float _MosaicDivisionFactor;
 
 			v2f vert(appdata_t v)
 			{
@@ -90,9 +93,25 @@ Shader "Unlit/EndBattleMosaic"
 				return OUT;
 			}
 
+			float hash(float2 p)
+			{
+				return frac(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453);
+			}
+
 			fixed4 frag(v2f IN) : SV_Target
 			{
-				return tex2D(_MainTex, IN.texcoord) * IN.color;
+				float factor   = clamp(_MosaicDivisionFactor, 1.0, 300.0);
+				float coverage = saturate(1.0 - factor / 300.0);
+
+				float2 cell = floor(IN.texcoord * factor);
+				float r = hash(cell);
+
+				// softened so the dissolve reads as a wipe, not a strobe
+				float a = smoothstep(r - 0.06, r + 0.06, coverage);
+
+				fixed4 c = IN.color;
+				c.a *= a;
+				return c;
 			}
 		ENDCG
 		}

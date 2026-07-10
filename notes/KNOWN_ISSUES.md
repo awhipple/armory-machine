@@ -120,38 +120,34 @@ placeholders.
 
 ---
 
-## 🔴 OPEN: combat transitions are a hard black cut, not a mosaic wipe
+## ✅ FIXED: combat transitions (were a hard black cut)
 
-**Symptom.** Starting combat and finishing combat both black the screen for a
-moment while sound effects play. Art that should appear there doesn't.
+**End of combat.** `BattleEndOverlayView` animates `_MosaicDivisionFactor` from
+300 down: `divisionFactor = (1 - animationCurve.Evaluate(t)) * 300`. The property
+is therefore BOTH the cell count and the progress — coverage is recoverable as
+`1 - factor/300`. `Unlit/EndBattleMosaic` now implements a block dissolve on that
+contract: per-cell hash flips opaque as coverage grows, blocks growing as the
+factor falls. The stand-in had ignored the property and painted flat black.
 
-**Cause.** `BattleEndOverlayView` drives a shader property:
+Note the quad is sprite-less and texture-less with vertex colour `(0,0,0,1)` —
+here the colour genuinely IS a colour, unlike `StaticShader` where the vertex
+colour was a shader parameter. Don't confuse the two.
 
-```csharp
-overlayImage.material.SetFloat("_MosaicDivisionFactor", 300f);   // then animates it down
-```
+**Start of combat.** `BattleTransitionOverlayView.StartTransition()` activates
+`overlay` but never resets its alpha, and the scene serializes it `(0,0,0,1)` —
+opaque black over the whole VS/countdown sequence. The Animators *do* run (their
+animation events fire `CountdownChime` / `TextWoosh` / `TextCrash`, which is why
+Aaron heard the countdown over a black screen), so only an Animator curve could
+have made it transparent, and none does after the export.
 
-That's `Unlit/EndBattleMosaic`, one of the neutral stand-ins. Its graphic is a
-`BG` Image with **no sprite, no bound `_MainTex`, and color `(0,0,0,1)`** — so
-the original generated a pixelated block wipe procedurally from the division
-factor (300 = fine cells; smaller = chunkier). The stand-in ignores the property
-and paints a flat black rectangle. Hence: hard cut to black instead of a wipe.
-
-The **start**-of-combat transition is `BattleTransitionOverlayView` — `Animator`s
-named `versusAnimator` / `incomingAnimator` over an `Overlay` Image `(0,0,0,1)`
-on the default material, plus a white `VersusText`. It sets no shader properties,
-so if the "VS / INCOMING" art doesn't appear the suspects are (a) the same black
-overlay never becoming transparent, or (b) an exported `AnimationClip` not driving
-`m_Color.a`. **Not yet investigated.** 30 clips and 44 AnimatorControllers did
-export.
-
-**To fix the mosaic** you'd author a procedural block dissolve keyed on
-`_MosaicDivisionFactor`, ignoring the vertex RGB (it's a parameter, not a colour —
-same trap as `StaticShader`). That is authorship, not restoration.
+The code's own logic settles it: `FadeOutOverlay()` sets `overlay.color =
+Color.black` **before** fading out, which is only meaningful if the overlay was
+transparent during the transition. `patch_project.sh` now starts it transparent.
+`raycastTarget` stays true, so double-tap-to-skip still works.
 
 ---
 
-## ✅ FIXED in this pass: combat cooldown had no visual
+## ✅ FIXED: combat cooldown had no visual
 
 `BattleFillTimer` drives the skill-button cooldown entirely through shader
 properties, on materials `TimerMaterial.fillTimer` / `TimerMaterial.circularTimer`:
@@ -172,12 +168,18 @@ against that exact contract. Both are in `gen_ui_shaders.py`'s `SKIP` set.
 > `_LightColor` ×6 (JobLight/TitleLight), `_MosaicDivisionFactor` ×3,
 > `_InvertFill` ×3, `_Animate` ×3 (boost button/bar), `_FillAxis` ×2,
 > `_CompletionPercentage` ×2, `_FillComplete` ×1, `_CurrentScale` ×1.
-> The ones still unimplemented are `_LightColor`, `_Animate`, `_CurrentScale` and
-> `_MosaicDivisionFactor` — each is a stand-in silently swallowing its input.
+> Still unimplemented: **`_LightColor`** (job lights, and the glowing red **O** on
+> the title screen), **`_Animate`** (boost button + bar), **`_CurrentScale`**.
+> Each is a stand-in silently swallowing its input. `_MosaicDivisionFactor`,
+> `_CompletionPercentage`, `_FillComplete`, `_InvertFill` and `_FillAxis` are done.
+>
+> **This grep is the tool:** any `material.SetFloat/SetInt` whose property is
+> absent from the shader is a silent no-op, and a visual you will eventually
+> notice missing.
 
 ---
 
-## 🟡 Fidelity ceiling: 10 shaders are stand-ins, not reconstructions
+## 🟡 Fidelity ceiling: 9 shaders are stand-ins, not reconstructions
 
 AssetRipper's free edition exports only opaque stubs (`ShaderExportMode:
 Decompile` is premium). Every stub's `Properties` block carried **no custom
@@ -188,9 +190,10 @@ inputs**, so the original effects lived entirely in UV math, vertex data and
 - `Unlit/StaticShader` — hand-written **reconstruction** (animated monochrome
   noise). Authorship, not restoration. Aaron approved provisionally; the fallback
   if it distracts is to make those quads match the background.
-- `Unlit/FillTimerShader`, `Unlit/CircularTimerShader` — reconstructed against the
-  exact property contract `BattleFillTimer.cs` drives. Not guesses.
-- The other 10 — neutral stand-ins with correct UI semantics and no effect.
+- `Unlit/FillTimerShader`, `Unlit/CircularTimerShader`, `Unlit/EndBattleMosaic` —
+  reconstructed against the exact property contracts `BattleFillTimer.cs` and
+  `BattleEndOverlayView.cs` drive. Not guesses.
+- The other 9 — neutral stand-ins with correct UI semantics and no effect.
 
 **How to tell a stand-in is silently swallowing input:** grep the C# for
 `material.SetFloat/SetInt` and check the property exists in the shader. That is

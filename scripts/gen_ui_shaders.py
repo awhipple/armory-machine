@@ -32,6 +32,7 @@ SKIP = {
     "Unlit_StaticShader.shader",
     "Unlit_FillTimerShader.shader",
     "Unlit_CircularTimerShader.shader",
+    "Unlit_EndBattleMosaic.shader",
 }
 
 TEMPLATE = '''// Stand-in for a shader AssetRipper could not export (its free edition emits

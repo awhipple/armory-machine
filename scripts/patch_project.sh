@@ -246,6 +246,22 @@ patch("Main.cs",
       "\t\t\tcomponent.matchWidthOrHeight = 0.6f;",
       "\t\t\tcomponent.matchWidthOrHeight = 1f;",
       "wide screens scale by height (was 0.6, clipped 37% at 16:9)")
+
+# 8. Start-of-combat transition rendered as a plain black screen. StartTransition()
+#    activates `overlay` but never resets its alpha, and the scene serializes it as
+#    (0,0,0,1) -- opaque black over the whole VS/countdown sequence. The Animators
+#    do run (their animation events fire the countdown chimes), so only an Animator
+#    curve could have made it transparent, and none does after the export.
+#
+#    The code's own intent settles it: FadeOutOverlay() explicitly sets
+#    overlay.color = Color.black BEFORE fading out, which is only meaningful if the
+#    overlay was transparent during the transition. So start it transparent.
+#    raycastTarget stays true, so tap-to-skip still works.
+patch("BattleTransitionOverlayView.cs",
+      "\t\tbackground.color = new Color(0f, 0f, 0f, 0f);",
+      "\t\tbackground.color = new Color(0f, 0f, 0f, 0f);\n"
+      "\t\toverlay.color = new Color(0f, 0f, 0f, 0f);",
+      "start-of-combat overlay begins transparent (was opaque black)")
 PY
 
 echo "patch complete"
