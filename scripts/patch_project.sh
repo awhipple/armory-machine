@@ -43,6 +43,23 @@ mkdir -p "$WORK/Assets/Plugins/WebGL"
 cp "$ROOT/scripts/webgl/DojoSave.jslib" "$WORK/Assets/Plugins/WebGL/DojoSave.jslib"
 echo "  plugin: DojoSave.jslib"
 
+# --- mouse wheel ------------------------------------------------------------
+# All five ScrollRects ship Unity's default m_ScrollSensitivity: 1. The game was
+# only ever driven by finger drags, so nobody noticed the wheel crawls. This
+# affects the WHEEL ONLY -- drag/touch scrolling is untouched.
+python3 - "$WORK/Assets/Scenes" <<'PY'
+import pathlib, re, sys
+SENS = 30
+n = 0
+for scene in pathlib.Path(sys.argv[1]).glob('*.unity'):
+    t = scene.read_text(errors='ignore')
+    new, k = re.subn(r'm_ScrollSensitivity: 1(?!\d)', f'm_ScrollSensitivity: {SENS}', t)
+    if k:
+        scene.write_text(new); n += k
+print(f"  scroll: raised {n} ScrollRect sensitivity 1 -> {SENS} (mouse wheel only)" if n
+      else "  scroll: already patched")
+PY
+
 # --- shaders ---------------------------------------------------------------
 # AssetRipper's free edition exports every shader as a "//DummyShaderTextExporter"
 # stub: opaque, untinted, no blending. FastUIMaterial (-> UI/Fast-Default) backs
