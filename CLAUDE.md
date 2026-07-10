@@ -1,0 +1,341 @@
+# armory-machine — agent quick-orient
+
+Reviving **Armory & Machine**, a 2017 idle game by Daybreak Industries (a Uken
+Games label), as a browser build served from Aaron's dojo.
+
+Read this before touching anything. `notes/SCOPE.md` has the original recovery
+audit; `notes/GAMEPLAY.md` has the simulation model. This file is the map.
+
+---
+
+## What this project is
+
+The game (`com.uken.armory` v1.2, versionCode 21) was **delisted from Google Play
+on 2023-09-26**, six years after its last update. It also cannot install on a
+modern phone: the APK ships `armeabi-v7a` + `x86` native libs and **no
+`arm64-v8a`**, and the Pixel 7 generation onward (Tensor G2, incl. Pixel Fold) is
+64-bit-only. Aaron owns the game and wants to play it again.
+
+We recovered it from the Internet Archive's copy of the APK, decompiled it,
+imported it into Unity 6, fixed what a browser broke, and now serve it at
+`dojo.whipple.ninja/armory`.
+
+**Status: playable.** Boots, renders, simulates the original economy, saves
+persist across reloads.
+
+### Why this was even possible
+
+Three things, all of which were in doubt at the start:
+
+1. **Mono scripting backend, not IL2CPP** — `Assembly-CSharp.dll` decompiles to
+   near-original C#.
+2. **Not obfuscated** — real class, method and field names throughout.
+3. **No backend.** The only network code was the Adjust SDK and analytics posts
+   to `events.uken.com`. Saves are local disk.
+
+Point 3 is the whole ballgame. It's exactly what **Armory & Machine 2** lacked —
+that game's servers went down 2022-04-04 and it can't get past its login screen.
+
+### Legal posture
+
+We're rebuilding an abandoned, delisted app from a publicly archived binary. For
+personal use this is uncontroversial. **The code, art, audio and story are
+Uken/Daybreak's.** `/armory` sits behind Cloudflare Access — a private whitelist,
+not a re-release. A public release needs their permission regardless of being
+free. Aaron's stance: don't contact them until we know it works.
+
+**Nothing derived from the binary is tracked in git.** Not the APK, not the
+decompiled C#, not the extracted assets, not the build. `rebuild.sh` regenerates
+all of it from the Archive. Keep it that way.
+
+---
+
+## The pipeline
+
+Four scripts, in order. Each is idempotent and safe to re-run.
+
+```bash
+./rebuild.sh                  # APK from Internet Archive -> decompiled/ + unity-project/
+./scripts/unity_import.sh     # copy to unity-work/, patch, import into Unity 6 (compile check)
+./scripts/unity_build_webgl.sh   # -> unity-work/build/webgl
+./scripts/publish_webgl.sh    # -> dist/webgl, which the gateway serves
+```
+
+`unity_import.sh --fresh` discards `unity-work/` and re-copies from the pristine
+export. Do that if the working copy gets into a weird state; it costs a full
+(slow) reimport.
+
+### What each directory is
+
+| Path | Tracked | What |
+|---|---|---|
+| `apk/` | no | the archived APK, sha-pinned (`notes/apk.sha256`) |
+| `extracted/` | no | managed assemblies pulled out of the APK |
+| `decompiled/` | no | ILSpy output. **Read-only reference.** 354 files, ~29.7k lines |
+| `unity-project/` | no | AssetRipper's pristine export. **Never edit.** |
+| `unity-work/` | no | the working copy Unity builds. Patched, disposable |
+| `derived/` | no | `extract_data.py` output: the game database as JSON |
+| `dist/webgl` | no | the published build; gateway mount root |
+| `scripts/` | **yes** | the pipeline |
+| `notes/` | **yes** | SCOPE.md, GAMEPLAY.md (logs are gitignored) |
+
+`patch_project.sh` is the single place all source modifications live. It runs
+from `unity_import.sh` after the fresh copy. **Never hand-edit `unity-work/` and
+expect it to survive** — put the change in `patch_project.sh`.
+
+---
+
+## Toolchain (already installed on this box)
+
+- **.NET SDK 8.0** (apt) + **ilspycmd 9.1.0.7988** (`~/.dotnet/tools`).
+  ilspycmd 8.x targets net6 and will fail; pin 9.x.
+- **AssetRipper 1.3.14** — a local web app, not a CLI. Start it headless
+  (`--headless --port 9111`), drive it over HTTP (`POST /LoadFile`,
+  `POST /Export/UnityProject`); it has an `/openapi.json`.
+- **Unity 6000.0.79f1** with the **WebGL module**, at
+  `~/Unity/Hub/Editor/6000.0.79f1/Editor/Unity`. ~14 GB.
+- **Unity Personal license, activated.** Free under a $200k trailing-12-month
+  threshold. Entitlement lives at
+  `~/.config/unity3d/Unity/licenses/UnityEntitlementLicense.xml` and includes
+  `com.unity.editor.headless`.
+
+### Unity gotchas, learned the hard way
+
+- **Everything runs headless**: `xvfb-run -a Unity -batchmode -nographics -quit`.
+  No desktop needed.
+- **Manual (.alf/.ulf) activation is dead for Personal licenses**, and
+  `-username`/`-password` is Pro-only. Personal can only be activated by signing
+  in to the Unity Hub GUI **on this machine**. Copying a Windows-activated
+  `.ulf` in doesn't work either — Unity binds it to the hostname.
+  If the license ever lapses: launch `~/unity-tools/launch-hub-gui.sh` (renders on
+  Aaron's Windows desktop via WSLg), click Sign in, and because the Linux Hub
+  can't handle its own `unityhub://` redirect, have him paste the blank
+  redirect page's URL back so you can run `unityhub "unityhub://..."`.
+- Builds: **first WebGL build ~8 min** (IL2CPP + Emscripten). Incremental
+  shader-only rebuilds are **~10 s**.
+- `unity_build_webgl.sh` gates its artifact report on the exit code. A stale
+  `build/webgl` dir otherwise reads as success.
+- `UNITY_BUILD_DEV=1 ./scripts/unity_build_webgl.sh` produces a development build
+  (`FullWithStacktrace`) into `build/webgl-dev`. **A release WebGL build reports
+  an unhandled managed exception as literally `undefined`.** When something dies
+  at runtime with no message, build dev and read the real exception. This is the
+  single most useful debugging move in this project.
+
+---
+
+## The five things a browser broke
+
+All fixed in `patch_project.sh`. The platform ones are `#if`-guarded rather than
+deleted, so **the same source still builds a correct Android APK**.
+
+1. `UnityEngine.Analytics.SetUserId` was removed by Unity. Six calls, deleted.
+2. `OSCHandler.Init()` opens a `UdpClient` to `127.0.0.1:6666` (Opencoding's
+   remote debug console). **WebGL has no sockets.** → `#if !UNITY_WEBGL`.
+3. `AudioController.Start()` calls `AndroidNativeAudio.makePool()`, a JNI plugin.
+   → `#if UNITY_ANDROID && !UNITY_EDITOR`. Skipping it also leaves
+   `androidSoundIds` empty, which is exactly what `PlaySound()` checks before
+   routing to native audio — so sound falls back to Unity's `AudioSource` and
+   still works.
+4. `SimpleCrossPromo.Advertisement.Initialize()` throws *"Platform not supported:
+   WebGLPlayer"*. Deleted along with all monetization (below).
+5. **The subtle one.** `Main.InitializeAnalog()` constructs an `EventContext`;
+   its ctor reads `Uken.Core.Device.UserAgent`; `Device.Native` unconditionally
+   does `new NativeAndroid()` → JNI → throws. So even though the original devs
+   had already disabled analytics (`analog.Enabled = false`), merely *building*
+   the context was fatal. `InitializeAnalog()` is now one line (the
+   `UkenSubroutineController` the game actually uses).
+
+### Ads and analytics are gone — keep them gone
+
+`AdsController` and `AnalyticsController` are no-op stubs (`scripts/stubs/`).
+With the last references dropped we deleted the `SimpleCrossPromo` sources,
+`UnityEngine.Advertisements.Android.dll`, `com/adjust/sdk/`, Adjust's
+`ExampleGUI`, and `Main.ShowSCPAd()`. `Main.unity`'s `SimpleCrossPromo`
+GameObject now holds missing scripts, which Unity doesn't run. `CIBuild.cs` also
+disables Unity's own crash reporting, analytics and performance reporting.
+
+**`JobData.isAdJob` rewards are granted immediately** rather than gated on a
+rewarded video. The ad was the monetization, not the content. Aaron approved;
+`scripts/stubs/AdsController.cs` is a two-line change if he changes his mind.
+
+For the record: Uken's API keys do **not** appear in the build, and the Analog
+pipeline was already dead (`analog.Enabled = false`).
+
+---
+
+## Shaders — the big fidelity caveat
+
+**AssetRipper's free edition cannot export shaders.** `ShaderExportMode:
+Decompile` is a premium feature; the free tier emits `//DummyShaderTextExporter`
+stubs — opaque, no alpha blend, no vertex-color tint, no stencil.
+
+This game's UI is mostly plain quads whose color comes from **vertex tint**, and
+`FastUIMaterial` (→ `UI/Fast-Default`) backs **234 of the 267** custom-material
+graphics in `Main.unity`. So the stub grayed out the entire game while leaving
+layout, hit-targets, audio and text intact. Every one of the 15 shaders is a stub
+in the export.
+
+`scripts/shaders/` holds our replacements. `patch_project.sh` copies them over
+the export **in place, reusing the existing `.meta`**, so material GUID
+references keep resolving.
+
+- **`UI_Fast-Default.shader`** — hand-written, standard Unity UI semantics.
+  The single most important file in the project's appearance.
+- **`Unlit_StaticShader.shader`** — hand-written **reconstruction**: animated
+  monochrome noise. Six graphics use `StaticMaterial` with no sprite and no C#
+  driving them; their vertex colors (`4x black@a=0.697`, `2x pure red@a=1`) are
+  shader *parameters*, not colors. A flat stand-in painted two solid red squares
+  in the upgrade row. This one is **authorship, not restoration.**
+- **The other 12** — generated by `scripts/gen_ui_shaders.py` from the pristine
+  export's real shader names. They are neutral stand-ins: correct UI semantics,
+  none of the original effect.
+
+⚠️ **`gen_ui_shaders.py` has a `SKIP` set** (`UI_Fast-Default`,
+`Unlit_StaticShader`, `UI_Particles_Hidden`). Re-running it must not clobber the
+hand-written files. `UI_Particles_Hidden` is meant to draw nothing; its stub is
+harmless.
+
+**What's permanently lost:** the bespoke motion — the circular timer's arc sweep,
+the title's red halo glow (visible in the store screenshot), the flip-text
+digit animation. Every stub's `Properties` block carried *no custom inputs*, so
+those effects lived entirely in UV math, vertex data and `_Time`. Nothing
+survives to rebuild them from. Reimplementing is authorship. Aaron's bar is
+**"recognizable and natural,"** not pixel-perfect — check with him before
+inventing.
+
+---
+
+## Save persistence (browser-specific)
+
+`SaveManager` writes `GameSave.bin` + `BackupGameSave.bin` via `BinaryFormatter`
+into `Application.persistentDataPath`. In WebGL that's an in-memory Emscripten FS
+mirrored to IndexedDB **only when `FS.syncfs()` runs**. Unity does that for
+`PlayerPrefs` and never for raw `File.*` writes, and its flush-on-quit is useless
+because `OnApplicationQuit` doesn't fire on tab close.
+
+- `scripts/webgl/DojoSave.jslib` exposes `DojoSyncFS()` and `DojoPersistRequest()`.
+- `SaveManager` calls `DojoSyncFS()` after every successful write (WebGL only).
+- `Main.Awake` calls `SaveManager.RequestPersistentStorage()`.
+
+**Offline-progress fix.** `pausedDateTime` was stamped only in
+`OnApplicationPause`/`OnApplicationQuit`. Since quit never fires in a browser, a
+stale stamp made `UpdateJobsForPausedTime()` re-credit time the player spent
+*actively playing* as though they'd been away. It's now stamped on **every save**,
+bounding the error to one autosave interval (60 s).
+
+⚠️ **IndexedDB is origin-scoped.** `dojo.whipple.ninja/armory` and a future
+`armory.whipple.ninja` PWA subdomain are different origins with different saves.
+Promoting this to an installable app would appear to wipe progress. Decide which
+origin is canonical before anyone sinks hours into a save.
+
+`navigator.storage.persist()` returns `false` on a low-engagement profile. Not a
+daily concern; it's eviction insurance.
+
+---
+
+## Verification — and its hard limit
+
+`node scripts/webgl_console.mjs <build-dir> [seconds]` serves a build to headless
+Chromium (SwiftShader) and dumps the console. This reproduces **runtime errors**
+faithfully and is how every crash in this project was found. Use it before asking
+Aaron to look.
+
+🚫 **SwiftShader will not render this game's UI.** Headless screenshots come back
+blank or nearly so. **You cannot verify appearance yourself. Aaron is the only
+instrument for visuals.** Do not claim a visual fix works because a build
+succeeded — describe what should change and ask.
+
+Playwright lives at `~/projects/dojo/gateway/.verify-tools`.
+
+Save persistence is testable end-to-end: launch a *persistent* browser profile,
+wait past the 60 s autosave, reload, and assert the log contains neither
+`Save file could not be found` nor `Generating New User`.
+
+---
+
+## Dojo wiring
+
+Served as a **static app**: one entry in `gateway/static_apps.py` (gitignored),
+`mount: /armory`, `root: ~/projects/armory-machine/dist/webgl`, `icon: cog`.
+
+- Static apps are read at **import time**, so adding one **requires a gateway
+  restart** — `~/projects/dojo/gateway/restart.sh`, then `smoke.sh`. (Sandbox
+  apps are hot-read from a JSON registry; static apps are not.)
+- No `gateway.py` edit needed. Routing, index tile and per-user access key are
+  all derived from that one dict.
+- `dist/` is a *published copy*, not a checkout — `unity-work/` is disposable, so
+  never point the mount at it.
+- The `armory` key won't be in `app_access.json` until granted; navigate to the
+  URL directly, or use Dev mode on `/admin`.
+
+Read `~/projects/dojo/gateway/CLAUDE.md` before touching the gateway.
+
+---
+
+## Reference material
+
+Ground truth for what the game *should* look like — the original Play listing
+screenshots, archived alongside the APK:
+
+- `C:\Users\Aaron\Desktop\armory-reference\title_screen.png` — black, logo, a
+  **glowing red O** (that's `TitleLightShader`, now a neutral stand-in).
+- `C:\Users\Aaron\Desktop\armory-reference\gameplay_early.jpg` — the exact early
+  state: dark `Heat` button, `5/15` bar, white `ENABLE AUTOMATION` button with a
+  border, dark top bar with flame/fuel/trophy tabs and a `5/5` wrench, dark `LOG`
+  panel with white caps text.
+
+The **light-gray body is correct**, not a bug. White buttons with dark text are
+the real style. Only two usable screenshots survive; there is no reference for
+the mid/late game. A gameplay video on YouTube, or sideloading the original APK
+onto any pre-Pixel-7 Android device, would give a live oracle.
+
+Archive item: `https://archive.org/details/apk_com.uken.armory`
+
+---
+
+## Things that look like bugs and aren't
+
+- **The log screen hides old entries until you tap.** `FadeOutOverlay` is wired to
+  an `EventTrigger` with `eventID: 4` (`PointerClick`). `logOverlay` is a
+  background-colored rect spliced into the sibling order right after the last old
+  entry, so it masks history while the new entry draws above it. Original design.
+- **`??????` rows** in upgrade panels are the game's own locked-content
+  placeholders.
+- **`Component at index 2 could not be loaded ... 'Main Camera'. Removing it.`** —
+  harmless import warning.
+- **Missing scripts on `SimpleCrossPromo`, `VideoContent`, `StarRating`,
+  `EndCardContent`** — those are the ad SDK's objects. Intentional.
+- **`FMOD failed to initialize the output device`** — headless has no audio device.
+
+## Things that look fine and aren't
+
+- `Resources.FindObjectsOfTypeAll` returning data in a *player* build looks
+  impossible. It works because `Main.Awake()` calls `Resources.LoadAll("")` first.
+  Don't "fix" that.
+- `analog.Enabled = false` did not prevent the analytics crash — see #5 above.
+
+---
+
+## Open work
+
+- **Effect shaders.** 12 neutral stand-ins. The title halo and circular timer are
+  the most visible losses. Ask before inventing.
+- **Android arm64 APK.** Same project, different build target + the Android
+  module. The `#if` guards mean it should mostly just work, and would give a
+  durable-save, full-fidelity reference build. Delivery would be a sideload
+  (Aaron floated a Dojo Kit "app store" page — good idea, not a blocker, and
+  Android-only, which conflicts with the iOS-compatible goal).
+- **Aspect ratio.** Designed for phone portrait. `Main.Awake` nudges
+  `CanvasScaler.matchWidthOrHeight` when aspect > 0.7. Untested on desktop widths.
+- **PWA / subdomain** — blocked on the origin-scoping decision above.
+- **`Uken/Core/FileEncryption.AndroidPersistentPath()`** still makes a JNI call in
+  a `try/catch`. Nothing calls it; harmless but worth guarding.
+
+## Working agreements
+
+- Aaron tests visuals; you test runtime. Say plainly when you can't verify.
+- Long builds: write `~/.claude/progress/<name>` (see `scripts/build_progress.sh`)
+  rather than posting progress to chat. Chat gets start / finish / errors.
+- Commit locally. **Don't push** — Aaron pushes.
+- Keep `patch_project.sh` idempotent and self-explaining. It is the only record
+  of what we changed and why.

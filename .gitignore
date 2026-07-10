@@ -12,3 +12,6 @@ derived/
 tools/
 unity-work/
 dist/
+
+# derived build logs
+notes/unity-*.log
