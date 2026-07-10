@@ -414,10 +414,19 @@ interval itself is untouched — lowering it would also shrink the bounded
   cleared it permanently. Smells like a one-time canvas/material state — a good
   first suspect is `navMenu.globalFadeLayerImage` / `navMenu.fadeLayer`, whose
   colours are set *only* inside `ToggleDarkMode()`, which never runs in light mode.
-- **The installed app's home-screen icon is wrong** — an orange disc with a black
-  square, not the monogram. `installable_pwa._icon_png()` composites the app's
-  `gateway/icons/app/<name>.svg` glyph onto the tile colour, and ours is a
-  full-bleed base64 raster rather than a Lucide `currentColor` glyph.
+- ✅ **The installed app's home-screen icon** (was an orange disc with a black
+  square, not the monogram). Confirmed and fixed in the dojo, not here:
+  `installable_pwa.svg_icon()` assumed every icon was a Lucide glyph on a 24×24
+  viewBox and scaled by `glyph_px/24`, so our 128×128 full-bleed raster was drawn
+  ~13× too large at offset (96,96) — only its dark top-left corner landed on the
+  orange tile gradient. `svg_raster` can't rasterize an `<image>` either, so the
+  PNG variants (which iOS's apple-touch-icon uses, and Chrome often prefers) fell
+  back to the dojo torii. The gateway now recognises *artwork* icons and uses them
+  full-bleed, untinted. See `dojo/gateway/CLAUDE.md` → `installable_pwa.py`.
+
+  ⚠️ **Android caches an installed PWA's icon.** The fix won't appear on an
+  already-installed shortcut — remove it from the home screen and re-install from
+  `armory-app.whipple.ninja` (or `/admin/apps`).
 
 ---
 
