@@ -120,7 +120,64 @@ placeholders.
 
 ---
 
-## 🟡 Fidelity ceiling: 12 shaders are stand-ins, not reconstructions
+## 🔴 OPEN: combat transitions are a hard black cut, not a mosaic wipe
+
+**Symptom.** Starting combat and finishing combat both black the screen for a
+moment while sound effects play. Art that should appear there doesn't.
+
+**Cause.** `BattleEndOverlayView` drives a shader property:
+
+```csharp
+overlayImage.material.SetFloat("_MosaicDivisionFactor", 300f);   // then animates it down
+```
+
+That's `Unlit/EndBattleMosaic`, one of the neutral stand-ins. Its graphic is a
+`BG` Image with **no sprite, no bound `_MainTex`, and color `(0,0,0,1)`** — so
+the original generated a pixelated block wipe procedurally from the division
+factor (300 = fine cells; smaller = chunkier). The stand-in ignores the property
+and paints a flat black rectangle. Hence: hard cut to black instead of a wipe.
+
+The **start**-of-combat transition is `BattleTransitionOverlayView` — `Animator`s
+named `versusAnimator` / `incomingAnimator` over an `Overlay` Image `(0,0,0,1)`
+on the default material, plus a white `VersusText`. It sets no shader properties,
+so if the "VS / INCOMING" art doesn't appear the suspects are (a) the same black
+overlay never becoming transparent, or (b) an exported `AnimationClip` not driving
+`m_Color.a`. **Not yet investigated.** 30 clips and 44 AnimatorControllers did
+export.
+
+**To fix the mosaic** you'd author a procedural block dissolve keyed on
+`_MosaicDivisionFactor`, ignoring the vertex RGB (it's a parameter, not a colour —
+same trap as `StaticShader`). That is authorship, not restoration.
+
+---
+
+## ✅ FIXED in this pass: combat cooldown had no visual
+
+`BattleFillTimer` drives the skill-button cooldown entirely through shader
+properties, on materials `TimerMaterial.fillTimer` / `TimerMaterial.circularTimer`:
+
+```csharp
+image.material.SetInt("_FillAxis", 0 or 1);
+image.material.SetInt("_InvertFill", (int)timerDirection);
+image.material.SetFloat("_CompletionPercentage", fillPercent);
+image.material.SetInt("_FillComplete", (time <= 0f) ? 1 : 0);
+```
+
+The stand-ins had none of those properties, so every `SetFloat` landed on
+nothing: the logic ran, the mask never drew. `Unlit/FillTimerShader` (linear) and
+`Unlit/CircularTimerShader` (radial sweep from 12 o'clock) are now reconstructed
+against that exact contract. Both are in `gen_ui_shaders.py`'s `SKIP` set.
+
+> **Every runtime shader property in the game** (`grep -rE '\.Set(Float|Int)\("'`):
+> `_LightColor` ×6 (JobLight/TitleLight), `_MosaicDivisionFactor` ×3,
+> `_InvertFill` ×3, `_Animate` ×3 (boost button/bar), `_FillAxis` ×2,
+> `_CompletionPercentage` ×2, `_FillComplete` ×1, `_CurrentScale` ×1.
+> The ones still unimplemented are `_LightColor`, `_Animate`, `_CurrentScale` and
+> `_MosaicDivisionFactor` — each is a stand-in silently swallowing its input.
+
+---
+
+## 🟡 Fidelity ceiling: 10 shaders are stand-ins, not reconstructions
 
 AssetRipper's free edition exports only opaque stubs (`ShaderExportMode:
 Decompile` is premium). Every stub's `Properties` block carried **no custom
@@ -131,7 +188,13 @@ inputs**, so the original effects lived entirely in UV math, vertex data and
 - `Unlit/StaticShader` — hand-written **reconstruction** (animated monochrome
   noise). Authorship, not restoration. Aaron approved provisionally; the fallback
   if it distracts is to make those quads match the background.
-- The other 12 — neutral stand-ins with correct UI semantics and no effect.
+- `Unlit/FillTimerShader`, `Unlit/CircularTimerShader` — reconstructed against the
+  exact property contract `BattleFillTimer.cs` drives. Not guesses.
+- The other 10 — neutral stand-ins with correct UI semantics and no effect.
+
+**How to tell a stand-in is silently swallowing input:** grep the C# for
+`material.SetFloat/SetInt` and check the property exists in the shader. That is
+how the cooldown and mosaic bugs were found, and it will find the rest.
 
 **Visibly missing:** the title screen's glowing red **O**
 (`TitleLightShader` / `TitleLightHaloShader`, clearly present in

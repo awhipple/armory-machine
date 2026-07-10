@@ -1,17 +1,27 @@
-// Stand-in for a shader AssetRipper could not export (its free edition emits
-// opaque stubs; ShaderExportMode:Decompile is a premium feature). The original
-// effect is unrecoverable -- its Properties block carried no custom inputs, so
-// the logic lived in UVs, vertex data and _Time.
+// Reconstruction of Unlit/CircularTimerShader. AssetRipper's free edition exports only
+// opaque stubs, so the original is unrecoverable -- but BattleFillTimer.cs gives
+// the exact contract the C# drives:
 //
-// This restores correct UI semantics: alpha blend + vertex-color tint. Text
-// becomes legible, quads take their real colors, and Image.fillAmount-driven
-// bars work because that fill is geometry, not shader.
+//     image.material = new Material(materials.circularTimer);
+//     image.material.SetInt("_FillAxis", 0 or 1);
+//     image.material.SetInt("_InvertFill", (int)timerDirection);
+//     image.material.SetFloat("_CompletionPercentage", fillPercent);
+//     image.material.SetInt("_FillComplete", (time <= 0f) ? 1 : 0);
+//
+// The same Image carries the skill's sprite (BattleFillTimer.SetImage), so this
+// draws the icon AND the cooldown mask over it. The un-elapsed portion is dimmed
+// under a translucent slab; when _FillComplete the mask vanishes.
 Shader "Unlit/CircularTimerShader"
 {
 	Properties
 	{
 		[PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
 		_Color ("Tint", Color) = (1,1,1,1)
+
+		_CompletionPercentage ("Completion", Range(0,1)) = 0
+		_FillComplete ("Fill Complete", Int) = 0
+		_InvertFill ("Invert Fill", Int) = 0
+		_FillAxis ("Fill Axis", Int) = 0
 
 		_StencilComp ("Stencil Comparison", Float) = 8
 		_Stencil ("Stencil ID", Float) = 0
@@ -24,14 +34,7 @@ Shader "Unlit/CircularTimerShader"
 
 	SubShader
 	{
-		Tags
-		{
-			"Queue" = "Transparent"
-			"IgnoreProjector" = "True"
-			"RenderType" = "Transparent"
-			"PreviewType" = "Plane"
-			"CanUseSpriteAtlas" = "True"
-		}
+		Tags { "Queue"="Transparent" "IgnoreProjector"="True" "RenderType"="Transparent" "PreviewType"="Plane" "CanUseSpriteAtlas"="True" }
 
 		Stencil
 		{
@@ -56,7 +59,6 @@ Shader "Unlit/CircularTimerShader"
 			#pragma vertex vert
 			#pragma fragment frag
 			#pragma target 2.0
-
 			#include "UnityCG.cginc"
 
 			struct appdata_t
@@ -79,6 +81,11 @@ Shader "Unlit/CircularTimerShader"
 			float4 _MainTex_ST;
 			fixed4 _Color;
 
+			float _CompletionPercentage;
+			int _FillComplete;
+			int _InvertFill;
+			int _FillAxis;
+
 			v2f vert(appdata_t v)
 			{
 				v2f OUT;
@@ -92,7 +99,21 @@ Shader "Unlit/CircularTimerShader"
 
 			fixed4 frag(v2f IN) : SV_Target
 			{
-				return tex2D(_MainTex, IN.texcoord) * IN.color;
+				fixed4 c = tex2D(_MainTex, IN.texcoord) * IN.color;
+
+				// sweep clockwise from 12 o'clock
+				float2 d = IN.texcoord - 0.5;
+				float t = atan2(d.x, d.y) / 6.28318530718;
+				if (t < 0.0) t += 1.0;
+
+				if (_InvertFill != 0) t = 1.0 - t;
+
+				float masked = step(_CompletionPercentage, t);
+				if (_FillComplete != 0) masked = 0.0;
+
+				c.rgb = lerp(c.rgb, c.rgb * 0.30, masked);
+				c.a   = max(c.a, masked * 0.62);
+				return c;
 			}
 		ENDCG
 		}

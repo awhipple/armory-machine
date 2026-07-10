@@ -30,6 +30,8 @@ SKIP = {
     "UI_Fast-Default.shader",
     "UI_Particles_Hidden.shader",
     "Unlit_StaticShader.shader",
+    "Unlit_FillTimerShader.shader",
+    "Unlit_CircularTimerShader.shader",
 }
 
 TEMPLATE = '''// Stand-in for a shader AssetRipper could not export (its free edition emits
