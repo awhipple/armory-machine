@@ -221,9 +221,19 @@ mirrored to IndexedDB **only when `FS.syncfs()` runs**. Unity does that for
 `PlayerPrefs` and never for raw `File.*` writes, and its flush-on-quit is useless
 because `OnApplicationQuit` doesn't fire on tab close.
 
-- `scripts/webgl/DojoSave.jslib` exposes `DojoSyncFS()` and `DojoPersistRequest()`.
+- `scripts/webgl/DojoSave.jslib` exposes `DojoSyncFS()`, `DojoPersistRequest()`,
+  `DojoInstallUnloadSave()` and `DojoReloadAfterSync()`.
 - `SaveManager` calls `DojoSyncFS()` after every successful write (WebGL only).
-- `Main.Awake` calls `SaveManager.RequestPersistentStorage()`.
+- `Main.Awake` calls `SaveManager.RequestPersistentStorage()` and
+  `DojoCloudSave.EnsureInstalled()`.
+
+**Save on tab close.** Autosave only ticks every `SAVE_GAME_INTERVAL` (60 s), so
+closing or refreshing the tab discarded up to a minute of play.
+`DojoInstallUnloadSave()` listens for `visibilitychange`→hidden — the last moment
+a browser reliably runs script, since `beforeunload`/`unload` are simply never
+delivered when a mobile browser kills a backgrounded tab — plus `pagehide` as a
+desktop backstop, and `SendMessage`s `DojoCloudSave.SaveOnHide`. That routes
+through the normal `SaveState()`, so it stamps `pausedDateTime` correctly too.
 
 **Offline-progress fix.** `pausedDateTime` was stamped only in
 `OnApplicationPause`/`OnApplicationQuit`. Since quit never fires in a browser, a
@@ -231,13 +241,65 @@ stale stamp made `UpdateJobsForPausedTime()` re-credit time the player spent
 *actively playing* as though they'd been away. It's now stamped on **every save**,
 bounding the error to one autosave interval (60 s).
 
-⚠️ **IndexedDB is origin-scoped.** `dojo.whipple.ninja/armory` and a future
-`armory.whipple.ninja` PWA subdomain are different origins with different saves.
-Promoting this to an installable app would appear to wipe progress. Decide which
-origin is canonical before anyone sinks hours into a save.
+**`GameSave.stamp`** sits beside the save and holds its logical write time in
+epoch ms. It exists because **`File.SetLastWriteTimeUtc` is silently a no-op on
+Emscripten's filesystem** (found by `cloud_save_test.mjs`, which caught a restored
+save still stamped "now"). Without it, a save pulled from the cloud would keep the
+mtime "now" and forever outrank the copy it was cloned from.
+`DojoCloudSave.LocalSavedAt()` prefers the stamp, falling back to mtime for saves
+written before it existed.
 
 `navigator.storage.persist()` returns `false` on a low-engagement profile. Not a
 daily concern; it's eviction insurance.
+
+---
+
+## Cloud save
+
+IndexedDB is **origin-scoped**, so `dojo.whipple.ninja/armory/` and the installed
+PWA at `armory-app.whipple.ninja/armory/` hold *different* saves — while one
+Cloudflare Access identity signs into both. Two rows on the game's SETTINGS page
+push and pull `GameSave.bin` to a per-user slot on the gateway
+(`~/projects/dojo/gateway/cloud_saves.py`; `GET/PUT /armory/cloud/save`).
+
+- **`scripts/webgl/DojoCloudSave.cs`** — probe, upload, download, save-on-hide.
+- **`scripts/webgl/SettingsPopupViewCloud.cs`** — the two rows. A `partial` half of
+  Uken's `SettingsPopupView`, so **no decompiled source is vendored into this
+  repo**: `patch_project.sh` adds only the word `partial` and three one-line calls.
+
+Three properties any change here must preserve:
+
+1. **No dojo address is ever baked in.** The endpoint is derived at runtime from
+   `Application.absoluteURL` as a sibling `cloud` path. The gateway preserves the
+   app's base path on the installable subdomain too, so one relative URL resolves
+   from both origins with no host check.
+2. **It no-ops off the dojo.** A 404, or any non-JSON answer, means "no dojo" and
+   the rows hide themselves entirely — which is what makes this build safe to
+   serve from GitHub Pages. Android is unaffected for free: `absoluteURL` is empty
+   there, so the probe never runs.
+3. **A dead Access session is NOT "no dojo".** The page only rendered because
+   Access let it through, so a later failure means the session lapsed under a
+   long-open tab — which an idle game will do. Access answers an XHR with a
+   cross-origin redirect (surfacing as `responseCode == 0`) *or* a 401; both must
+   say "sign in again, then reload" rather than hiding the feature on the one host
+   where it is supposed to work.
+
+**Confirmation.** A tap goes straight through *unless* it would destroy the newer
+of the two copies; then the row restates what is about to be lost and the button
+becomes `YES`. Two-tap, reusing the game's own `RESET / YOU SURE? / SUPER SURE?`
+idiom rather than inventing a modal. Arming resets whenever the popup closes.
+
+**Timestamps mean "when the game wrote this save", never "when it was uploaded"** —
+otherwise a freshly downloaded save outranks the cloud copy it came from. The
+client sends `X-Save-Mtime` on PUT and the gateway echoes it on GET, so a download
+stamps itself with the time *those bytes* were saved, which may be newer than
+anything this device last probed.
+
+A download **overwrites the local save and reloads the page.** The reload is what
+loads it, and it stops the 60 s autosave from writing the old in-memory state back
+over the file (see `SaveManager.SuspendWrites`). `BackupGameSave.bin` is
+deliberately left alone: until the next autosave it still holds the save the
+download replaced — the only undo a player has if they pull down the wrong copy.
 
 ---
 
@@ -254,6 +316,17 @@ instrument for visuals.** Do not claim a visual fix works because a build
 succeeded — describe what should change and ask.
 
 Playwright lives at `~/projects/dojo/gateway/.verify-tools`.
+
+`node scripts/cloud_save_test.mjs <build-dir>` is the end-to-end test for the cloud
+save and save-on-hide. It runs the build twice: once served at `/` with nothing
+answering `cloud` (the GitHub Pages case — asserts the feature reports `Absent` and
+throws nothing), and once at `/armory/` behind a **mock of `cloud_saves.py`**, where
+it uploads, marks the cloud copy newer, downloads it back, and checks the game
+reloads onto the restored save with the cloud's timestamp adopted. Because
+SwiftShader can't render the buttons, it drives `DojoCloudSave` through
+`unityInstance.SendMessage` (`UploadNow` / `DownloadNow`) — which is what those two
+otherwise-unused methods are for. It needs no Cloudflare Access session. **Run it
+after touching anything under `scripts/webgl/`.**
 
 Save persistence is testable end-to-end: launch a *persistent* browser profile,
 wait past the 60 s autosave, reload, and assert the log contains neither
@@ -321,6 +394,13 @@ Archive item: `https://archive.org/details/apk_com.uken.armory`
   impossible. It works because `Main.Awake()` calls `Resources.LoadAll("")` first.
   Don't "fix" that.
 - `analog.Enabled = false` did not prevent the analytics crash — see #5 above.
+- `File.SetLastWriteTimeUtc` **appears** to work and silently does nothing on
+  Emscripten's FS. Hence `GameSave.stamp`. Don't "simplify" it back to mtime.
+- A patch whose insertion point splits an *earlier* patch's replacement text makes
+  `patch_project.sh` non-idempotent: `patch()` decides "already applied" by
+  searching for that exact `new` string, so the earlier patch then reports
+  `PATTERN NOT FOUND` and the script exits 1 on every re-run. Insert around such
+  blocks, never through them.
 
 ---
 
@@ -337,8 +417,12 @@ See `notes/KNOWN_ISSUES.md` for the detail. Headlines:
   module. The `#if` guards mean it should mostly just work, and would give a
   durable-save, full-fidelity reference build — and a live oracle for visuals we
   currently can't verify. Delivery would be a sideload.
-- **Save migration across origins.** Needed before the app moves to
-  `armory-app.whipple.ninja`; `GameSave.bin` export/import.
+- **Cloud-save rows are unverified visually.** The logic is tested end-to-end
+  (`cloud_save_test.mjs`, 20 checks) but nobody has *seen* the two new rows on the
+  settings page. They are appended below Reset Progress at `-80px` each; the
+  container stretches, so they should fit, but only Aaron can confirm.
+- ~~Save migration across origins~~ — **done.** Cloud save is the migration path:
+  upload on one origin, download on the other.
 
 ## Also true, and easy to get wrong
 

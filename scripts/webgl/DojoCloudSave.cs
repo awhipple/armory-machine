@@ -137,7 +137,37 @@ public class DojoCloudSave : MonoBehaviour
 
 	public static string SavePath => Application.persistentDataPath + "/GameSave.bin";
 
-	/// Epoch ms of the local save's last write, or 0 if there isn't one.
+	/// Sidecar holding the save's logical write time in epoch ms.
+	///
+	/// The file's own mtime cannot carry this: File.SetLastWriteTimeUtc is silently
+	/// a NO-OP on Emscripten's filesystem (verified by cloud_save_test.mjs, which
+	/// caught a restored save still stamped "now"). Without a stamp we could never
+	/// say "this save is FROM yesterday" about a file written a second ago, so a
+	/// freshly downloaded copy would forever look newer than the cloud copy it came
+	/// from, and re-downloading would nag for a confirmation it did not need.
+	public static string StampPath => Application.persistentDataPath + "/GameSave.stamp";
+
+	/// Record when the save on disk was written. Called from SaveManager.SaveToDisk
+	/// on every save, and by the download path with the CLOUD copy's time.
+	public static void StampSave()
+	{
+		WriteStamp((long)(DateTime.UtcNow - Epoch).TotalMilliseconds);
+	}
+
+	public static void WriteStamp(long epochMs)
+	{
+		try
+		{
+			File.WriteAllText(StampPath, epochMs.ToString());
+		}
+		catch
+		{
+			// A missing stamp just falls back to the file's mtime. Never fail a save.
+		}
+	}
+
+	/// Epoch ms of when the local save was written, or 0 if there isn't one.
+	/// Prefers the sidecar; falls back to mtime for saves that predate it.
 	public static long LocalSavedAt()
 	{
 		try
@@ -145,6 +175,11 @@ public class DojoCloudSave : MonoBehaviour
 			if (!File.Exists(SavePath))
 			{
 				return 0L;
+			}
+			if (File.Exists(StampPath) && long.TryParse(File.ReadAllText(StampPath).Trim(), out long stamped)
+				&& stamped > 0L)
+			{
+				return stamped;
 			}
 			return (long)(File.GetLastWriteTimeUtc(SavePath) - Epoch).TotalMilliseconds;
 		}
@@ -324,6 +359,10 @@ public class DojoCloudSave : MonoBehaviour
 	{
 		state = State.Busy;
 		byte[] data = null;
+		// When these bytes were saved, straight from the response. Preferred over our
+		// own cloudSavedAt, which may predate an upload from the player's other
+		// device since the last probe.
+		long servedSavedAt = 0L;
 		using (UnityWebRequest request = UnityWebRequest.Get(Endpoint() + "/save"))
 		{
 			request.timeout = TIMEOUT_SECONDS;
@@ -335,6 +374,7 @@ public class DojoCloudSave : MonoBehaviour
 				yield break;
 			}
 			data = request.downloadHandler.data;
+			long.TryParse(request.GetResponseHeader("X-Save-Mtime") ?? "", out servedSavedAt);
 		}
 		if (data == null || data.Length == 0)
 		{
@@ -351,12 +391,13 @@ public class DojoCloudSave : MonoBehaviour
 		try
 		{
 			File.WriteAllBytes(SavePath, data);
-			// Adopt the cloud copy's own save time. Without this the file's mtime is
-			// "now", and the device would immediately look NEWER than the cloud save
-			// it was just copied from.
-			if (cloudSavedAt > 0L)
+			// Adopt the cloud copy's own save time, so the device does not immediately
+			// look NEWER than the save it was just handed. This has to go through the
+			// stamp sidecar: SetLastWriteTimeUtc does nothing on Emscripten's FS.
+			long stamp = (servedSavedAt > 0L) ? servedSavedAt : cloudSavedAt;
+			if (stamp > 0L)
 			{
-				File.SetLastWriteTimeUtc(SavePath, Epoch.AddMilliseconds(cloudSavedAt));
+				WriteStamp(stamp);
 			}
 			// BackupGameSave.bin is deliberately left alone: until the next autosave
 			// it still holds the save this download replaced, which is the only undo

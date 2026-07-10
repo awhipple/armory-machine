@@ -77,7 +77,9 @@ function makeServer({ base, cloud }) {
         return;
       }
       if (state.bytes) {
-        res.writeHead(200, { 'Content-Type': 'application/octet-stream' });
+        // Mirrors cloud_saves._get_bytes: the bytes carry their own save time.
+        res.writeHead(200, { 'Content-Type': 'application/octet-stream',
+                             'X-Save-Mtime': String(state.savedAt) });
         res.end(state.bytes);
         return;
       }

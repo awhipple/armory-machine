@@ -254,13 +254,17 @@ flip-text digit animation. Ask Aaron before inventing replacements.
 
 ---
 
-## 🟡 Save + install: origin scoping
+## ✅ Save + install: origin scoping — SOLVED by cloud save
 
 `GameSave.bin` lives in IndexedDB, which is **origin-scoped**.
 
-- Today the game runs at `dojo.whipple.ninja/armory/` and saves there.
+- The game runs at `dojo.whipple.ninja/armory/` and saves there.
 - Making it installable via `/admin/apps` mints **`armory-app.whipple.ninja`** —
-  a different origin with an empty save. Aaron has accepted this for now.
+  a different origin with an empty save.
+- **The fix, shipped:** cloud save (see `../CLAUDE.md` § Cloud save). Both origins
+  sit behind the same Cloudflare Access identity, so the gateway stores one save
+  per *user*, not per origin. Upload on one, download on the other. The old plan
+  below (hand-rolled export/import) is superseded.
 - **Android treats every path on one origin as the same installed app**, which is
   precisely why the dojo's installable feature uses a subdomain. Shipping our own
   manifest at `/armory/` does *not* produce a separate home-screen app. (Aaron
@@ -272,13 +276,44 @@ flip-text digit animation. Ask Aaron before inventing replacements.
   `"Armory & Machine"`. The `key` stays `armory` — renaming it would drop every
   user's grant in `app_access.json`.
 
-**Migration, when wanted:** `GameSave.bin` is a `BinaryFormatter` blob at
-`Application.persistentDataPath`. An export/import (download the bytes, upload
-them on the other origin) is a small amount of code and is the right way to move
-a save across origins.
+**Still true after cloud save:** the two origins have separate *local* saves. The
+cloud slot is the bridge, not a merge. Downloading overwrites; there is no
+three-way reconcile, by design (the confirm exists precisely because a human has
+to make that call).
 
 `navigator.storage.persist()` returns `false` on a low-engagement profile.
 Eviction insurance only; not a daily concern.
+
+---
+
+## ✅ FIXED: closing or refreshing the tab lost up to 60 s of progress
+
+Reported by Aaron: "sometimes I lose save data locally, like if I close the window
+or hit refresh."
+
+Autosave fires every `SAVE_GAME_INTERVAL` (60 s) and **that was the only trigger**.
+`OnApplicationQuit`, which the original relied on for Android, is documented as
+never firing on a browser tab close.
+
+Now `DojoSave.jslib`'s `DojoInstallUnloadSave()` (installed from `Main.Awake` via
+`DojoCloudSave.EnsureInstalled()`) listens for:
+
+- **`visibilitychange` → hidden** — the last moment a browser reliably runs script,
+  and the only one that survives a mobile browser killing a backgrounded tab.
+- **`pagehide`** — desktop backstop for reload / close.
+
+Both `SendMessage` into `DojoCloudSave.SaveOnHide`, which calls the game's normal
+`SaveState()` (so `pausedDateTime` is stamped correctly for offline progress) and
+then `DojoSyncFS()` flushes MEMFS to IndexedDB.
+
+Covered by `cloud_save_test.mjs`, which dispatches a real `visibilitychange` and
+asserts the save on disk was rewritten with a fresh timestamp.
+
+⚠️ `beforeunload`/`unload` were deliberately **not** used: they are never delivered
+on mobile tab kills, which is the case that loses the most progress. The autosave
+interval itself is untouched — lowering it would also shrink the bounded
+`pausedDateTime` error, but nobody asked for that and it's game-constant data
+(`ReferenceDataManager`), not code.
 
 ---
 

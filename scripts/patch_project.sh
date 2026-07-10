@@ -333,6 +333,22 @@ patch("Main.cs",
       "\t\tSaveManager.RequestPersistentStorage();\n\t\tDojoCloudSave.EnsureInstalled();",
       "install save-on-hide (tab close / refresh / background)")
 
+# 10. Record WHEN each save was written, in a sidecar next to it. The file's own
+#     mtime can't carry this: File.SetLastWriteTimeUtc is silently a no-op on
+#     Emscripten's filesystem, so a save restored from the cloud would keep the
+#     mtime "now" and forever look newer than the copy it was cloned from.
+#
+#     Inserted BEFORE File.Copy on purpose -- patch 5's second half tests for a
+#     contiguous run starting at that line, and splitting it would make this script
+#     non-idempotent.
+patch("SaveManager.cs",
+      "\t\t\t\tbinaryFormatter.Serialize(serializationStream, saveState);\n\t\t\t}\n"
+      "\t\t\tFile.Copy(text + \"GameSave.bin\"",
+      "\t\t\t\tbinaryFormatter.Serialize(serializationStream, saveState);\n\t\t\t}\n"
+      "\t\t\tDojoCloudSave.StampSave();\n"
+      "\t\t\tFile.Copy(text + \"GameSave.bin\"",
+      "SaveManager: stamp each save with its write time")
+
 PY
 
 echo "patch complete"
