@@ -115,6 +115,10 @@ Shader "{name}"
 \t\t\tsampler2D _MainTex;
 \t\t\tfloat4 _MainTex_ST;
 \t\t\tfixed4 _Color;
+\t\t\t// Unity sets this to (1,1,1,0) for an alpha-only texture (a font atlas),
+\t\t\t// whose glyphs live in ALPHA with RGB=0. Omit it and every Text on this
+\t\t\t// material draws pure black regardless of its colour.
+\t\t\tfixed4 _TextureSampleAdd;
 
 \t\t\tv2f vert(appdata_t v)
 \t\t\t{{
@@ -129,7 +133,7 @@ Shader "{name}"
 
 \t\t\tfixed4 frag(v2f IN) : SV_Target
 \t\t\t{{
-\t\t\t\treturn tex2D(_MainTex, IN.texcoord) * IN.color;
+\t\t\t\treturn (tex2D(_MainTex, IN.texcoord) + _TextureSampleAdd) * IN.color;
 \t\t\t}}
 \t\tENDCG
 \t\t}}

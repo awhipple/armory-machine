@@ -7,6 +7,18 @@
 // is Unity's standard UI shader: alpha-blended, vertex-color tinted, stencil
 // capable -- which is what "Fast-Default" was, minus the soft-mask/clip-rect
 // work the stock UI/Default does.
+//
+// ⚠️ _TextureSampleAdd is NOT optional, and leaving it out is invisible in the
+// default theme. A UI Text's texture is the font atlas, which is Alpha8: the
+// glyph lives in the ALPHA channel and its RGB is zero. Unity sets
+// _TextureSampleAdd to (1,1,1,0) whenever the bound texture has no colour
+// channels, so `(tex + add) * color` yields `color.rgb` with the glyph's alpha.
+// Without it every Text on this material rendered RGB=0 -- pure BLACK, whatever
+// colour the game asked for. On this game's light-gray background that passes for
+// correct, which is why it survived so long. It did not pass for correct on the
+// black combat curtain (white countdown text, invisible) or in dark mode (text
+// recoloured to near-white, still drawn black). One missing term, two bugs.
+// Every shader here that can ever back a Text needs this.
 Shader "UI/Fast-Default"
 {
 	Properties
@@ -79,6 +91,9 @@ Shader "UI/Fast-Default"
 			sampler2D _MainTex;
 			float4 _MainTex_ST;
 			fixed4 _Color;
+			// Set by Unity per draw, not a material property: (1,1,1,0) for an
+			// alpha-only texture (a font atlas), (0,0,0,0) for a normal sprite.
+			fixed4 _TextureSampleAdd;
 
 			v2f vert(appdata_t v)
 			{
@@ -93,7 +108,7 @@ Shader "UI/Fast-Default"
 
 			fixed4 frag(v2f IN) : SV_Target
 			{
-				return tex2D(_MainTex, IN.texcoord) * IN.color;
+				return (tex2D(_MainTex, IN.texcoord) + _TextureSampleAdd) * IN.color;
 			}
 		ENDCG
 		}

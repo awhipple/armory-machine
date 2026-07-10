@@ -78,6 +78,10 @@ Shader "Unlit/TitleLightHaloShader"
 			sampler2D _MainTex;
 			float4 _MainTex_ST;
 			fixed4 _Color;
+			// Unity sets this to (1,1,1,0) for an alpha-only texture (a font atlas),
+			// whose glyphs live in ALPHA with RGB=0. Omit it and every Text on this
+			// material draws pure black regardless of its colour.
+			fixed4 _TextureSampleAdd;
 
 			v2f vert(appdata_t v)
 			{
@@ -92,7 +96,7 @@ Shader "Unlit/TitleLightHaloShader"
 
 			fixed4 frag(v2f IN) : SV_Target
 			{
-				return tex2D(_MainTex, IN.texcoord) * IN.color;
+				return (tex2D(_MainTex, IN.texcoord) + _TextureSampleAdd) * IN.color;
 			}
 		ENDCG
 		}

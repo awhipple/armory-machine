@@ -189,6 +189,19 @@ references keep resolving.
 
 - **`UI_Fast-Default.shader`** — hand-written, standard Unity UI semantics.
   The single most important file in the project's appearance.
+
+🔴 **`_TextureSampleAdd` is mandatory in any shader that can back a `Text`.** A UI
+`Text`'s texture is the font atlas, which is **Alpha8**: the glyph lives in the
+alpha channel and its RGB is zero. Unity sets `_TextureSampleAdd` to `(1,1,1,0)`
+per draw whenever the bound texture has no colour channels, so the standard
+`(tex2D(_MainTex, uv) + _TextureSampleAdd) * IN.color` recovers `color.rgb` with
+the glyph's alpha. Our replacements originally omitted the term, so **every Text
+on `FastUIMaterial` or a stand-in drew pure black no matter what colour the game
+set.** On this game's light-gray background black text looks correct, which is why
+it hid for so long. It did *not* look correct on the black combat curtain (the
+white countdown, invisible) or in dark mode (text recoloured to near-white, still
+drawn black). One missing term, two long-standing "🔴 OPEN" bugs. It is now in
+`UI_Fast-Default.shader` and in `gen_ui_shaders.py`'s template.
 - **`Unlit_StaticShader.shader`** — hand-written **reconstruction**: animated
   monochrome noise. Six graphics use `StaticMaterial` with no sprite and no C#
   driving them; their vertex colors (`4x black@a=0.697`, `2x pure red@a=1`) are
@@ -310,10 +323,32 @@ Chromium (SwiftShader) and dumps the console. This reproduces **runtime errors**
 faithfully and is how every crash in this project was found. Use it before asking
 Aaron to look.
 
-🚫 **SwiftShader will not render this game's UI.** Headless screenshots come back
-blank or nearly so. **You cannot verify appearance yourself. Aaron is the only
-instrument for visuals.** Do not claim a visual fix works because a build
-succeeded — describe what should change and ask.
+### SwiftShader DOES rasterize — read the back buffer, don't screenshot
+
+This file used to say "SwiftShader will not render this game's UI; you cannot
+verify appearance yourself." **That is wrong, and it cost two sessions.** What
+fails is capturing the canvas from the *browser* side (Unity runs WebGL with
+`preserveDrawingBuffer: false`, so `page.screenshot()` / `toDataURL()` come back
+blank). The GPU is rasterizing the whole time.
+
+Read the frame from **inside Unity** instead:
+
+```csharp
+yield return new WaitForEndOfFrame();
+Texture2D shot = ScreenCapture.CaptureScreenshotAsTexture();   // 960x600 here
+Color32[] px = shot.GetPixels32();                             // count bright pixels
+```
+
+That is how the missing `_TextureSampleAdd` was proven rather than argued: with
+the countdown at full alpha the back buffer held **451 bright pixels before the
+fix and 4013 after**, same scene, same animation. `scripts/probes/` keeps the
+throwaway `MonoBehaviour` that does it (a `[RuntimeInitializeOnLoadMethod]`
+self-installs a `DojoProbe` GameObject you can reach with
+`unityInstance.SendMessage`); `scripts/battle_transition_probe.mjs` drives it.
+
+You still can't judge *taste* — layout, whether a colour looks right, whether an
+effect reads as the original. **Aaron remains the only instrument for that.** But
+"is this drawn at all?" is now a measurement, not a guess. Take the measurement.
 
 Playwright lives at `~/projects/dojo/gateway/.verify-tools`.
 

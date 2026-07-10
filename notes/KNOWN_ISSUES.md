@@ -5,7 +5,28 @@ repeats it. Read `../CLAUDE.md` first.
 
 ---
 
-## 🔴 OPEN: dark mode leaves a lot of text black
+## 🟠 MOSTLY FIXED (needs Aaron's eyes): dark mode leaves a lot of text black
+
+> **Root cause found 2026-07-09 while fixing the combat countdown: the missing
+> `_TextureSampleAdd` in `UI/Fast-Default`.** Every `Text` on `FastUIMaterial`
+> rendered RGB=0 — *pure black, whatever colour the game set*. That is exactly the
+> reported symptom, and it explains the paradox recorded below: `ToggleDarkMode()`
+> provably sets the text to near-white (0.902) and the text still looked black.
+> The shader now honours the colour. See `../CLAUDE.md` § Shaders.
+>
+> **What this should fix:** every text the theme *does* recolour — the automation
+> rates, the log page (`LogTextColor` → 0.902), research labels.
+>
+> **What it does NOT fix:** the leading hypothesis below is still true and still
+> a latent bug in the ORIGINAL game. `ToggleDarkMode()` never touches
+> `detailsView`'s own labels (`Item Cap`, `Production Time`, …) or
+> `UpgradeButtonView`'s text colours, so those keep their serialized *light-mode*
+> colours — previously that was invisible (everything drew black anyway), and now
+> they will render genuinely dark-on-black. Extending the recolour is a change to
+> the original's behaviour: **decide with Aaron before doing it.**
+>
+> Status is 🟠 not ✅ because only Aaron can look. Turn dark mode on and report
+> which text is now readable and which is still dark.
 
 **Symptom (Aaron, on a real GPU).** With dark mode on, much of the app's text
 stays black on a now-black background and is unreadable — he specifically named
@@ -29,8 +50,11 @@ So: all 55 job panels are in `jobPanelDict`, the loop completes, and
 
 Also ruled out:
 
-- **Not a shader problem.** Log text and `mainBackground` both use
-  `FastUIMaterial` → our hand-written `UI/Fast-Default`, not a stand-in.
+- ~~**Not a shader problem.** Log text and `mainBackground` both use
+  `FastUIMaterial` → our hand-written `UI/Fast-Default`, not a stand-in.~~
+  **This was the mistake.** "Hand-written, not a stand-in" was taken to mean
+  "correct". It was hand-written *and wrong*: it dropped `_TextureSampleAdd`.
+  Being ours is not evidence of being right — a lesson worth keeping.
 - **No null serialized refs.** `mainBackground` (2703), `navMenu` (2499),
   `researchController` (2163), `logView` (2133), `NavMenuView.fadeLayer` (799,
   and its GameObject *does* carry an `Image`) are all non-null.
@@ -120,7 +144,7 @@ placeholders.
 
 ---
 
-## ✅ FIXED: end-of-combat wipe  ·  🔴 OPEN: start-of-combat text
+## ✅ FIXED: end-of-combat wipe  ·  ✅ FIXED: start-of-combat text
 
 **End of combat.** `BattleEndOverlayView` animates `_MosaicDivisionFactor` from
 300 down: `divisionFactor = (1 - animationCurve.Evaluate(t)) * 300`. The property
@@ -133,10 +157,38 @@ Note the quad is sprite-less and texture-less with vertex colour `(0,0,0,1)` —
 here the colour genuinely IS a colour, unlike `StaticShader` where the vertex
 colour was a shader parameter. Don't confuse the two.
 
-**Start of combat — STILL OPEN.** The black screen itself is *correct*: the clip
-`BattleTransitionOverlayAnimationFadeIn` animates `Background.m_Color.a` (and
-`Overlay.m_Color.a`) to 1, closing a black curtain over the battle. The countdown
-text is supposed to draw on top of it and doesn't.
+**Start of combat — ✅ FIXED (shader, not animation).** Root cause: our
+`UI/Fast-Default` omitted **`_TextureSampleAdd`**, so every `Text` on
+`FastUIMaterial` rendered RGB=0 — pure black. `GET READY`, `3 2 1`, `FIGHT!`,
+`INCOMING...` and the opponent name were all being drawn, in the right place, at
+full alpha, in black **on a black curtain**. See `../CLAUDE.md` § Shaders.
+
+Measured, not argued: with the countdown at alpha 1, an in-engine back-buffer
+readback held **451 bright pixels before the fix and 4013 after** — same scene,
+same animation, only the shader changed.
+
+Everything below is what was ruled out on the way, kept so nobody re-treads it.
+
+⚠️ **Two hypotheses that were WRONG — do not revive them.**
+
+1. *"The text's alpha is driven to 0 at runtime."* It is not. A probe reports
+   `maxAlpha three=1.00 two=1.00 one=1.00 fight=1.00`, and `getReadyMinY=100`
+   (it drops exactly where it should). The animation was never the problem.
+2. *"The `exitTime: 0` on `Count→Fight` / `Fight→FadeOut` / `FadeOut→Idle` makes
+   those states transition out instantly, so the countdown never plays."* It
+   looks damning — those clips carry the three `CountdownChime` events and
+   `FightSting` — but it is false. A probe shows every state running for a sane
+   number of frames: `FadeIn(6f) Drop(36f) Pause(9f) Count(49f) Fight(25f)
+   FadeOut(1f)`. Unity does not take an exit-time-0 transition on the entry
+   frame. **The controller is fine. Don't "fix" it.**
+
+Also verified sound at the time (all clean, don't re-check): the three
+`AnimatorController`s are intact with correct states/transitions/triggers; every
+clip's curves and `m_ClipBindingConstant` bind correctly; the fonts (`Panton W01
+SemiBold`/`ExtraBold`) are shared with text that renders elsewhere; nothing draws
+above the countdown that isn't transparent (`absoluteDepth` ascends Overlay 24 →
+Background 25 → GetReadyText 26 → ThreeText 29 → VersusText 31); no `CanvasGroup`,
+no `RectMask2D`, `cull=False` throughout.
 
 What has been established:
 
