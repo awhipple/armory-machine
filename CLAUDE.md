@@ -3,8 +3,14 @@
 Reviving **Armory & Machine**, a 2017 idle game by Daybreak Industries (a Uken
 Games label), as a browser build served from Aaron's dojo.
 
-Read this before touching anything. `notes/SCOPE.md` has the original recovery
-audit; `notes/GAMEPLAY.md` has the simulation model. This file is the map.
+Read this before touching anything. This file is the map.
+
+- **`notes/KNOWN_ISSUES.md`** — open defects (dark mode), deliberate non-fixes,
+  the fidelity ceiling, and the save/install origin trap. **Read it before
+  "fixing" anything that looks broken** — several things that look like bugs are
+  the original's behavior, and the dark-mode investigation is already half done.
+- `notes/SCOPE.md` — the original recovery audit.
+- `notes/GAMEPLAY.md` — the simulation model.
 
 ---
 
@@ -318,18 +324,34 @@ Archive item: `https://archive.org/details/apk_com.uken.armory`
 
 ## Open work
 
+See `notes/KNOWN_ISSUES.md` for the detail. Headlines:
+
+- **Dark mode leaves much text black** (PARKED by Aaron). `ToggleDarkMode()`
+  provably runs clean; the text it never recolors is the suspect. Half the
+  investigation is already written up — read it before starting.
 - **Effect shaders.** 12 neutral stand-ins. The title halo and circular timer are
   the most visible losses. Ask before inventing.
 - **Android arm64 APK.** Same project, different build target + the Android
   module. The `#if` guards mean it should mostly just work, and would give a
-  durable-save, full-fidelity reference build. Delivery would be a sideload
-  (Aaron floated a Dojo Kit "app store" page — good idea, not a blocker, and
-  Android-only, which conflicts with the iOS-compatible goal).
-- **Aspect ratio.** Designed for phone portrait. `Main.Awake` nudges
-  `CanvasScaler.matchWidthOrHeight` when aspect > 0.7. Untested on desktop widths.
-- **PWA / subdomain** — blocked on the origin-scoping decision above.
-- **`Uken/Core/FileEncryption.AndroidPersistentPath()`** still makes a JNI call in
-  a `try/catch`. Nothing calls it; harmless but worth guarding.
+  durable-save, full-fidelity reference build — and a live oracle for visuals we
+  currently can't verify. Delivery would be a sideload.
+- **Save migration across origins.** Needed before the app moves to
+  `armory-app.whipple.ninja`; `GameSave.bin` export/import.
+
+## Also true, and easy to get wrong
+
+- **Never touch `productName`.** Unity derives the WebGL `persistentDataPath`
+  from `companyName + productName`; renaming it moves the save. `publish_webgl.sh`
+  rewrites only `<title>`.
+- **`publish_webgl.sh` ships no manifest.** The dojo's `/admin/apps` flow injects
+  a generated one before `</head>`; ours would appear earlier and win. The PWA
+  name comes from the app's **label** in `static_apps.py` (`"Armory & Machine"`).
+  The **`key` must stay `armory`** — it's the grant key in `app_access.json`.
+- **Android treats all paths on one origin as one installed app.** That's why the
+  dojo mints a subdomain. Serving a manifest at `/armory/` does not create a
+  separate home-screen app.
+- `scripts/make_icons.py` fetches the ORIGINAL app icon from the Internet Archive
+  at publish time. Uken's art — never committed.
 
 ## Working agreements
 

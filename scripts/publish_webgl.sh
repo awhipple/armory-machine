@@ -32,24 +32,6 @@ python3 "$ROOT/scripts/make_icons.py" >/dev/null
 mkdir -p "$DST/icons"
 cp "$ICONS/icon-192.png" "$ICONS/icon-512.png" "$ICONS/apple-touch-icon.png" "$DST/icons/"
 
-cat > "$DST/manifest.webmanifest" <<'JSON'
-{
-  "id": "/armory/",
-  "name": "Armory & Machine",
-  "short_name": "Armory & Machine",
-  "description": "A machine sits alone in the darkness. It is warm.",
-  "start_url": "/armory/",
-  "scope": "/armory/",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#000000",
-  "theme_color": "#000000",
-  "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
-  ]
-}
-JSON
 
 # --- head injection ---------------------------------------------------------
 python3 - "$DST/index.html" <<'PY'
@@ -59,16 +41,16 @@ p = pathlib.Path(sys.argv[1]); t = p.read_text()
 # Title only. NOT the loader's productName -- that would move persistentDataPath.
 t = re.sub(r'<title>[^<]*</title>', '<title>Armory &amp; Machine</title>', t, count=1)
 
+# Favicon + theme only. NO manifest link and NO apple-mobile-* meta here: the
+# dojo's installable-apps feature (/admin/apps) mints this app its own subdomain
+# and injects a generated manifest before </head>. Ours would land EARLIER in the
+# document and win -- browsers honor the first <link rel="manifest"> -- pointing
+# the installed app at scope /armory/ on the wrong origin.
 head = '''
-    <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
-    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black">
-    <meta name="apple-mobile-web-app-title" content="Armory &amp; Machine">
     <meta name="theme-color" content="#000000">
 '''
-if 'manifest.webmanifest' not in t:
+if 'icons/icon-512.png' not in t:
     t = t.replace('</head>', head + '  </head>', 1)
 
 p.write_text(t)

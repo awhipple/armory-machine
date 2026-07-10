@@ -43,6 +43,17 @@ mkdir -p "$WORK/Assets/Plugins/WebGL"
 cp "$ROOT/scripts/webgl/DojoSave.jslib" "$WORK/Assets/Plugins/WebGL/DojoSave.jslib"
 echo "  plugin: DojoSave.jslib"
 
+# --- wide-screen canvas -----------------------------------------------------
+# The canvas is designed for 720x1280 (portrait phone). Main.Awake() nudges
+# CanvasScaler.matchWidthOrHeight to 0.6 whenever the aspect exceeds 0.7 -- a
+# tweak that made sense for tablets (~0.75) and is badly wrong for anything
+# wider. At 16:9 it weights toward WIDTH, inflating the UI so only ~63% of the
+# design's height fits; the enemy health bar in combat falls off the bottom.
+# Even a Fold unfolded (1.20) loses a quarter of the layout.
+#
+# match = 1 scales by HEIGHT, so the full 1280px design always fits. Phone
+# portrait (0.45) never enters this branch, so nothing changes there.
+
 # --- mouse wheel ------------------------------------------------------------
 # All five ScrollRects ship Unity's default m_ScrollSensitivity: 1. The game was
 # only ever driven by finger drags, so nobody noticed the wheel crawls. This
@@ -228,6 +239,13 @@ patch("Main.cs",
       "\t\tApplication.targetFrameRate = 30;",
       "\t\tApplication.targetFrameRate = 30;\n\t\tSaveManager.RequestPersistentStorage();",
       "request persistent storage at startup")
+
+# 7. Wide-screen canvas: scale by height, not a width-leaning blend, so the whole
+#    720x1280 design fits. See the note at the top of this script.
+patch("Main.cs",
+      "\t\t\tcomponent.matchWidthOrHeight = 0.6f;",
+      "\t\t\tcomponent.matchWidthOrHeight = 1f;",
+      "wide screens scale by height (was 0.6, clipped 37% at 16:9)")
 PY
 
 echo "patch complete"
