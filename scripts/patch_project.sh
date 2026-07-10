@@ -37,8 +37,29 @@ for f in "$WORK/Assets/Plugins/UnityEngine.Advertisements.Android.dll" \
 done
 
 python3 - "$SRC" <<'PY'
-import sys, pathlib
+import sys, pathlib, re
 src = pathlib.Path(sys.argv[1])
+
+def replace_body(path, signature, new_body, why):
+    """Swap a method's body, matching braces from the signature line."""
+    t = path.read_text()
+    i = t.find(signature)
+    if i < 0:
+        print(f"  {path.name}: signature not found -- {why}", file=sys.stderr); sys.exit(1)
+    open_i = t.find("{", i)
+    depth, j = 0, open_i
+    while j < len(t):
+        if t[j] == "{": depth += 1
+        elif t[j] == "}":
+            depth -= 1
+            if depth == 0: break
+        j += 1
+    current = t[open_i:j + 1]
+    if current.strip() == new_body.strip():
+        print(f"  {path.name}: already patched ({why})")
+        return
+    path.write_text(t[:open_i] + new_body + t[j + 1:])
+    print(f"  {path.name}: {why}")
 
 def patch(fname, old, new, why):
     p = src / fname
@@ -109,6 +130,23 @@ patch("AudioController.cs",
       "\t\t\t\tandroidSoundVolumes.Add(audioSource.gameObject.name, audioSource.volume);\n"
       "#endif",
       "guard AndroidNativeAudio.load")
+
+# 4. The Analog analytics pipeline is dead (Main sets analog.Enabled = false), but
+#    merely BUILDING an EventContext reads Uken.Core.Device.UserAgent, and
+#    Device.Native unconditionally does `new NativeAndroid()` -> JNI -> throws
+#    "Field currentActivity not found" and takes the game down on startup.
+#    InitializeAnalog still has to create subroutineController; nothing else.
+m = src / "Main.cs"
+replace_body(m, "private void InitializeAnalog()",
+             "{\n\t\tsubroutineController = new UkenSubroutineController();\n\t}",
+             "gut InitializeAnalog (EventContext -> NativeAndroid JNI)")
+replace_body(m, "private void RefreshAnalogEventContext()", "{\n\t}",
+             "gut RefreshAnalogEventContext (same JNI path)")
+
+# analogController is now never assigned; the one call site must tolerate null.
+patch("Main.cs", "\t\tanalogController.DispatchBatch();",
+      "\t\tanalogController?.DispatchBatch();",
+      "null-guard analogController.DispatchBatch()")
 PY
 
 echo "patch complete"

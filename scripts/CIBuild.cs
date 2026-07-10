@@ -42,6 +42,11 @@ public static class CIBuild
             ? WebGLExceptionSupport.FullWithStacktrace
             : WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
 
+        // No phoning home. Unity's crash reporter POSTs to perf-events.cloud.unity3d.com.
+        UnityEditor.CrashReporting.CrashReportingSettings.enabled = false;
+        UnityEditor.Analytics.AnalyticsSettings.enabled = false;
+        UnityEditor.Analytics.PerformanceReportingSettings.enabled = false;
+
         var opts = new BuildPlayerOptions
         {
             scenes = scenes,
