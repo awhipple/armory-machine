@@ -23,7 +23,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 EXPORT = ROOT / "unity-project/ExportedProject/Assets/Shader"
 OUT = ROOT / "scripts/shaders"
 
-SKIP = {"UI_Fast-Default.shader", "UI_Particles_Hidden.shader"}
+# Hand-maintained: UI_Fast-Default (the workhorse UI shader) and
+# Unlit_StaticShader (reconstructed procedural noise). UI_Particles_Hidden draws
+# nothing by design, so its stub is harmless.
+SKIP = {
+    "UI_Fast-Default.shader",
+    "UI_Particles_Hidden.shader",
+    "Unlit_StaticShader.shader",
+}
 
 TEMPLATE = '''// Stand-in for a shader AssetRipper could not export (its free edition emits
 // opaque stubs; ShaderExportMode:Decompile is a premium feature). The original

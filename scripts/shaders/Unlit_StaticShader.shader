@@ -1,11 +1,16 @@
-// Stand-in for a shader AssetRipper could not export (its free edition emits
-// opaque stubs; ShaderExportMode:Decompile is a premium feature). The original
-// effect is unrecoverable -- its Properties block carried no custom inputs, so
-// the logic lived in UVs, vertex data and _Time.
+// Reconstruction of Unlit/StaticShader, which AssetRipper could not export (its
+// free edition emits opaque stubs; ShaderExportMode:Decompile is premium).
 //
-// This restores correct UI semantics: alpha blend + vertex-color tint. Text
-// becomes legible, quads take their real colors, and Image.fillAmount-driven
-// bars work because that fill is geometry, not shader.
+// Evidence it was procedural noise rather than a tinted fill:
+//   * six graphics use StaticMaterial, none has a sprite -- _MainTex is unbound
+//   * no C# ever touches the material, so the whole effect lived in the shader
+//   * their vertex colors are 4x black@a=0.697 and 2x pure red@a=1, which reads
+//     as parameters fed to the shader, not colors meant to be seen. A flat
+//     stand-in painted those two as solid red squares in the upgrade row.
+//
+// So: animated monochrome static, opacity from vertex alpha, RGB ignored.
+// This is authorship, not restoration -- the original is unrecoverable. It gives
+// back the "static" the name promises and keeps the game's monochrome palette.
 Shader "Unlit/StaticShader"
 {
 	Properties
@@ -75,7 +80,6 @@ Shader "Unlit/StaticShader"
 				UNITY_VERTEX_OUTPUT_STEREO
 			};
 
-			sampler2D _MainTex;
 			float4 _MainTex_ST;
 			fixed4 _Color;
 
@@ -86,13 +90,27 @@ Shader "Unlit/StaticShader"
 				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(OUT);
 				OUT.vertex = UnityObjectToClipPos(v.vertex);
 				OUT.texcoord = TRANSFORM_TEX(v.texcoord, _MainTex);
-				OUT.color = v.color * _Color;
+				OUT.color = v.color;
 				return OUT;
+			}
+
+			float hash(float2 p)
+			{
+				return frac(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453);
 			}
 
 			fixed4 frag(v2f IN) : SV_Target
 			{
-				return tex2D(_MainTex, IN.texcoord) * IN.color;
+				// discrete cells + discrete time steps: flickers like static
+				// rather than smearing
+				float2 cell = floor(IN.texcoord * 160.0);
+				float t = floor(_Time.y * 24.0);
+				float n = hash(cell + t);
+
+				float scan = 0.92 + 0.08 * sin(IN.texcoord.y * 600.0);
+
+				fixed3 rgb = fixed3(n, n, n) * scan;
+				return fixed4(rgb, IN.color.a * _Color.a);
 			}
 		ENDCG
 		}
