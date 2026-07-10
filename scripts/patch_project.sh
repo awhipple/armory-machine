@@ -36,6 +36,13 @@ for f in "$WORK/Assets/Plugins/UnityEngine.Advertisements.Android.dll" \
   [[ -f $f ]] && { rm -f "$f" "$f.meta"; echo "  removed $(basename "$f")"; }
 done
 
+# --- WebGL save persistence -------------------------------------------------
+# persistentDataPath is MEMFS; nothing flushes it to IndexedDB for raw File.*
+# writes. Drop in a .jslib exposing FS.syncfs (and a storage-persist request).
+mkdir -p "$WORK/Assets/Plugins/WebGL"
+cp "$ROOT/scripts/webgl/DojoSave.jslib" "$WORK/Assets/Plugins/WebGL/DojoSave.jslib"
+echo "  plugin: DojoSave.jslib"
+
 # --- shaders ---------------------------------------------------------------
 # AssetRipper's free edition exports every shader as a "//DummyShaderTextExporter"
 # stub: opaque, untinted, no blending. FastUIMaterial (-> UI/Fast-Default) backs
@@ -164,6 +171,46 @@ replace_body(m, "private void RefreshAnalogEventContext()", "{\n\t}",
 patch("Main.cs", "\t\tanalogController.DispatchBatch();",
       "\t\tanalogController?.DispatchBatch();",
       "null-guard analogController.DispatchBatch()")
+
+# 5. WebGL save persistence. SaveManager writes into persistentDataPath, which in
+#    WebGL is an in-memory FS mirrored to IndexedDB only when FS.syncfs runs.
+#    Unity does that for PlayerPrefs, never for raw File.* writes.
+patch("SaveManager.cs",
+      "public static class SaveManager\n{\n\tprivate const string saveDirectory",
+      "public static class SaveManager\n{\n"
+      "#if UNITY_WEBGL && !UNITY_EDITOR\n"
+      "\t[System.Runtime.InteropServices.DllImport(\"__Internal\")]\n"
+      "\tprivate static extern void DojoSyncFS();\n\n"
+      "\t[System.Runtime.InteropServices.DllImport(\"__Internal\")]\n"
+      "\tprivate static extern void DojoPersistRequest();\n"
+      "#endif\n\n"
+      "\tpublic static void RequestPersistentStorage()\n\t{\n"
+      "#if UNITY_WEBGL && !UNITY_EDITOR\n\t\tDojoPersistRequest();\n#endif\n\t}\n\n"
+      "\tprivate const string saveDirectory",
+      "SaveManager: FS.syncfs externs + RequestPersistentStorage")
+
+patch("SaveManager.cs",
+      "\t\t\tFile.Copy(text + \"GameSave.bin\", text + \"BackupGameSave.bin\", true);\n\t\t\treturn true;",
+      "\t\t\tFile.Copy(text + \"GameSave.bin\", text + \"BackupGameSave.bin\", true);\n"
+      "#if UNITY_WEBGL && !UNITY_EDITOR\n\t\t\tDojoSyncFS();\n#endif\n"
+      "\t\t\treturn true;",
+      "SaveManager: flush to IndexedDB after each save")
+
+# 6. Offline progress double-credits in a browser. pausedDateTime is only stamped
+#    in OnApplicationPause / OnApplicationQuit, and OnApplicationQuit never fires
+#    on tab close -- so a stale stamp makes UpdateJobsForPausedTime re-credit time
+#    you spent actively playing. Stamping it on every save bounds the error to
+#    one autosave interval (60s).
+patch("Main.cs",
+      "\tpublic void SaveState()\n\t{\n\t\tMainSaveState saveState = new MainSaveState(",
+      "\tpublic void SaveState()\n\t{\n\t\tpausedDateTime = DateTime.Now;\n\t\tMainSaveState saveState = new MainSaveState(",
+      "stamp pausedDateTime on every save (offline-progress double-credit)")
+
+# Ask the browser to keep our IndexedDB across storage pressure.
+patch("Main.cs",
+      "\t\tApplication.targetFrameRate = 30;",
+      "\t\tApplication.targetFrameRate = 30;\n\t\tSaveManager.RequestPersistentStorage();",
+      "request persistent storage at startup")
 PY
 
 echo "patch complete"
