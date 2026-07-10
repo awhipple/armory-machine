@@ -120,7 +120,7 @@ placeholders.
 
 ---
 
-## ✅ FIXED: combat transitions (were a hard black cut)
+## ✅ FIXED: end-of-combat wipe  ·  🔴 OPEN: start-of-combat text
 
 **End of combat.** `BattleEndOverlayView` animates `_MosaicDivisionFactor` from
 300 down: `divisionFactor = (1 - animationCurve.Evaluate(t)) * 300`. The property
@@ -133,17 +133,65 @@ Note the quad is sprite-less and texture-less with vertex colour `(0,0,0,1)` —
 here the colour genuinely IS a colour, unlike `StaticShader` where the vertex
 colour was a shader parameter. Don't confuse the two.
 
-**Start of combat.** `BattleTransitionOverlayView.StartTransition()` activates
-`overlay` but never resets its alpha, and the scene serializes it `(0,0,0,1)` —
-opaque black over the whole VS/countdown sequence. The Animators *do* run (their
-animation events fire `CountdownChime` / `TextWoosh` / `TextCrash`, which is why
-Aaron heard the countdown over a black screen), so only an Animator curve could
-have made it transparent, and none does after the export.
+**Start of combat — STILL OPEN.** The black screen itself is *correct*: the clip
+`BattleTransitionOverlayAnimationFadeIn` animates `Background.m_Color.a` (and
+`Overlay.m_Color.a`) to 1, closing a black curtain over the battle. The countdown
+text is supposed to draw on top of it and doesn't.
 
-The code's own logic settles it: `FadeOutOverlay()` sets `overlay.color =
-Color.black` **before** fading out, which is only meaningful if the overlay was
-transparent during the transition. `patch_project.sh` now starts it transparent.
-`raycastTarget` stays true, so double-tap-to-skip still works.
+What has been established:
+
+- **The Animators run.** `CountdownChime` / `TextWoosh` / `TextCrash` are
+  *animation events*; Aaron hears them over the black screen.
+- **The clips survived the export, correctly targeted.** e.g. FadeIn drives
+  `m_Color.a` on paths `Background` and `Overlay`; `…AnimationCount` drives
+  `m_Color.a` on `Text/OneText`, `Text/TwoText`, `Text/ThreeText`.
+- **Draw order** under `BattleTransitionOverlay` is
+  `Overlay → Background → Text → VersusText → SkipText`. Later siblings draw on
+  top, so **`Overlay` is the bottom child and never covered the text.** (An
+  earlier "fix" that started `overlay` transparent was based on the opposite,
+  wrong, assumption. It was reverted — `FadeIn` overwrites that alpha anyway.)
+- **No `CanvasGroup`** anywhere in the subtree.
+- `StartTransition()` activates all five: `overlay`, `background`,
+  `versusAnimator.gameObject`, `skipText`, `textContainer`.
+- `GetReadyText` is serialized at **alpha 1** and uses `FastUIMaterial` (our good
+  shader), so it ought to be visible on the black the instant the container
+  activates. It is not.
+
+So either something *above* `BattleTransitionOverlay` is covering it (its siblings
+under `GameController`, in order: `BG`, `Scroll View`, **`BattleTransitionOverlay`**,
+`PopupPortal`, `BattleEndOverlay`, `LoadingOverlay` — the last three draw on top),
+or an AnimatorController state is holding the text at alpha 0 (a lost transition
+would leave the default state pinned, while its clip's *events* still fire).
+
+Additionally established this session (do not re-check):
+
+- **`BattleTransitionOverlayAnimator.controller` is intact** — it declares a
+  `Start` trigger (type 9), 7 states, 8 transitions and a default state. So the
+  trigger fires and the clips play, which is consistent with hearing the chimes.
+- **Nothing draws over it.** Its later siblings under `GameController` are
+  `PopupPortal` (Image alpha 0), `BattleEndOverlay` (its `BG` is
+  `SetActive(false)` in `Awake`) and `LoadingOverlay` (serialized inactive).
+- **No `CanvasGroup`** anywhere in the `BattleTransitionOverlay` subtree.
+- The speculative "start `overlay` transparent" patch was **reverted**. It rested
+  on a wrong reading of the draw order — `Overlay` is the BOTTOM child and never
+  covered the text — and `FadeIn` overwrites that alpha anyway.
+
+Conclusion: the text's alpha is being driven to 0 at runtime. Only a probe build
+will say by what.
+
+**Next step: a probe build.** In `StartTransition()`, log the runtime state:
+
+```csharp
+Debug.Log($"[PROBE] overlay a={overlay.color.a} bg a={background.color.a} " +
+          $"textContainer={textContainer.activeInHierarchy} " +
+          $"getReady a={/* find the Text */0} " +
+          $"loadingOverlayActive={Main.??}");
+```
+
+plus `Debug.Log` in `Update()` for a few frames. Build with `UNITY_BUILD_DEV=1`
+and read it with `scripts/webgl_console.mjs`. Then check whether `PopupPortal`,
+`BattleEndOverlay` or `LoadingOverlay` is active during the transition — those
+three are the only things that draw above it.
 
 ---
 
@@ -268,3 +316,31 @@ Eviction insurance only; not a daily concern.
   (~0.75) that is badly wrong at 16:9, weighting toward width so only **63%** of
   the 720x1280 design height fit. Even a Fold unfolded (1.20) lost 26%. Now `1f`
   (scale by height). Phone portrait (0.45) never enters that branch.
+
+
+---
+
+## 🟡 Reported, not yet investigated (handed to another session)
+
+- **Washed-out / faded look on the installed PWA at launch.** Everything looked
+  pale and low-contrast on Aaron's phone; switching to the research tab and back
+  cleared it permanently. Smells like a one-time canvas/material state — a good
+  first suspect is `navMenu.globalFadeLayerImage` / `navMenu.fadeLayer`, whose
+  colours are set *only* inside `ToggleDarkMode()`, which never runs in light mode.
+- **The installed app's home-screen icon is wrong** — an orange disc with a black
+  square, not the monogram. `installable_pwa._icon_png()` composites the app's
+  `gateway/icons/app/<name>.svg` glyph onto the tile colour, and ours is a
+  full-bleed base64 raster rather than a Lucide `currentColor` glyph.
+
+---
+
+## 📌 Pipeline gotcha
+
+`scripts/unity_import.sh --fresh` needs **two passes**. The first fails with
+`Application.CaptureScreenshot is obsolete`; Unity's API updater rewrites the file
+in place during that pass and the second compiles clean.
+
+Long builds must be launched **detached** (`setsid nohup … &`) — a foreground Bash
+tool call is capped at 10 minutes and its timeout SIGTERMs Unity (`unity exit=143`,
+"no artifact"). Drive the statusline bar with `scripts/build_progress.sh` instead
+of watching it.

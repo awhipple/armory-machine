@@ -22,6 +22,67 @@ mergeInto(LibraryManager.library, {
     }
   },
 
+  // Save the game when the tab goes away. The autosave timer only fires every
+  // SAVE_GAME_INTERVAL (60s), so closing or refreshing the tab used to throw away
+  // up to a minute of progress -- and OnApplicationQuit, Unity's own hook for
+  // this, is documented as never firing on a browser tab close.
+  //
+  // visibilitychange->hidden is the last moment a browser reliably runs script:
+  // beforeunload/unload are simply never delivered when a mobile browser kills a
+  // backgrounded tab. pagehide is a backstop for the desktop reload case. Both
+  // are idempotent -- a double save is harmless, a missed one costs progress.
+  //
+  // SaveManager.SaveToDisk already calls DojoSyncFS on the way out, so the write
+  // reaches IndexedDB rather than dying in MEMFS with the tab.
+  DojoInstallUnloadSave: function () {
+    try {
+      if (window.__dojoUnloadSaveInstalled) return;
+      window.__dojoUnloadSaveInstalled = true;
+      var save = function () {
+        try {
+          Module.SendMessage('DojoCloudSave', 'SaveOnHide');
+        } catch (e) {
+          console.error('[dojo] save-on-hide failed:', e);
+        }
+      };
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') save();
+      });
+      window.addEventListener('pagehide', save);
+      console.log('[dojo] save-on-hide installed');
+    } catch (e) {
+      console.error('[dojo] could not install save-on-hide:', e);
+    }
+  },
+
+  // Flush MEMFS -> IndexedDB and only THEN reload the page. Used after pulling a
+  // cloud save down over the local one: FS.syncfs is asynchronous, so a plain
+  // location.reload() races it and would throw away the save we just wrote.
+  //
+  // Reloading (rather than re-hydrating the live game) is deliberate -- it makes
+  // the running Main's in-memory state irrelevant, so its 60s autosave can't
+  // overwrite the file we just downloaded.
+  DojoReloadAfterSync: function () {
+    var reload = function () { try { location.reload(); } catch (e) {} };
+    try {
+      if (typeof FS === 'undefined' || typeof FS.syncfs !== 'function') {
+        console.warn('[dojo] no FS.syncfs; reloading without a flush');
+        reload();
+        return;
+      }
+      var done = false;
+      var once = function () { if (!done) { done = true; reload(); } };
+      FS.syncfs(false, function (err) {
+        if (err) console.error('[dojo] syncfs before reload failed:', err);
+        once();
+      });
+      setTimeout(once, 4000);   // never strand the player on a syncfs that never calls back
+    } catch (e) {
+      console.error('[dojo] reload-after-sync threw:', e);
+      reload();
+    }
+  },
+
   // Ask the browser not to evict our IndexedDB under storage pressure.
   // Best-effort: unsupported or denied is fine, the save still works.
   DojoPersistRequest: function () {

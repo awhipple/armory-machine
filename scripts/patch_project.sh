@@ -43,6 +43,15 @@ mkdir -p "$WORK/Assets/Plugins/WebGL"
 cp "$ROOT/scripts/webgl/DojoSave.jslib" "$WORK/Assets/Plugins/WebGL/DojoSave.jslib"
 echo "  plugin: DojoSave.jslib"
 
+# --- dojo cloud save --------------------------------------------------------
+# Both files are 100% ours (no decompiled source), so they live in this repo and
+# are simply copied in. SettingsPopupViewCloud.cs is the `partial` other half of
+# the game's settings popup -- see patch 8 below, which adds the word `partial`
+# and the three one-line calls that reach into it.
+cp "$ROOT/scripts/webgl/DojoCloudSave.cs"           "$SRC/DojoCloudSave.cs"
+cp "$ROOT/scripts/webgl/SettingsPopupViewCloud.cs"  "$SRC/SettingsPopupViewCloud.cs"
+echo "  cloud save: DojoCloudSave.cs + SettingsPopupViewCloud.cs"
+
 # --- wide-screen canvas -----------------------------------------------------
 # The canvas is designed for 720x1280 (portrait phone). Main.Awake() nudges
 # CanvasScaler.matchWidthOrHeight to 0.6 whenever the aspect exceeds 0.7 -- a
@@ -247,21 +256,83 @@ patch("Main.cs",
       "\t\t\tcomponent.matchWidthOrHeight = 1f;",
       "wide screens scale by height (was 0.6, clipped 37% at 16:9)")
 
-# 8. Start-of-combat transition rendered as a plain black screen. StartTransition()
-#    activates `overlay` but never resets its alpha, and the scene serializes it as
-#    (0,0,0,1) -- opaque black over the whole VS/countdown sequence. The Animators
-#    do run (their animation events fire the countdown chimes), so only an Animator
-#    curve could have made it transparent, and none does after the export.
+# 8. Cloud save. dojo.whipple.ninja/armory/ and the installed PWA at
+#    armory-app.whipple.ninja/armory/ are different ORIGINS, so IndexedDB gives
+#    them different saves -- but one Cloudflare Access identity signs into both.
+#    Two rows on the settings page upload/download GameSave.bin to a per-user slot
+#    on the gateway (gateway/cloud_saves.py).
 #
-#    The code's own intent settles it: FadeOutOverlay() explicitly sets
-#    overlay.color = Color.black BEFORE fading out, which is only meaningful if the
-#    overlay was transparent during the transition. So start it transparent.
-#    raycastTarget stays true, so tap-to-skip still works.
-patch("BattleTransitionOverlayView.cs",
-      "\t\tbackground.color = new Color(0f, 0f, 0f, 0f);",
-      "\t\tbackground.color = new Color(0f, 0f, 0f, 0f);\n"
-      "\t\toverlay.color = new Color(0f, 0f, 0f, 0f);",
-      "start-of-combat overlay begins transparent (was opaque black)")
+#    All of the logic lives in OUR files (DojoCloudSave.cs +
+#    SettingsPopupViewCloud.cs, copied in above). Uken's SettingsPopupView only
+#    gains the word `partial` and three calls, so nothing decompiled has to be
+#    vendored into this repo. Nothing here is WebGL-only at compile time: on
+#    Android Application.absoluteURL is empty, the probe reports Absent, and the
+#    rows never appear.
+patch("SettingsPopupView.cs",
+      "public class SettingsPopupView : MonoBehaviour",
+      "public partial class SettingsPopupView : MonoBehaviour",
+      "SettingsPopupView: partial, so the cloud-save half can live in our own file")
+
+patch("SettingsPopupView.cs",
+      "\t\tresetProgressSection = CreateToggle(\"ResetProgressToggleSection\", \"Reset Progress\", "
+      "ResetProgress, 3, RESET_PROGRESS_LABELS[resetGameTaps]);\n\t\tShowToggles();",
+      "\t\tresetProgressSection = CreateToggle(\"ResetProgressToggleSection\", \"Reset Progress\", "
+      "ResetProgress, 3, RESET_PROGRESS_LABELS[resetGameTaps]);\n"
+      "\t\tInitializeCloudSaveRows();\n"
+      "\t\tShowToggles();",
+      "SettingsPopupView: build the two cloud-save rows")
+
+# The dark-mode pass recolors only what it is explicitly told to; a row it never
+# touches keeps its light-mode text against a black background.
+patch("SettingsPopupView.cs",
+      "\t\tdarkModeToggleSection.buttonView.SetButtonBGColor(buttonBgColor);\n"
+      "\t\tdarkModeToggleSection.buttonView.SetButtonTextColor(buttonTextColor);",
+      "\t\tdarkModeToggleSection.buttonView.SetButtonBGColor(buttonBgColor);\n"
+      "\t\tdarkModeToggleSection.buttonView.SetButtonTextColor(buttonTextColor);\n"
+      "\t\tSetCloudSaveColors(textColor, buttonBgColor, buttonTextColor);",
+      "SettingsPopupView: theme the cloud-save rows too")
+
+# Leaving the popup disarms a primed overwrite, exactly as it resets the RESET taps.
+patch("SettingsPopupView.cs",
+      "\tprivate void OnDisable()\n\t{\n\t\tShowToggles();\n\t\tResetProgressTaps();\n\t}",
+      "\tprivate void OnDisable()\n\t{\n\t\tShowToggles();\n\t\tResetProgressTaps();\n\t\tResetCloudConfirms();\n\t}",
+      "SettingsPopupView: disarm cloud-save confirms on close")
+
+# A cloud download replaces GameSave.bin on disk and then reloads the page. The
+# autosave timer must not write the old in-memory state over it in between.
+#
+# Anchored AFTER backupFileName, not before saveDirectory: patch 5's idempotency
+# check looks for a contiguous run ending in `private const string saveDirectory`,
+# and inserting above that line would split it, so re-running this script would
+# report 5 as PATTERN NOT FOUND. Patches must never break an earlier patch's
+# already-applied test.
+patch("SaveManager.cs",
+      "\tprivate const string backupFileName = \"BackupGameSave.bin\";",
+      "\tprivate const string backupFileName = \"BackupGameSave.bin\";\n\n"
+      "\t// Set while a cloud save is being written over the local one; the page reload\n"
+      "\t// that follows is what actually loads it. See DojoCloudSave.DownloadRoutine.\n"
+      "\tpublic static bool SuspendWrites;",
+      "SaveManager: SuspendWrites flag")
+
+patch("SaveManager.cs",
+      "\tpublic static bool SaveToDisk(MainSaveState saveState)\n\t{\n"
+      "\t\tBinaryFormatter binaryFormatter = new BinaryFormatter();",
+      "\tpublic static bool SaveToDisk(MainSaveState saveState)\n\t{\n"
+      "\t\tif (SuspendWrites)\n\t\t{\n\t\t\treturn false;\n\t\t}\n"
+      "\t\tBinaryFormatter binaryFormatter = new BinaryFormatter();",
+      "SaveManager: honour SuspendWrites (cloud download in progress)")
+
+# 9. Save when the tab goes away. The autosave timer only fires every
+#    SAVE_GAME_INTERVAL (60s), so closing or refreshing the tab discarded up to a
+#    minute of progress -- and Unity's OnApplicationQuit never fires on a browser
+#    tab close, which is why the original had nothing to fall back on. The page
+#    listeners live in DojoSave.jslib; this just creates the object they address
+#    and installs them once, at startup.
+patch("Main.cs",
+      "\t\tSaveManager.RequestPersistentStorage();",
+      "\t\tSaveManager.RequestPersistentStorage();\n\t\tDojoCloudSave.EnsureInstalled();",
+      "install save-on-hide (tab close / refresh / background)")
+
 PY
 
 echo "patch complete"

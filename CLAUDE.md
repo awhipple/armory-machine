@@ -69,7 +69,9 @@ Four scripts, in order. Each is idempotent and safe to re-run.
 
 `unity_import.sh --fresh` discards `unity-work/` and re-copies from the pristine
 export. Do that if the working copy gets into a weird state; it costs a full
-(slow) reimport.
+(slow) reimport. **Run it twice** — the first pass fails with
+`Application.CaptureScreenshot is obsolete`, Unity's API updater rewrites the file
+during that pass, and the second compiles clean.
 
 ### What each directory is
 

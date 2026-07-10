@@ -1,0 +1,462 @@
+using System;
+using System.Collections;
+using System.IO;
+using UnityEngine;
+using UnityEngine.Networking;
+
+// Cloud save for the dojo. Uploads / downloads GameSave.bin to a per-user slot
+// so one player's progress follows them between `dojo.whipple.ninja/armory/` and
+// the installed PWA at `armory-app.whipple.ninja/armory/` -- two ORIGINS, and so
+// two separate IndexedDB stores, but one Cloudflare Access identity behind them.
+//
+// Three properties this file exists to guarantee:
+//
+// 1. NO DOJO ADDRESS IS EVER BAKED IN. The endpoint is derived at runtime from
+//    Application.absoluteURL, so the same build can be published anywhere (e.g.
+//    GitHub Pages) without disclosing where the dojo lives. The gateway keeps the
+//    app's base path on the installable subdomain too, so `<dir>/cloud` resolves
+//    correctly from BOTH origins with no host check.
+//
+// 2. IT NO-OPS OFF THE DOJO. `Probe()` treats a 404 or any non-JSON answer as
+//    "no dojo here" and reports Absent; the settings rows then hide themselves
+//    entirely. This also covers Android, where absoluteURL is empty.
+//
+// 3. A DEAD ACCESS SESSION IS NOT MISTAKEN FOR "NO DOJO". An expired Cloudflare
+//    Access session answers our XHR with a cross-origin redirect to its login
+//    page, which the browser refuses to let us read -- surfacing as a transport
+//    failure with responseCode 0, NOT a 404. That reports Unreachable and asks
+//    the player to reload, rather than silently hiding the feature on the very
+//    host where it is supposed to work.
+//
+// Timestamps are "when the game wrote this save", never "when it was uploaded",
+// so the two sides can be compared to catch an overwrite of newer data. The
+// server takes ours via X-Save-Mtime; after a download we stamp the local file
+// with the cloud's time so the two rows agree instead of the fresh copy looking
+// newer than the thing it was copied from.
+public class DojoCloudSave : MonoBehaviour
+{
+	public enum State
+	{
+		Probing,      // asking
+		Absent,       // no dojo behind this origin -- hide the UI
+		Unreachable,  // dojo, but we can't talk to it (usually: signed out)
+		Ready,        // usable; cloudExists/cloudSavedAt are meaningful
+		Busy          // an upload/download is in flight
+	}
+
+	private const string STORE_MARKER = "dojo-cloud-save";
+	private const int TIMEOUT_SECONDS = 30;
+
+	// Mirrors cloud_saves.py's response document. JsonUtility needs a flat class.
+	[Serializable]
+	private class CloudMeta
+	{
+		public string store;
+		public int version;
+		public bool exists;
+		public long savedAt;
+		public long size;
+	}
+
+	private static readonly DateTime Epoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+	private static DojoCloudSave instance;
+
+	public State state = State.Probing;
+	public bool cloudExists;
+	public long cloudSavedAt;
+	public string message = "";
+
+	public static DojoCloudSave Instance
+	{
+		get
+		{
+			if (instance == null)
+			{
+				GameObject gameObject = new GameObject("DojoCloudSave");
+				UnityEngine.Object.DontDestroyOnLoad(gameObject);
+				instance = gameObject.AddComponent<DojoCloudSave>();
+			}
+			return instance;
+		}
+	}
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+	[System.Runtime.InteropServices.DllImport("__Internal")]
+	private static extern void DojoReloadAfterSync();
+
+	[System.Runtime.InteropServices.DllImport("__Internal")]
+	private static extern void DojoInstallUnloadSave();
+#else
+	private static void DojoReloadAfterSync()
+	{
+	}
+
+	private static void DojoInstallUnloadSave()
+	{
+	}
+#endif
+
+	// --- save on tab close / refresh / background ---------------------------
+	//
+	// Called once from Main.Awake. Creates the GameObject that the page's unload
+	// listeners SendMessage into, then installs them. Nothing here is cloud
+	// related -- it lives in this file only because this is the object the page
+	// already knows how to address by name.
+
+	private static bool unloadHookInstalled;
+
+	public static void EnsureInstalled()
+	{
+		// Reading Instance creates the GameObject the listeners address by name.
+		if (Instance != null && !unloadHookInstalled)
+		{
+			unloadHookInstalled = true;
+			DojoInstallUnloadSave();
+		}
+	}
+
+	/// The page is going away (closed, refreshed, or backgrounded on a phone).
+	/// Autosave only runs every SAVE_GAME_INTERVAL, so without this you lose
+	/// whatever happened since the last tick. Invoked from DojoSave.jslib.
+	public void SaveOnHide()
+	{
+		if (SaveManager.SuspendWrites)
+		{
+			return;   // a cloud save is being written over this one; do not undo it
+		}
+		Main main = UnityEngine.Object.FindAnyObjectByType<Main>();
+		if (main != null)
+		{
+			main.SaveState();   // SaveToDisk -> DojoSyncFS, so it reaches IndexedDB
+			Debug.Log("[dojo] save-on-hide: saved");
+		}
+	}
+
+	// --- local save ---------------------------------------------------------
+
+	public static string SavePath => Application.persistentDataPath + "/GameSave.bin";
+
+	/// Epoch ms of the local save's last write, or 0 if there isn't one.
+	public static long LocalSavedAt()
+	{
+		try
+		{
+			if (!File.Exists(SavePath))
+			{
+				return 0L;
+			}
+			return (long)(File.GetLastWriteTimeUtc(SavePath) - Epoch).TotalMilliseconds;
+		}
+		catch
+		{
+			return 0L;
+		}
+	}
+
+	public static string FormatStamp(long epochMs)
+	{
+		if (epochMs <= 0L)
+		{
+			return "unknown";
+		}
+		DateTime local = Epoch.AddMilliseconds(epochMs).ToLocalTime();
+		return (local.Year == DateTime.Now.Year)
+			? local.ToString("MMM d, h:mm tt")
+			: local.ToString("MMM d yyyy, h:mm tt");
+	}
+
+	// --- endpoint -----------------------------------------------------------
+
+	/// The cloud endpoint as a sibling of the page we were served from. Returns
+	/// null when there is no page URL at all (editor / Android), which is what
+	/// makes this whole feature self-disabling off the web.
+	private static string Endpoint()
+	{
+		string url = Application.absoluteURL;
+		if (string.IsNullOrEmpty(url))
+		{
+			return null;
+		}
+		int cut = url.IndexOfAny(new char[2] { '?', '#' });
+		if (cut >= 0)
+		{
+			url = url.Substring(0, cut);
+		}
+		// A directory URL with no trailing slash ("/armory") would otherwise have
+		// its last segment stripped as if it were a filename.
+		if (!url.EndsWith("/"))
+		{
+			string last = url.Substring(url.LastIndexOf('/') + 1);
+			if (last.IndexOf('.') < 0)
+			{
+				url += "/";
+			}
+		}
+		int slash = url.LastIndexOf('/');
+		if (slash < 0)
+		{
+			return null;
+		}
+		return url.Substring(0, slash + 1) + "cloud";
+	}
+
+	// --- public API ---------------------------------------------------------
+
+	public void Refresh(Action done)
+	{
+		if (state == State.Busy)
+		{
+			return;
+		}
+		StartCoroutine(ProbeRoutine(done));
+	}
+
+	public void Upload(Action<bool, string> done)
+	{
+		StartCoroutine(UploadRoutine(done));
+	}
+
+	public void Download(Action<bool, string> done)
+	{
+		StartCoroutine(DownloadRoutine(done));
+	}
+
+	// Parameterless entry points so the page can drive the feature via
+	// unityInstance.SendMessage("DojoCloudSave", "UploadNow") -- which is how
+	// scripts/cloud_save_test.mjs exercises the upload/download paths headlessly.
+	// SwiftShader cannot render this UI, so the buttons themselves are untappable
+	// in a browser we control. The settings rows use the callback forms above.
+	public void UploadNow()
+	{
+		Upload(null);
+	}
+
+	public void DownloadNow()
+	{
+		Download(null);
+	}
+
+	// --- coroutines ---------------------------------------------------------
+
+	private IEnumerator ProbeRoutine(Action done)
+	{
+		string endpoint = Endpoint();
+		if (endpoint == null)
+		{
+			state = State.Absent;
+			if (done != null)
+			{
+				done();
+			}
+			yield break;
+		}
+		state = State.Probing;
+		using (UnityWebRequest request = UnityWebRequest.Get(endpoint))
+		{
+			request.timeout = TIMEOUT_SECONDS;
+			yield return request.SendWebRequest();
+			ApplyResponse(request);
+		}
+		Debug.Log("[dojo] cloud probe: state=" + state + " exists=" + cloudExists
+			+ " cloudSavedAt=" + cloudSavedAt + " localSavedAt=" + LocalSavedAt());
+		if (done != null)
+		{
+			done();
+		}
+	}
+
+	private IEnumerator UploadRoutine(Action<bool, string> done)
+	{
+		state = State.Busy;
+
+		// Never upload a stale autosave: force the live game to write first.
+		Main main = UnityEngine.Object.FindAnyObjectByType<Main>();
+		if (main != null)
+		{
+			main.SaveState();
+		}
+		yield return null;
+
+		byte[] bytes = null;
+		try
+		{
+			bytes = File.ReadAllBytes(SavePath);
+		}
+		catch
+		{
+			bytes = null;
+		}
+		if (bytes == null || bytes.Length == 0)
+		{
+			state = State.Ready;
+			Finish(done, false, "Nothing to upload");
+			yield break;
+		}
+
+		long savedAt = LocalSavedAt();
+		using (UnityWebRequest request = UnityWebRequest.Put(Endpoint() + "/save", bytes))
+		{
+			request.SetRequestHeader("Content-Type", "application/octet-stream");
+			request.SetRequestHeader("X-Save-Mtime", savedAt.ToString());
+			request.timeout = TIMEOUT_SECONDS;
+			yield return request.SendWebRequest();
+			bool ok = request.result == UnityWebRequest.Result.Success;
+			if (ok)
+			{
+				// A successful PUT answers with the same metadata document as the probe,
+				// so this refreshes the cloud timestamp without a second round trip.
+				ApplyResponse(request);
+			}
+			else
+			{
+				// A failed upload says nothing about whether the store is there; keep the
+				// rows usable and let the message explain. A later Refresh() reclassifies.
+				state = State.Ready;
+			}
+			Debug.Log("[dojo] cloud upload: ok=" + ok + " bytes=" + bytes.Length
+				+ " savedAt=" + savedAt + " code=" + request.responseCode);
+			Finish(done, ok, ok ? "Uploaded" : ErrorText(request));
+		}
+	}
+
+	private IEnumerator DownloadRoutine(Action<bool, string> done)
+	{
+		state = State.Busy;
+		byte[] data = null;
+		using (UnityWebRequest request = UnityWebRequest.Get(Endpoint() + "/save"))
+		{
+			request.timeout = TIMEOUT_SECONDS;
+			yield return request.SendWebRequest();
+			if (request.result != UnityWebRequest.Result.Success)
+			{
+				state = State.Ready;
+				Finish(done, false, ErrorText(request));
+				yield break;
+			}
+			data = request.downloadHandler.data;
+		}
+		if (data == null || data.Length == 0)
+		{
+			state = State.Ready;
+			Finish(done, false, "Cloud save was empty");
+			yield break;
+		}
+
+		// From here the local save is being replaced. Stop the autosave timer from
+		// writing the old in-memory state over what we are about to put on disk;
+		// the page reload below is what actually loads it.
+		SaveManager.SuspendWrites = true;
+		string failure = null;
+		try
+		{
+			File.WriteAllBytes(SavePath, data);
+			// Adopt the cloud copy's own save time. Without this the file's mtime is
+			// "now", and the device would immediately look NEWER than the cloud save
+			// it was just copied from.
+			if (cloudSavedAt > 0L)
+			{
+				File.SetLastWriteTimeUtc(SavePath, Epoch.AddMilliseconds(cloudSavedAt));
+			}
+			// BackupGameSave.bin is deliberately left alone: until the next autosave
+			// it still holds the save this download replaced, which is the only undo
+			// a player has if they pull the wrong copy down.
+		}
+		catch (Exception ex)
+		{
+			failure = ex.Message;
+		}
+		if (failure != null)
+		{
+			SaveManager.SuspendWrites = false;
+			state = State.Ready;
+			Finish(done, false, "Could not write save");
+			yield break;
+		}
+		Debug.Log("[dojo] cloud save restored (" + data.Length + " bytes); reloading");
+		DojoReloadAfterSync();
+	}
+
+	// --- helpers ------------------------------------------------------------
+
+	private void Finish(Action<bool, string> done, bool ok, string text)
+	{
+		if (done != null)
+		{
+			done(ok, text);
+		}
+	}
+
+	/// Classify a probe/PUT response into the three outcomes the UI cares about.
+	private void ApplyResponse(UnityWebRequest request)
+	{
+		if (request.result == UnityWebRequest.Result.Success)
+		{
+			string contentType = request.GetResponseHeader("Content-Type") ?? "";
+			if (contentType.IndexOf("json", StringComparison.OrdinalIgnoreCase) < 0)
+			{
+				// A 200 that isn't JSON is somebody else's page (a host's catch-all,
+				// an SPA fallback). Not us.
+				state = State.Absent;
+				return;
+			}
+			CloudMeta meta = null;
+			try
+			{
+				meta = JsonUtility.FromJson<CloudMeta>(request.downloadHandler.text);
+			}
+			catch
+			{
+				meta = null;
+			}
+			if (meta == null || meta.store != STORE_MARKER)
+			{
+				state = State.Absent;
+				return;
+			}
+			cloudExists = meta.exists;
+			cloudSavedAt = meta.savedAt;
+			message = "";
+			state = State.Ready;
+			return;
+		}
+		if (request.responseCode == 404L)
+		{
+			state = State.Absent;   // served from somewhere with no dojo behind it
+			return;
+		}
+		state = State.Unreachable;
+		// The page only rendered because Access let it through, so reaching here on
+		// the dojo means the session lapsed under a long-open tab -- which an idle
+		// game left running for days will do. Never mistake this for "no dojo".
+		if (request.responseCode == 0L)
+		{
+			// No HTTP status at all: the request never completed as far as the page
+			// could see. Overwhelmingly this is Access bouncing us to its login page
+			// on another origin, which CORS then hides from us.
+			message = "sign in again, then reload";
+		}
+		else if (request.responseCode == 401L || request.responseCode == 403L)
+		{
+			// Access answers an XHR with 401 rather than a redirect in some configs.
+			message = "sign in again, then reload";
+		}
+		else
+		{
+			message = "error " + request.responseCode;
+		}
+	}
+
+	private string ErrorText(UnityWebRequest request)
+	{
+		if (request.responseCode == 0L || request.responseCode == 401L || request.responseCode == 403L)
+		{
+			return "Signed out — reload";
+		}
+		if (request.responseCode == 413L)
+		{
+			return "Save too large";
+		}
+		return "Failed (" + request.responseCode + ")";
+	}
+}
