@@ -36,6 +36,23 @@ for f in "$WORK/Assets/Plugins/UnityEngine.Advertisements.Android.dll" \
   [[ -f $f ]] && { rm -f "$f" "$f.meta"; echo "  removed $(basename "$f")"; }
 done
 
+# --- shaders ---------------------------------------------------------------
+# AssetRipper's free edition exports every shader as a "//DummyShaderTextExporter"
+# stub: opaque, untinted, no blending. FastUIMaterial (-> UI/Fast-Default) backs
+# 234 of Main.unity's graphics, so the stub renders the whole game as gray blobs.
+# Hand-written replacements live in scripts/shaders/.
+SHADERS="$WORK/Assets/Shader"
+for s in "$ROOT"/scripts/shaders/*.shader; do
+  [[ -e $s ]] || continue
+  name="$(basename "$s")"
+  if [[ -f "$SHADERS/$name" ]]; then
+    cp "$s" "$SHADERS/$name"          # keep the existing .meta (and its GUID)
+    echo "  shader: replaced $name"
+  else
+    echo "  shader: $name has no counterpart in the export -- skipped" >&2
+  fi
+done
+
 python3 - "$SRC" <<'PY'
 import sys, pathlib, re
 src = pathlib.Path(sys.argv[1])
