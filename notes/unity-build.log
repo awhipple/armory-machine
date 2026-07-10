@@ -10,7 +10,7 @@ Available memory:        11961 MB
 [Licensing::Module] Trying to connect to existing licensing client channel...
 Initialize udev device monitor.
 [Licensing::IpcConnector] Channel LicenseClient-aaron doesn't exist
-[Licensing::Module] Successfully launched the LicensingClient (PId: 255034)
+[Licensing::Module] Successfully launched the LicensingClient (PId: 272756)
 
 COMMAND LINE ARGUMENTS:
 /home/aaron/Unity/Hub/Editor/6000.0.79f1/Editor/Unity
@@ -25,9 +25,9 @@ CIBuild.WebGL
 /home/aaron/projects/armory-machine/notes/unity-build.log
 Successfully changed project path to: /home/aaron/projects/armory-machine/unity-work
 
-(process:255023): Gtk-CRITICAL **: 18:08:12.400: gtk_label_set_text: assertion 'GTK_IS_LABEL (label)' failed
+(process:272745): Gtk-CRITICAL **: 18:13:59.470: gtk_label_set_text: assertion 'GTK_IS_LABEL (label)' failed
 
-(process:255023): Gtk-CRITICAL **: 18:08:12.400: gtk_label_set_text: assertion 'GTK_IS_LABEL (label)' failed
+(process:272745): Gtk-CRITICAL **: 18:13:59.470: gtk_label_set_text: assertion 'GTK_IS_LABEL (label)' failed
 /home/aaron/projects/armory-machine/unity-work
 [UnityMemory] Configuration Parameters - Can be set up in boot.config
     "memorysetup-bucket-allocator-granularity=16"
@@ -64,18 +64,18 @@ Successfully changed project path to: /home/aaron/projects/armory-machine/unity-
     "memorysetup-temp-allocator-size-gi-baking-worker=262144"
     "memorysetup-temp-allocator-size-gi-baking-worker=262144"
     "memorysetup-temp-allocator-size-gfx=262144"
-Player connection [138478942504256]  Target information:
+Player connection [129493195789632]  Target information:
 
-Player connection [138478942504256]  * "[IP] 172.22.53.56 [Port] 55504 [Flags] 2 [Guid] 151016877 [EditorId] 151016877 [Version] 1048832 [Id] LinuxEditor(16,172.22.53.56) [Debug] 1 [PackageName] LinuxEditor [ProjectName] Editor" 
+Player connection [129493195789632]  * "[IP] 172.22.53.56 [Port] 55504 [Flags] 2 [Guid] 3128326447 [EditorId] 3128326447 [Version] 1048832 [Id] LinuxEditor(16,172.22.53.56) [Debug] 1 [PackageName] LinuxEditor [ProjectName] Editor" 
 
-Player connection [138478942504256]  * "[IP] 172.17.0.1 [Port] 55504 [Flags] 2 [Guid] 151016877 [EditorId] 151016877 [Version] 1048832 [Id] LinuxEditor(16,172.22.53.56) [Debug] 1 [PackageName] LinuxEditor [ProjectName] Editor" 
+Player connection [129493195789632]  * "[IP] 172.17.0.1 [Port] 55504 [Flags] 2 [Guid] 3128326447 [EditorId] 3128326447 [Version] 1048832 [Id] LinuxEditor(16,172.22.53.56) [Debug] 1 [PackageName] LinuxEditor [ProjectName] Editor" 
 
-Player connection [138478942504256] Host joined multi-casting on [225.0.0.222:54997]...
-Player connection [138478942504256] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Player connection [129493195789632] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [129493195789632] Host joined alternative multi-casting on [225.0.0.222:34997]...
 Input System module state changed to: Initialized.
 [Physics::Module] Initialized fallback backend.
 [Physics::Module] Id: 0xdecafbad
-[Package Manager] Connected to IPC stream "Upm-255023" after 0.3 seconds.
+[Package Manager] Connected to IPC stream "Upm-272745" after 0.4 seconds.
 Library Redirect Path: Library/
 ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
 ALSA lib conf.c:5204:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
@@ -103,7 +103,7 @@ FMOD initialized on nosound output
 [Physics::Module] SDK Version: 4.1.2
 [Physics::Module] Integration Version: 1.0.0
 [Physics::Module] Threading Mode: Multi-Threaded
-Refreshing native plugins compatible for Editor in 1.32 ms, found 0 plugins.
+Artifact Garbage Collection - Removed 1 unused hashed content filesRefreshing native plugins compatible for Editor in 1.03 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
 Initialize engine version: 6000.0.79f1 (4e8d7afad3cd)
 [Subsystems] Discovering subsystems at path /home/aaron/Unity/Hub/Editor/6000.0.79f1/Editor/Data/Resources/UnitySubsystems
@@ -118,8 +118,8 @@ Initialize mono
 Mono path[0] = '/home/aaron/Unity/Hub/Editor/6000.0.79f1/Editor/Data/Managed'
 Mono path[1] = '/home/aaron/Unity/Hub/Editor/6000.0.79f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-linux'
 Mono config path = '/home/aaron/Unity/Hub/Editor/6000.0.79f1/Editor/Data/MonoBleedingEdge/etc'
-Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56023
-[Licensing::IpcConnector] Successfully connected to: "LicenseClient-aaron" at "2026-07-10T01:08:12.966072Z"
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56745
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-aaron" at "2026-07-10T01:14:00.037176Z"
 [SignatureVerifier] Application signature verification not supported on this platform.
 Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
 Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
@@ -128,13 +128,13 @@ AcceleratorClientConnectionCallback - disconnected - :0
 Begin MonoManager ReloadAssembly
 [Licensing::Client] Handshaking with LicensingClient:
   Version:                 1.17.4+4293ba1
-  Session Id:              dc06653357a24cc4a4f2c87bf46a3628
-  Correlation Id:          0e34d1324e729aca70c9bcc768b55291
-  External correlation Id: 8710157926713103192
+  Session Id:              738c1bfe10d54153a6fb3c2688f712e2
+  Correlation Id:          01c2b36acd4c0d3a63fc234314ef0902
+  External correlation Id: 2026157523371586709
   Machine Id:              d/ZeBLJdJMMC/O0RvMIH4PUJoEw=
-[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-aaron" (connect: 0.57s, validation: 0.09s, handshake: 0.00s)
-[Licensing::IpcConnector] Successfully connected to: "LicenseClient-aaron-notifications" at "2026-07-10T01:08:13.055341Z"
-[Licensing::Module] Connected to LicensingClient (PId: 255034, launch time: 0.00, total connection time: 0.66s)
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-aaron" (connect: 0.57s, validation: 0.11s, handshake: 0.00s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-aaron-notifications" at "2026-07-10T01:14:00.144674Z"
+[Licensing::Module] Connected to LicensingClient (PId: 272756, launch time: 0.00, total connection time: 0.68s)
 [Licensing::Module] Error: Access token is unavailable; failed to update
 [Licensing::Client] Successfully resolved entitlement details
 [Licensing::Module] License group:
@@ -144,45 +144,45 @@ Begin MonoManager ReloadAssembly
   Expiration: Unlimited
 [Licensing::Client] Successfully updated license, isAsync: True, time: 0.02
 [Licensing::Client] Successfully resolved entitlement details
-[Licensing::Module] Licensing Background thread has ended after 0.70s
+[Licensing::Module] Licensing Background thread has ended after 0.75s
 Registering precompiled unity dll's ...
 Register platform support module: /home/aaron/Unity/Hub/Editor/6000.0.79f1/Editor/Data/PlaybackEngines/WebGLSupport/UnityEditor.WebGL.Extensions.dll
 Register platform support module: /home/aaron/Unity/Hub/Editor/6000.0.79f1/Editor/Data/PlaybackEngines/LinuxStandaloneSupport/UnityEditor.LinuxStandalone.Extensions.dll
-Registered in 0.002515 seconds.
-- Loaded All Assemblies, in  0.494 seconds
+Registered in 0.002634 seconds.
+- Loaded All Assemblies, in  0.540 seconds
 Native extension for LinuxStandalone target not found
 Native extension for WebGL target not found
 Package Manager log level set to [2]
 Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  0.552 seconds
-Domain Reload Profiling: 1046ms
-	BeginReloadAssembly (122ms)
+- Finished resetting the current domain, in  0.787 seconds
+Domain Reload Profiling: 1327ms
+	BeginReloadAssembly (129ms)
 		ExecutionOrderSort (0ms)
 		DisableScriptedObjects (0ms)
 		BackupInstance (0ms)
 		ReleaseScriptingObjects (0ms)
-		CreateAndSetChildDomain (1ms)
-	RebuildCommonClasses (52ms)
+		CreateAndSetChildDomain (2ms)
+	RebuildCommonClasses (51ms)
 	RebuildNativeTypeToScriptingClass (13ms)
-	initialDomainReloadingComplete (72ms)
-	LoadAllAssembliesAndSetupDomain (235ms)
-		LoadAssemblies (121ms)
+	initialDomainReloadingComplete (85ms)
+	LoadAllAssembliesAndSetupDomain (263ms)
+		LoadAssemblies (127ms)
 		RebuildTransferFunctionScriptingTraits (0ms)
-		AnalyzeDomain (231ms)
-			TypeCache.Refresh (229ms)
-				TypeCache.ScanAssembly (206ms)
+		AnalyzeDomain (258ms)
+			TypeCache.Refresh (256ms)
+				TypeCache.ScanAssembly (233ms)
 			BuildScriptInfoCaches (0ms)
 			ResolveRequiredComponents (1ms)
-	FinalizeReload (553ms)
+	FinalizeReload (787ms)
 		ReleaseScriptCaches (0ms)
 		RebuildScriptCaches (0ms)
-		SetupLoadedEditorAssemblies (485ms)
+		SetupLoadedEditorAssemblies (710ms)
 			LogAssemblyErrors (0ms)
 			InitializePlatformSupportModulesInManaged (28ms)
-			SetLoadedEditorAssemblies (8ms)
-			BeforeProcessingInitializeOnLoad (120ms)
-			ProcessInitializeOnLoadAttributes (248ms)
-			ProcessInitializeOnLoadMethodAttributes (81ms)
+			SetLoadedEditorAssemblies (9ms)
+			BeforeProcessingInitializeOnLoad (198ms)
+			ProcessInitializeOnLoadAttributes (377ms)
+			ProcessInitializeOnLoadMethodAttributes (98ms)
 			AfterProcessingInitializeOnLoad (0ms)
 			EditorAssembliesLoaded (0ms)
 		ExecutionOrderSort2 (0ms)
@@ -263,162 +263,179 @@ Duplicate assembly 'Newtonsoft.Json.dll' with different versions detected, using
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
       Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 54.4285ms
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 57.2137ms
 Starting: /home/aaron/Unity/Hub/Editor/6000.0.79f1/Editor/Data/bee_backend --ipc --defer-dag-verification --dagfile="Library/Bee/2000b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
 WorkingDir: /home/aaron/projects/armory-machine/unity-work
 DisplayProgressbar: Compiling Scripts
-ExitCode: 0 Duration: 3s672ms
-[675/681    3s] Csc Library/Bee/artifacts/2000b0aE.dag/Assembly-CSharp.dll (+2 others)
+ExitCode: 0 Duration: 3s118ms
+[675/681    1s] Csc Library/Bee/artifacts/2000b0aE.dag/Assembly-CSharp.dll (+2 others)
 Assets/Scripts/Assembly-CSharp/Title.cs(14,15): warning CS0108: 'Title.light' hides inherited member 'Component.light'. Use the new keyword if hiding was intended.
 Assets/Scripts/Assembly-CSharp/ProgressBarView.cs(46,26): warning CS0108: 'ProgressBarView.particleSystem' hides inherited member 'Component.particleSystem'. Use the new keyword if hiding was intended.
 Assets/Scripts/Assembly-CSharp/UkenWWW.cs(7,9): warning CS0618: 'WWW' is obsolete: 'Use UnityWebRequest, a fully featured replacement which is more efficient and has additional features'
 Assets/Scripts/Assembly-CSharp/BattleStageView.cs(62,17): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/EventUnlock.cs(34,17): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
-Assets/Scripts/Assembly-CSharp/JobFactory.cs(28,17): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/JSONHelper.cs(14,5): warning CS0219: The variable 'val' is assigned but its value is never used
 Assets/Scripts/Assembly-CSharp/JSONHelper.cs(51,10): warning CS0219: The variable 'obj' is assigned but its value is never used
+Assets/Scripts/Assembly-CSharp/JobFactory.cs(28,17): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/ResearchItemView.cs(45,17): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/ResearchUnlockBattleStage.cs(14,16): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/ResearchUnlockJob.cs(18,16): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/ResearchUnlockBoost.cs(23,16): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
-Assets/Scripts/Assembly-CSharp/ResearchUnlockResearch.cs(18,16): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/ResearchUnlockSkillStore.cs(14,16): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
+Assets/Scripts/Assembly-CSharp/ResearchUnlockResearch.cs(18,16): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/ResearchUnlockUI.cs(21,16): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
-Assets/Scripts/Assembly-CSharp/UIParticleSystem.cs(71,4): warning CS0618: 'ParticleSystem.scalingMode' is obsolete: 'scalingMode property is deprecated. Use main.scalingMode instead.'
-Assets/Scripts/Assembly-CSharp/UIParticleSystem.cs(89,45): warning CS0618: 'ParticleSystem.maxParticles' is obsolete: 'maxParticles property is deprecated. Use main.maxParticles instead.'
 Assets/Scripts/Assembly-CSharp/UkenWWW.cs(53,13): warning CS0618: 'WWW' is obsolete: 'Use UnityWebRequest, a fully featured replacement which is more efficient and has additional features'
 Assets/Scripts/Assembly-CSharp/UkenWWW.cs(59,13): warning CS0618: 'WWW' is obsolete: 'Use UnityWebRequest, a fully featured replacement which is more efficient and has additional features'
+Assets/Scripts/Assembly-CSharp/UIParticleSystem.cs(71,4): warning CS0618: 'ParticleSystem.scalingMode' is obsolete: 'scalingMode property is deprecated. Use main.scalingMode instead.'
+Assets/Scripts/Assembly-CSharp/UIParticleSystem.cs(89,45): warning CS0618: 'ParticleSystem.maxParticles' is obsolete: 'maxParticles property is deprecated. Use main.maxParticles instead.'
+Assets/Scripts/Assembly-CSharp/Uken/Core/WebFileController.cs(104,4): warning CS0618: 'Application.ExternalEval(string)' is obsolete: 'Application.ExternalEval is deprecated. See https://docs.unity3d.com/Manual/webgl-interactingwithbrowserscripting.html for alternatives.'
 Assets/Scripts/Assembly-CSharp/UIParticleSystem.cs(130,23): warning CS0618: 'ParticleSystem.simulationSpace' is obsolete: 'simulationSpace property is deprecated. Use main.simulationSpace instead.'
 Assets/Scripts/Assembly-CSharp/UIParticleSystem.cs(135,8): warning CS0618: 'ParticleSystem.scalingMode' is obsolete: 'scalingMode property is deprecated. Use main.scalingMode instead.'
-Assets/Scripts/Assembly-CSharp/Uken/Core/WebFileController.cs(104,4): warning CS0618: 'Application.ExternalEval(string)' is obsolete: 'Application.ExternalEval is deprecated. See https://docs.unity3d.com/Manual/webgl-interactingwithbrowserscripting.html for alternatives.'
-Assets/Scripts/Assembly-CSharp/ShowPlayerTimers.cs(26,15): warning CS0414: The field 'ShowPlayerTimers.timersVisible' is assigned but its value is never used
 Assets/Scripts/Assembly-CSharp/AudioController.cs(17,23): warning CS0414: The field 'AudioController.DEFAULT_JOB_COMPLETE_VOLUME' is assigned but its value is never used
 Assets/Scripts/Assembly-CSharp/AudioController.cs(15,23): warning CS0414: The field 'AudioController.DEFAULT_JOB_HUM_VOLUME' is assigned but its value is never used
-[678/681    0s] Csc Library/Bee/artifacts/2000b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
-*** Tundra build success (3.64 seconds), 2 items updated, 681 evaluated
+Assets/Scripts/Assembly-CSharp/ShowPlayerTimers.cs(26,15): warning CS0414: The field 'ShowPlayerTimers.timersVisible' is assigned but its value is never used
+[678/681    1s] Csc Library/Bee/artifacts/2000b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+*** Tundra build success (3.09 seconds), 2 items updated, 681 evaluated
 Assets/Scripts/Assembly-CSharp/Title.cs(14,15): warning CS0108: 'Title.light' hides inherited member 'Component.light'. Use the new keyword if hiding was intended.
 Assets/Scripts/Assembly-CSharp/ProgressBarView.cs(46,26): warning CS0108: 'ProgressBarView.particleSystem' hides inherited member 'Component.particleSystem'. Use the new keyword if hiding was intended.
 Assets/Scripts/Assembly-CSharp/UkenWWW.cs(7,9): warning CS0618: 'WWW' is obsolete: 'Use UnityWebRequest, a fully featured replacement which is more efficient and has additional features'
 Assets/Scripts/Assembly-CSharp/BattleStageView.cs(62,17): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/EventUnlock.cs(34,17): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
-Assets/Scripts/Assembly-CSharp/JobFactory.cs(28,17): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/JSONHelper.cs(14,5): warning CS0219: The variable 'val' is assigned but its value is never used
 Assets/Scripts/Assembly-CSharp/JSONHelper.cs(51,10): warning CS0219: The variable 'obj' is assigned but its value is never used
+Assets/Scripts/Assembly-CSharp/JobFactory.cs(28,17): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/ResearchItemView.cs(45,17): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/ResearchUnlockBattleStage.cs(14,16): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/ResearchUnlockJob.cs(18,16): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/ResearchUnlockBoost.cs(23,16): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
-Assets/Scripts/Assembly-CSharp/ResearchUnlockResearch.cs(18,16): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/ResearchUnlockSkillStore.cs(14,16): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
+Assets/Scripts/Assembly-CSharp/ResearchUnlockResearch.cs(18,16): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/ResearchUnlockUI.cs(21,16): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
-Assets/Scripts/Assembly-CSharp/UIParticleSystem.cs(71,4): warning CS0618: 'ParticleSystem.scalingMode' is obsolete: 'scalingMode property is deprecated. Use main.scalingMode instead.'
-Assets/Scripts/Assembly-CSharp/UIParticleSystem.cs(89,45): warning CS0618: 'ParticleSystem.maxParticles' is obsolete: 'maxParticles property is deprecated. Use main.maxParticles instead.'
 Assets/Scripts/Assembly-CSharp/UkenWWW.cs(53,13): warning CS0618: 'WWW' is obsolete: 'Use UnityWebRequest, a fully featured replacement which is more efficient and has additional features'
 Assets/Scripts/Assembly-CSharp/UkenWWW.cs(59,13): warning CS0618: 'WWW' is obsolete: 'Use UnityWebRequest, a fully featured replacement which is more efficient and has additional features'
+Assets/Scripts/Assembly-CSharp/UIParticleSystem.cs(71,4): warning CS0618: 'ParticleSystem.scalingMode' is obsolete: 'scalingMode property is deprecated. Use main.scalingMode instead.'
+Assets/Scripts/Assembly-CSharp/UIParticleSystem.cs(89,45): warning CS0618: 'ParticleSystem.maxParticles' is obsolete: 'maxParticles property is deprecated. Use main.maxParticles instead.'
+Assets/Scripts/Assembly-CSharp/Uken/Core/WebFileController.cs(104,4): warning CS0618: 'Application.ExternalEval(string)' is obsolete: 'Application.ExternalEval is deprecated. See https://docs.unity3d.com/Manual/webgl-interactingwithbrowserscripting.html for alternatives.'
 Assets/Scripts/Assembly-CSharp/UIParticleSystem.cs(130,23): warning CS0618: 'ParticleSystem.simulationSpace' is obsolete: 'simulationSpace property is deprecated. Use main.simulationSpace instead.'
 Assets/Scripts/Assembly-CSharp/UIParticleSystem.cs(135,8): warning CS0618: 'ParticleSystem.scalingMode' is obsolete: 'scalingMode property is deprecated. Use main.scalingMode instead.'
-Assets/Scripts/Assembly-CSharp/Uken/Core/WebFileController.cs(104,4): warning CS0618: 'Application.ExternalEval(string)' is obsolete: 'Application.ExternalEval is deprecated. See https://docs.unity3d.com/Manual/webgl-interactingwithbrowserscripting.html for alternatives.'
-Assets/Scripts/Assembly-CSharp/ShowPlayerTimers.cs(26,15): warning CS0414: The field 'ShowPlayerTimers.timersVisible' is assigned but its value is never used
 Assets/Scripts/Assembly-CSharp/AudioController.cs(17,23): warning CS0414: The field 'AudioController.DEFAULT_JOB_COMPLETE_VOLUME' is assigned but its value is never used
 Assets/Scripts/Assembly-CSharp/AudioController.cs(15,23): warning CS0414: The field 'AudioController.DEFAULT_JOB_HUM_VOLUME' is assigned but its value is never used
-AssetDatabase: script compilation time: 4.312606s
+Assets/Scripts/Assembly-CSharp/ShowPlayerTimers.cs(26,15): warning CS0414: The field 'ShowPlayerTimers.timersVisible' is assigned but its value is never used
+AssetDatabase: script compilation time: 3.720141s
 Total cache size 59405761
-Total cache size after purge 59405761, took 00:00:00.0872060
+Total cache size after purge 59405761, took 00:00:00.0906151
 Begin MonoManager ReloadAssembly
 Duplicate assembly 'Newtonsoft.Json.dll' with different versions detected, using 'Packages/com.unity.nuget.newtonsoft-json/Runtime/Newtonsoft.Json.dll, AssemblyName=Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed' and ignoring 'Assets/Plugins/Newtonsoft.Json.dll, AssemblyName=Newtonsoft.Json, Version=8.0.0.0, Culture=neutral, PublicKeyToken=null'.Symbol file LoadedFromMemory is not a mono symbol file
-- Loaded All Assemblies, in  0.925 seconds
-Refreshing native plugins compatible for Editor in 2.46 ms, found 0 plugins.
+- Loaded All Assemblies, in  0.840 seconds
+Refreshing native plugins compatible for Editor in 1.42 ms, found 0 plugins.
 Native extension for LinuxStandalone target not found
 Native extension for WebGL target not found
 Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  1.142 seconds
-Domain Reload Profiling: 2065ms
-	BeginReloadAssembly (203ms)
+- Finished resetting the current domain, in  1.141 seconds
+Domain Reload Profiling: 1980ms
+	BeginReloadAssembly (205ms)
 		ExecutionOrderSort (0ms)
-		DisableScriptedObjects (12ms)
+		DisableScriptedObjects (13ms)
 		BackupInstance (0ms)
 		ReleaseScriptingObjects (0ms)
-		CreateAndSetChildDomain (63ms)
-	RebuildCommonClasses (63ms)
+		CreateAndSetChildDomain (62ms)
+	RebuildCommonClasses (60ms)
 	RebuildNativeTypeToScriptingClass (12ms)
-	initialDomainReloadingComplete (41ms)
-	LoadAllAssembliesAndSetupDomain (603ms)
-		LoadAssemblies (441ms)
+	initialDomainReloadingComplete (38ms)
+	LoadAllAssembliesAndSetupDomain (524ms)
+		LoadAssemblies (399ms)
 		RebuildTransferFunctionScriptingTraits (0ms)
-		AnalyzeDomain (245ms)
-			TypeCache.Refresh (180ms)
-				TypeCache.ScanAssembly (156ms)
-			BuildScriptInfoCaches (56ms)
+		AnalyzeDomain (212ms)
+			TypeCache.Refresh (158ms)
+				TypeCache.ScanAssembly (140ms)
+			BuildScriptInfoCaches (46ms)
 			ResolveRequiredComponents (5ms)
-	FinalizeReload (1143ms)
+	FinalizeReload (1141ms)
 		ReleaseScriptCaches (0ms)
 		RebuildScriptCaches (0ms)
-		SetupLoadedEditorAssemblies (962ms)
+		SetupLoadedEditorAssemblies (978ms)
 			LogAssemblyErrors (0ms)
-			InitializePlatformSupportModulesInManaged (23ms)
-			SetLoadedEditorAssemblies (7ms)
-			BeforeProcessingInitializeOnLoad (225ms)
-			ProcessInitializeOnLoadAttributes (394ms)
-			ProcessInitializeOnLoadMethodAttributes (308ms)
+			InitializePlatformSupportModulesInManaged (20ms)
+			SetLoadedEditorAssemblies (14ms)
+			BeforeProcessingInitializeOnLoad (221ms)
+			ProcessInitializeOnLoadAttributes (407ms)
+			ProcessInitializeOnLoadMethodAttributes (311ms)
 			AfterProcessingInitializeOnLoad (5ms)
 			EditorAssembliesLoaded (0ms)
 		ExecutionOrderSort2 (0ms)
-		AwakeInstancesAfterBackupRestoration (7ms)
-Start importing Assets/Shader/UI_Fast-Default.shader using Guid(1fb88a13423259b4d9c15965d4703cf3) (ShaderImporter)Launched and connected shader compiler UnityShaderCompiler after 0.02 seconds
- -> (artifact id: '13040fa7f20f15214dee6fd6ba6b6b19') in 0.0791497 seconds
+		AwakeInstancesAfterBackupRestoration (9ms)
+Start importing Assets/Shader/Unlit_EndBattleMosaic.shader using Guid(90506ed7a8628c046952625d09c05a1d) (ShaderImporter)Launched and connected shader compiler UnityShaderCompiler after 0.02 seconds
+ -> (artifact id: '5295434765d11cc25ad4785217d7b970') in 0.0557351 seconds
+Start importing Assets/Shader/Unlit_BoostProgressBarShader.shader using Guid(317fe6e3e886ef045b133699717bdd38) (ShaderImporter) -> (artifact id: '4522c45c042193c726fa5f7a020b77f7') in 0.0040697 seconds
+Start importing Assets/Shader/Unlit_JobLightShader.shader using Guid(b40fbfe05c4924d408877b0d694202b6) (ShaderImporter) -> (artifact id: '6bbe8be7d1f6fae3bc321d75262d3c70') in 0.0045406 seconds
+Start importing Assets/Shader/Unlit_BoostButtonShader.shader using Guid(e5ffa3ef274809043b3dad65bc9d727d) (ShaderImporter) -> (artifact id: 'f3979cee222d9d967153d8baddbb43c6') in 0.0035148 seconds
+Start importing Assets/Shader/Unlit_FillTimerShader.shader using Guid(06aef70ea6aad0341b671bf8d45d6cae) (ShaderImporter) -> (artifact id: 'ecf3b3c9772382f5de7d83ee9baa6fd2') in 0.0035393 seconds
+Start importing Assets/Shader/Unlit_ProgressBarShader.shader using Guid(26ab6e149dbe06a47a7da23e7f62521e) (ShaderImporter) -> (artifact id: '94d4b863846ebbf4ffef3874426f8334') in 0.0034785 seconds
+Start importing Assets/Shader/Unlit_TitleLightHaloShader.shader using Guid(3799c13bd726c974998a2c4f11516b5f) (ShaderImporter) -> (artifact id: '080e18a04be50a8ff76342e05140bc2b') in 0.0032864 seconds
+Start importing Assets/Shader/Unlit_StaticShader.shader using Guid(3ae9f13eb0728ec46aca08cf7875dd1f) (ShaderImporter) -> (artifact id: '3b889645202b4c09625297a4422fd69a') in 0.0036249 seconds
+Start importing Assets/Shader/Unlit_TitleLightShader.shader using Guid(5b889efe6b377c944a51743691d803bf) (ShaderImporter) -> (artifact id: 'bb8ac08c09c1f719a07cba65daec5627') in 0.0032164 seconds
+Start importing Assets/Shader/Unlit_NavBarHighlightShader.shader using Guid(db2e3893071134b4ba32f5349af90d2e) (ShaderImporter) -> (artifact id: 'f952f2ed67009b53642322169d63a101') in 0.0031756 seconds
+Start importing Assets/Shader/Unlit_CircularTimerShader.shader using Guid(5dd0860b48ed71e43bce8b9cf4bec78e) (ShaderImporter) -> (artifact id: 'ff3f90239693b14f23ff7bc9823c0342') in 0.0039158 seconds
+Start importing Assets/Shader/Unlit_LogOverlayShader.shader using Guid(7f80f14349b7b3745aa5f2667208c47e) (ShaderImporter) -> (artifact id: 'd16e0d3749fdabae7ce6d0c9afbc0269') in 0.0031714 seconds
+Start importing Assets/Shader/Unlit_FlipTextShader.shader using Guid(bfdb38d850119a6478e1f011cb63e6aa) (ShaderImporter) -> (artifact id: '688dabf29f455ae352a78cc8364c5d4c') in 0.0035645 seconds
+Launched and connected shader compiler UnityShaderCompiler after 0.02 seconds
+Launched and connected shader compiler UnityShaderCompiler after 0.03 seconds
+Launched and connected shader compiler UnityShaderCompiler after 0.03 seconds
+Launched and connected shader compiler UnityShaderCompiler after 0.03 seconds
 Launched and connected shader compiler UnityShaderCompiler after 0.02 seconds
 Launched and connected shader compiler UnityShaderCompiler after 0.02 seconds
-Refreshing native plugins compatible for Editor in 1.43 ms, found 0 plugins.
+Launched and connected shader compiler UnityShaderCompiler after 0.02 seconds
+Refreshing native plugins compatible for Editor in 1.50 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=f3b7524d2adb504b4968a3674e39bd47): Total: 7.441 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+Asset Pipeline Refresh (id=214a6ddab18ef4023bb95be4a0e270f3): Total: 6.849 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
 	Summary:
-		Imports: total=1 (actual=1, local cache=0, cache server=0)
-		Asset DB Process Time: managed=2 ms, native=1896 ms
-		Asset DB Callback time: managed=211 ms, native=51 ms
-		Scripting: domain reloads=1, domain reload time=926 ms, compile time=4315 ms, other=38 ms
+		Imports: total=13 (actual=13, local cache=0, cache server=0)
+		Asset DB Process Time: managed=2 ms, native=1849 ms
+		Asset DB Callback time: managed=331 ms, native=66 ms
+		Scripting: domain reloads=1, domain reload time=840 ms, compile time=3722 ms, other=34 ms
 		Project Asset Count: scripts=839, non-scripts=1465
-		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Asset File Changes: new=0, changed=13, moved=0, deleted=0
 		Scan Filter Count: 1
 	InvokeCustomDependenciesCallbacks: 0.003ms
-	InvokePackagesCallback: 15.669ms
-	ApplyChangesToAssetFolders: 0.454ms
-	Scan: 393.383ms
-	OnSourceAssetsModified: 3.417ms
-	CategorizeAssetsWithTransientArtifact: 38.093ms
-	ProcessAssetsWithTransientArtifactChanges: 79.710ms
-	CategorizeAssets: 26.336ms
-	ImportOutOfDateAssets: 1238.851ms (-3159.652ms without children)
-		ImportManagerImport: 81.229ms (1.399ms without children)
-			ImportInProcess: 79.796ms
-			UpdateCategorizedAssets: 0.034ms
-		CompileScripts: 4315.148ms
-		ReloadNativeAssets: 0.001ms
-		UnloadImportedAssets: 0.474ms
-		ReloadImportedAssets: 0.001ms
-		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.749ms
-		InitializingProgressBar: 0.008ms
-		PostProcessAllAssetNotificationsAddChangedAssets: 0.002ms
-		OnDemandSchedulerStart: 0.891ms
-	PostProcessAllAssets: 240.097ms
-	Hotreload: 3.663ms
+	InvokePackagesCallback: 17.476ms
+	ApplyChangesToAssetFolders: 0.527ms
+	Scan: 324.563ms
+	OnSourceAssetsModified: 5.637ms
+	CategorizeAssetsWithTransientArtifact: 37.799ms
+	ProcessAssetsWithTransientArtifactChanges: 75.037ms
+	CategorizeAssets: 25.952ms
+	ImportOutOfDateAssets: 1255.585ms (-2573.187ms without children)
+		ImportManagerImport: 104.716ms (2.031ms without children)
+			ImportInProcess: 102.493ms
+			UpdateCategorizedAssets: 0.193ms
+		CompileScripts: 3722.378ms
+		ReloadNativeAssets: 0.000ms
+		UnloadImportedAssets: 0.397ms
+		ReloadImportedAssets: 0.002ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.519ms
+		InitializingProgressBar: 0.007ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.000ms
+		OnDemandSchedulerStart: 0.752ms
+	PostProcessAllAssets: 371.400ms
+	Hotreload: 4.189ms
 	GatherAllCurrentPrimaryArtifactRevisions: 0.001ms
-	UnloadStreamsBegin: 0.359ms
-	PersistCurrentRevisions: 0.165ms
-	UnloadStreamsEnd: 0.002ms
-	GenerateScriptTypeHashes: 2.721ms
-	Untracked: 5400.700ms
+	UnloadStreamsBegin: 0.334ms
+	PersistCurrentRevisions: 0.208ms
+	UnloadStreamsEnd: 0.001ms
+	GenerateScriptTypeHashes: 2.894ms
+	Untracked: 4729.841ms
 
 Application.AssetDatabase Initial Refresh End
-Scanning for USB devices : 0.082ms
+Scanning for USB devices : 0.087ms
 Initializing Unity extensions:
 UpdateMenuTitleForLanguage: 10
 [MODES] ModeService[none].Initialize
 [MODES] ModeService[none].LoadModes
 [MODES] Loading mode Default (0) for mode-current-id-Armory & Machine
-Unloading 19 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 3445 unused Assets / (5.7 MB). Loaded Objects now: 3913.
-Memory consumption went from 113.9 MB to 108.2 MB.
-Total: 22.971000 ms (FindLiveObjects: 0.675900 ms CreateObjectMapping: 1.034500 ms MarkObjects: 16.397000 ms  DeleteObjects: 4.861500 ms)
+Unloading 18 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 3444 unused Assets / (5.5 MB). Loaded Objects now: 3914.
+Memory consumption went from 113.9 MB to 108.4 MB.
+Total: 21.726600 ms (FindLiveObjects: 0.537500 ms CreateObjectMapping: 0.652300 ms MarkObjects: 15.561900 ms  DeleteObjects: 4.972900 ms)
 
 [CIBuild] scenes: Assets/Scenes/Loading.unity, Assets/Scenes/Title.unity, Assets/Scenes/Main.unity  dev=False
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -450,11 +467,11 @@ CIBuild:WebGL () (at Assets/Editor/CIBuild.cs:58)
 
 (Filename: ./Library/PackageCache/com.unity.services.core@3464cb68d709/Editor/Core/Build/ProjectUnlinkBuildWarning.cs Line: 29)
 
-Start importing ProjectSettings/ProjectSettings.asset using Guid(00000000000000004000000000000000) (LibraryAssetImporter) -> (artifact id: '8ede98e20ec3ea6567fc1ec16c9f45fc') in 0.0027974 seconds
-Start importing ProjectSettings/UnityConnectSettings.asset using Guid(0000000000000000a100000000000000) (LibraryAssetImporter) -> (artifact id: '241e8e492ac450f2508ead03023d0be4') in 0.0010938 seconds
-Refreshing native plugins compatible for Editor in 1.44 ms, found 0 plugins.
+Start importing ProjectSettings/ProjectSettings.asset using Guid(00000000000000004000000000000000) (LibraryAssetImporter) -> (artifact id: '8ede98e20ec3ea6567fc1ec16c9f45fc') in 0.0035173 seconds
+Start importing ProjectSettings/UnityConnectSettings.asset using Guid(0000000000000000a100000000000000) (LibraryAssetImporter) -> (artifact id: '241e8e492ac450f2508ead03023d0be4') in 0.0014505 seconds
+Refreshing native plugins compatible for Editor in 1.45 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
-Asset Pipeline Refresh (id=b24a71d978af3e3cdad9e024ed4b6a8d): Total: 0.107 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=5c43fbe5cf48381539a80f424123e2af): Total: 0.162 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[1]
       Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc -
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
@@ -462,14 +479,14 @@ Asset Pipeline Refresh (id=b24a71d978af3e3cdad9e024ed4b6a8d): Total: 0.107 secon
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
       Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 2.1119ms
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 2.2180ms
 Starting: /home/aaron/Unity/Hub/Editor/6000.0.79f1/Editor/Data/bee_backend --ipc --defer-dag-verification --dagfile="Library/Bee/2000b0aESkipCompile.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssembliesAndTypeDB
 WorkingDir: /home/aaron/projects/armory-machine/unity-work
-Duplicate assembly 'Newtonsoft.Json.dll' with different versions detected, using 'Packages/com.unity.nuget.newtonsoft-json/Runtime/Newtonsoft.Json.dll, AssemblyName=Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed' and ignoring 'Assets/Plugins/Newtonsoft.Json.dll, AssemblyName=Newtonsoft.Json, Version=8.0.0.0, Culture=neutral, PublicKeyToken=null'.ExitCode: 0 Duration: 0s177ms
-*** Tundra build success (0.13 seconds), 0 items updated, 3 evaluated
+Duplicate assembly 'Newtonsoft.Json.dll' with different versions detected, using 'Packages/com.unity.nuget.newtonsoft-json/Runtime/Newtonsoft.Json.dll, AssemblyName=Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed' and ignoring 'Assets/Plugins/Newtonsoft.Json.dll, AssemblyName=Newtonsoft.Json, Version=8.0.0.0, Culture=neutral, PublicKeyToken=null'.ExitCode: 0 Duration: 0s191ms
+*** Tundra build success (0.14 seconds), 0 items updated, 3 evaluated
 Total cache size 59405761
-Total cache size after purge 59405761, took 00:00:00.0752809
-Asset Pipeline Refresh (id=35173a43ce1f9b09f9e2a05f016f5659): Total: 0.078 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Total cache size after purge 59405761, took 00:00:00.0742278
+Asset Pipeline Refresh (id=158ce514b164fb48cad81d01b21af841): Total: 0.061 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
 [ScriptCompilation] Requested script compilation because: Recompiling scripts for player build.
 BuildPlayer: start building target 20
 Duplicate assembly 'Newtonsoft.Json.dll' with different versions detected, using 'Packages/com.unity.nuget.newtonsoft-json/Runtime/AOT/Newtonsoft.Json.dll, AssemblyName=Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed' and ignoring 'Assets/Plugins/Newtonsoft.Json.dll, AssemblyName=Newtonsoft.Json, Version=8.0.0.0, Culture=neutral, PublicKeyToken=null'.[40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[1]
@@ -479,132 +496,132 @@ Duplicate assembly 'Newtonsoft.Json.dll' with different versions detected, using
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
       Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 0.6897ms
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 0.7172ms
 Starting: /home/aaron/Unity/Hub/Editor/6000.0.79f1/Editor/Data/bee_backend --ipc --defer-dag-verification --dagfile="Library/Bee/2000b0aP.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssembliesAndTypeDB
 WorkingDir: /home/aaron/projects/armory-machine/unity-work
-Duplicate assembly 'Newtonsoft.Json.dll' with different versions detected, using 'Packages/com.unity.nuget.newtonsoft-json/Runtime/Newtonsoft.Json.dll, AssemblyName=Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed' and ignoring 'Assets/Plugins/Newtonsoft.Json.dll, AssemblyName=Newtonsoft.Json, Version=8.0.0.0, Culture=neutral, PublicKeyToken=null'.Duplicate assembly 'Newtonsoft.Json.dll' with different versions detected, using 'Packages/com.unity.nuget.newtonsoft-json/Runtime/AOT/Newtonsoft.Json.dll, AssemblyName=Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed' and ignoring 'Assets/Plugins/Newtonsoft.Json.dll, AssemblyName=Newtonsoft.Json, Version=8.0.0.0, Culture=neutral, PublicKeyToken=null'.Duplicate assembly 'Newtonsoft.Json.dll' with different versions detected, using 'Packages/com.unity.nuget.newtonsoft-json/Runtime/AOT/Newtonsoft.Json.dll, AssemblyName=Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed' and ignoring 'Assets/Plugins/Newtonsoft.Json.dll, AssemblyName=Newtonsoft.Json, Version=8.0.0.0, Culture=neutral, PublicKeyToken=null'.ExitCode: 0 Duration: 0s959ms
-[252/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Analytics.DataPrivacy.dll
-[253/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.SpatialTracking.dll
-[254/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Multiplayer.Center.Common.dll
-[255/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.XR.LegacyInputHelpers.dll
-[256/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.WinRTCore.dll
-[257/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.WinRTStub.dll
-[258/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.dll
-[259/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.AI.Navigation.dll
-[260/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Analytics.dll
-[261/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.SecurityStub.dll
-[262/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.SecurityCore.pdb
-[264/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Multiplayer.Center.Common.pdb
-[269/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.WinRTCore.pdb
-[270/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.SecurityCore.dll
-[271/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.XR.LegacyInputHelpers.pdb
-[272/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.UI.dll
-[276/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Timeline.dll
-[277/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.UI.pdb
-[278/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.TextMeshPro.pdb
-[281/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.SpatialTracking.pdb
-[286/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Timeline.pdb
-[295/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.TextMeshPro.dll
-[298/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Analytics.DataPrivacy.pdb
-[302/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Environments.dll
-[303/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Networking.dll
-[304/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Components.dll
-[310/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Purchasing.Common.dll
-[320/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Internal.dll
-[321/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Device.dll
-[323/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.AppleCore.dll
-[324/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.AppleStub.dll
-[325/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.AppleMacosStub.dll
-[328/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Environments.Internal.dll
-[329/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Scheduler.dll
-[330/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Threading.dll
+Duplicate assembly 'Newtonsoft.Json.dll' with different versions detected, using 'Packages/com.unity.nuget.newtonsoft-json/Runtime/Newtonsoft.Json.dll, AssemblyName=Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed' and ignoring 'Assets/Plugins/Newtonsoft.Json.dll, AssemblyName=Newtonsoft.Json, Version=8.0.0.0, Culture=neutral, PublicKeyToken=null'.Duplicate assembly 'Newtonsoft.Json.dll' with different versions detected, using 'Packages/com.unity.nuget.newtonsoft-json/Runtime/AOT/Newtonsoft.Json.dll, AssemblyName=Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed' and ignoring 'Assets/Plugins/Newtonsoft.Json.dll, AssemblyName=Newtonsoft.Json, Version=8.0.0.0, Culture=neutral, PublicKeyToken=null'.Duplicate assembly 'Newtonsoft.Json.dll' with different versions detected, using 'Packages/com.unity.nuget.newtonsoft-json/Runtime/AOT/Newtonsoft.Json.dll, AssemblyName=Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed' and ignoring 'Assets/Plugins/Newtonsoft.Json.dll, AssemblyName=Newtonsoft.Json, Version=8.0.0.0, Culture=neutral, PublicKeyToken=null'.ExitCode: 0 Duration: 1s436ms
+[247/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Timeline.dll
+[250/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.WinRTCore.dll
+[254/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.WinRTStub.dll
+[256/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.TextMeshPro.dll
+[257/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.AI.Navigation.dll
+[258/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.XR.LegacyInputHelpers.dll
+[259/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.dll
+[261/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.SecurityCore.dll
+[262/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.SecurityStub.dll
+[265/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Multiplayer.Center.Common.dll
+[269/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.SpatialTracking.dll
+[271/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.SecurityStub.pdb
+[272/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.SpatialTracking.pdb
+[273/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Analytics.DataPrivacy.dll
+[278/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.UI.dll
+[280/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Analytics.pdb
+[296/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Analytics.dll
+[314/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Purchasing.Common.dll
+[318/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.AppleCore.dll
+[319/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Environments.dll
+[320/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Networking.dll
+[321/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.AppleStub.dll
+[322/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Registration.dll
+[323/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Environments.Internal.dll
+[324/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Threading.dll
+[327/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Components.dll
+[328/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Device.dll
+[329/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Configuration.dll
+[330/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.dll
+[332/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Scheduler.dll
 [333/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Telemetry.dll
-[335/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Scheduler.pdb
-[336/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Configuration.dll
-[337/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Telemetry.pdb
-[339/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Analytics.pdb
-[340/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.AppleMacosStub.pdb
-[341/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Registration.dll
-[342/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.pdb
-[343/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Registration.pdb
-[344/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.AI.Navigation.pdb
-[347/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Threading.pdb
-[348/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Environments.Internal.pdb
-[349/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.AppleCore.pdb
-[350/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Configuration.pdb
-[351/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Components.pdb
-[352/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.dll
-[353/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.WinRTStub.pdb
-[354/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Analytics.dll
-[355/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.SecurityStub.pdb
-[356/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Analytics.pdb
-[357/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Purchasing.Common.pdb
+[334/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.AppleMacosStub.dll
+[335/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.XR.LegacyInputHelpers.pdb
+[337/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.pdb
+[338/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.AppleMacosStub.pdb
+[339/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.AppleStub.pdb
+[340/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Analytics.dll
+[341/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.WinRTCore.pdb
+[344/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.Stores.dll
+[348/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Configuration.pdb
+[349/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.SecurityCore.pdb
+[351/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Internal.dll
+[353/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.UI.pdb
+[354/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Scheduler.pdb
+[355/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.Stores.pdb
+[356/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.Codeless.dll
+[357/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Telemetry.pdb
 [358/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Internal.pdb
-[360/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.AppleStub.pdb
-[361/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Device.pdb
-[362/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.pdb
-[363/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Networking.pdb
-[364/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Environments.pdb
-[369/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.Codeless.dll
-[370/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.Codeless.pdb
-[372/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.Stores.dll
-[375/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.Stores.pdb
-[377/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Assembly-CSharp-firstpass.dll
+[359/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Environments.Internal.pdb
+[360/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.AppleCore.pdb
+[361/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.Codeless.pdb
+[362/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Assembly-CSharp-firstpass.dll
+[363/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Analytics.DataPrivacy.pdb
+[364/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Device.pdb
+[365/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Registration.pdb
+[366/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.AI.Navigation.pdb
+[367/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Timeline.pdb
+[368/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.pdb
+[369/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Networking.pdb
+[370/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.Purchasing.WinRTStub.pdb
+[371/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Components.pdb
+[372/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Multiplayer.Center.Common.pdb
+[373/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Threading.pdb
+[374/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Core.Environments.pdb
+[375/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Purchasing.Common.pdb
+[376/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.TextMeshPro.pdb
+[377/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Services.Analytics.pdb
 [378/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Assembly-CSharp-firstpass.pdb
-[379/384    0s] Csc Library/Bee/artifacts/2000b0aP.dag/Assembly-CSharp.dll (+2 others)
+[379/384    1s] Csc Library/Bee/artifacts/2000b0aP.dag/Assembly-CSharp.dll (+2 others)
 Assets/Scripts/Assembly-CSharp/UkenWWW.cs(7,9): warning CS0618: 'WWW' is obsolete: 'Use UnityWebRequest, a fully featured replacement which is more efficient and has additional features'
 Assets/Scripts/Assembly-CSharp/BattleStageView.cs(62,17): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/EventUnlock.cs(34,17): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
+Assets/Scripts/Assembly-CSharp/JobFactory.cs(28,17): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/JSONHelper.cs(14,5): warning CS0219: The variable 'val' is assigned but its value is never used
 Assets/Scripts/Assembly-CSharp/JSONHelper.cs(51,10): warning CS0219: The variable 'obj' is assigned but its value is never used
-Assets/Scripts/Assembly-CSharp/JobFactory.cs(28,17): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/ResearchItemView.cs(45,17): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/ResearchUnlockBattleStage.cs(14,16): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/ResearchUnlockBoost.cs(23,16): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
+Assets/Scripts/Assembly-CSharp/ResearchUnlockJob.cs(18,16): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/ResearchUnlockResearch.cs(18,16): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/ResearchUnlockSkillStore.cs(14,16): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
-Assets/Scripts/Assembly-CSharp/ResearchUnlockJob.cs(18,16): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/ResearchUnlockUI.cs(21,16): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
-Assets/Scripts/Assembly-CSharp/UkenWWW.cs(53,13): warning CS0618: 'WWW' is obsolete: 'Use UnityWebRequest, a fully featured replacement which is more efficient and has additional features'
 Assets/Scripts/Assembly-CSharp/UIParticleSystem.cs(71,4): warning CS0618: 'ParticleSystem.scalingMode' is obsolete: 'scalingMode property is deprecated. Use main.scalingMode instead.'
 Assets/Scripts/Assembly-CSharp/UIParticleSystem.cs(89,45): warning CS0618: 'ParticleSystem.maxParticles' is obsolete: 'maxParticles property is deprecated. Use main.maxParticles instead.'
+Assets/Scripts/Assembly-CSharp/UkenWWW.cs(53,13): warning CS0618: 'WWW' is obsolete: 'Use UnityWebRequest, a fully featured replacement which is more efficient and has additional features'
 Assets/Scripts/Assembly-CSharp/UkenWWW.cs(59,13): warning CS0618: 'WWW' is obsolete: 'Use UnityWebRequest, a fully featured replacement which is more efficient and has additional features'
 Assets/Scripts/Assembly-CSharp/UIParticleSystem.cs(130,23): warning CS0618: 'ParticleSystem.simulationSpace' is obsolete: 'simulationSpace property is deprecated. Use main.simulationSpace instead.'
 Assets/Scripts/Assembly-CSharp/UIParticleSystem.cs(135,8): warning CS0618: 'ParticleSystem.scalingMode' is obsolete: 'scalingMode property is deprecated. Use main.scalingMode instead.'
 Assets/Scripts/Assembly-CSharp/Uken/Core/WebFileController.cs(104,4): warning CS0618: 'Application.ExternalEval(string)' is obsolete: 'Application.ExternalEval is deprecated. See https://docs.unity3d.com/Manual/webgl-interactingwithbrowserscripting.html for alternatives.'
-Assets/Scripts/Assembly-CSharp/AudioController.cs(17,23): warning CS0414: The field 'AudioController.DEFAULT_JOB_COMPLETE_VOLUME' is assigned but its value is never used
 Assets/Scripts/Assembly-CSharp/ShowPlayerTimers.cs(26,15): warning CS0414: The field 'ShowPlayerTimers.timersVisible' is assigned but its value is never used
+Assets/Scripts/Assembly-CSharp/AudioController.cs(17,23): warning CS0414: The field 'AudioController.DEFAULT_JOB_COMPLETE_VOLUME' is assigned but its value is never used
 Assets/Scripts/Assembly-CSharp/AudioController.cs(15,23): warning CS0414: The field 'AudioController.DEFAULT_JOB_HUM_VOLUME' is assigned but its value is never used
-[380/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Assembly-CSharp.pdb
-[381/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Assembly-CSharp.dll
-*** Tundra build success (0.92 seconds), 71 items updated, 384 evaluated
+[380/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Assembly-CSharp.dll
+[381/384    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Assembly-CSharp.pdb
+*** Tundra build success (1.39 seconds), 71 items updated, 384 evaluated
 Assets/Scripts/Assembly-CSharp/UkenWWW.cs(7,9): warning CS0618: 'WWW' is obsolete: 'Use UnityWebRequest, a fully featured replacement which is more efficient and has additional features'
 Assets/Scripts/Assembly-CSharp/BattleStageView.cs(62,17): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/EventUnlock.cs(34,17): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
+Assets/Scripts/Assembly-CSharp/JobFactory.cs(28,17): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/JSONHelper.cs(14,5): warning CS0219: The variable 'val' is assigned but its value is never used
 Assets/Scripts/Assembly-CSharp/JSONHelper.cs(51,10): warning CS0219: The variable 'obj' is assigned but its value is never used
-Assets/Scripts/Assembly-CSharp/JobFactory.cs(28,17): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/ResearchItemView.cs(45,17): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/ResearchUnlockBattleStage.cs(14,16): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/ResearchUnlockBoost.cs(23,16): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
+Assets/Scripts/Assembly-CSharp/ResearchUnlockJob.cs(18,16): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/ResearchUnlockResearch.cs(18,16): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/ResearchUnlockSkillStore.cs(14,16): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
-Assets/Scripts/Assembly-CSharp/ResearchUnlockJob.cs(18,16): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
 Assets/Scripts/Assembly-CSharp/ResearchUnlockUI.cs(21,16): warning CS0618: 'Object.FindObjectOfType<T>()' is obsolete: 'Object.FindObjectOfType has been deprecated. Use Object.FindFirstObjectByType instead or if finding any instance is acceptable the faster Object.FindAnyObjectByType'
-Assets/Scripts/Assembly-CSharp/UkenWWW.cs(53,13): warning CS0618: 'WWW' is obsolete: 'Use UnityWebRequest, a fully featured replacement which is more efficient and has additional features'
 Assets/Scripts/Assembly-CSharp/UIParticleSystem.cs(71,4): warning CS0618: 'ParticleSystem.scalingMode' is obsolete: 'scalingMode property is deprecated. Use main.scalingMode instead.'
 Assets/Scripts/Assembly-CSharp/UIParticleSystem.cs(89,45): warning CS0618: 'ParticleSystem.maxParticles' is obsolete: 'maxParticles property is deprecated. Use main.maxParticles instead.'
+Assets/Scripts/Assembly-CSharp/UkenWWW.cs(53,13): warning CS0618: 'WWW' is obsolete: 'Use UnityWebRequest, a fully featured replacement which is more efficient and has additional features'
 Assets/Scripts/Assembly-CSharp/UkenWWW.cs(59,13): warning CS0618: 'WWW' is obsolete: 'Use UnityWebRequest, a fully featured replacement which is more efficient and has additional features'
 Assets/Scripts/Assembly-CSharp/UIParticleSystem.cs(130,23): warning CS0618: 'ParticleSystem.simulationSpace' is obsolete: 'simulationSpace property is deprecated. Use main.simulationSpace instead.'
 Assets/Scripts/Assembly-CSharp/UIParticleSystem.cs(135,8): warning CS0618: 'ParticleSystem.scalingMode' is obsolete: 'scalingMode property is deprecated. Use main.scalingMode instead.'
 Assets/Scripts/Assembly-CSharp/Uken/Core/WebFileController.cs(104,4): warning CS0618: 'Application.ExternalEval(string)' is obsolete: 'Application.ExternalEval is deprecated. See https://docs.unity3d.com/Manual/webgl-interactingwithbrowserscripting.html for alternatives.'
-Assets/Scripts/Assembly-CSharp/AudioController.cs(17,23): warning CS0414: The field 'AudioController.DEFAULT_JOB_COMPLETE_VOLUME' is assigned but its value is never used
 Assets/Scripts/Assembly-CSharp/ShowPlayerTimers.cs(26,15): warning CS0414: The field 'ShowPlayerTimers.timersVisible' is assigned but its value is never used
+Assets/Scripts/Assembly-CSharp/AudioController.cs(17,23): warning CS0414: The field 'AudioController.DEFAULT_JOB_COMPLETE_VOLUME' is assigned but its value is never used
 Assets/Scripts/Assembly-CSharp/AudioController.cs(15,23): warning CS0414: The field 'AudioController.DEFAULT_JOB_HUM_VOLUME' is assigned but its value is never used
 Duplicate assembly 'Newtonsoft.Json.dll' with different versions detected, using 'Packages/com.unity.nuget.newtonsoft-json/Runtime/AOT/Newtonsoft.Json.dll, Version=13.0.0.0' and ignoring 'Assets/Plugins/Newtonsoft.Json.dll, Version=8.0.0.0'.
 Total cache size 59405761
-Total cache size after purge 59405761, took 00:00:00.0679458
-Rebuilding Data files because Assets/Shader/UI_Fast-Default.shader is dirty (hash)
+Total cache size after purge 59405761, took 00:00:00.0626220
+Rebuilding Data files because Assets/Shader/Unlit_TitleLightHaloShader.shader is dirty (hash)
 Opening scene 'Assets/Scenes/Loading.unity'
 Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
 Component GUI Layer in Main Camera for Scene Assets/Scenes/Loading.unity is no longer available.
@@ -654,16 +671,16 @@ CIBuild:WebGL () (at Assets/Editor/CIBuild.cs:58)
 [/home/bokken/build/output/unity/unity/Editor/Mono/BuildPipeline.bindings.cs line 534]
 
 Loaded scene 'Assets/Scenes/Loading.unity'
-	Deserialize:            5.392 ms
-	Integration:            31.192 ms
+	Deserialize:            7.025 ms
+	Integration:            35.747 ms
 	Integration of assets:  0.009 ms
-	Thread Wait Time:       0.049 ms
-	Total Operation Time:   36.642 ms
-Unloading 69 unused Assets / (0.5 MB). Loaded Objects now: 3989.
-Memory consumption went from 111.0 MB to 110.4 MB.
-Total: 17.603400 ms (FindLiveObjects: 0.283000 ms CreateObjectMapping: 0.112800 ms MarkObjects: 16.575600 ms  DeleteObjects: 0.630500 ms)
+	Thread Wait Time:       0.033 ms
+	Total Operation Time:   42.814 ms
+Unloading 69 unused Assets / (0.5 MB). Loaded Objects now: 3990.
+Memory consumption went from 107.7 MB to 107.1 MB.
+Total: 19.412000 ms (FindLiveObjects: 0.462000 ms CreateObjectMapping: 0.394700 ms MarkObjects: 17.920900 ms  DeleteObjects: 0.632400 ms)
 
-Created GICache directory at /home/aaron/.cache/unity3d/GiCache. Took: 0.002s, timestamps: [11.669 - 11.671]
+Created GICache directory at /home/aaron/.cache/unity3d/GiCache. Took: 0.002s, timestamps: [11.756 - 11.758]
 Opening scene 'Assets/Scenes/Title.unity'
 Unloading 266 Unused Serialized files (Serialized files now loaded: 0)
 Component GUI Layer in Main Camera for Scene Assets/Scenes/Title.unity is no longer available.
@@ -713,14 +730,14 @@ CIBuild:WebGL () (at Assets/Editor/CIBuild.cs:58)
 [/home/bokken/build/output/unity/unity/Editor/Mono/BuildPipeline.bindings.cs line 534]
 
 Loaded scene 'Assets/Scenes/Title.unity'
-	Deserialize:            6.768 ms
-	Integration:            14.181 ms
-	Integration of assets:  1.759 ms
-	Thread Wait Time:       0.031 ms
-	Total Operation Time:   22.739 ms
-Unloading 263 unused Assets / (151.5 KB). Loaded Objects now: 4014.
-Memory consumption went from 114.1 MB to 114.0 MB.
-Total: 20.869500 ms (FindLiveObjects: 0.343700 ms CreateObjectMapping: 0.248200 ms MarkObjects: 19.638500 ms  DeleteObjects: 0.637600 ms)
+	Deserialize:            6.693 ms
+	Integration:            15.717 ms
+	Integration of assets:  2.319 ms
+	Thread Wait Time:       0.055 ms
+	Total Operation Time:   24.784 ms
+Unloading 263 unused Assets / (151.5 KB). Loaded Objects now: 4015.
+Memory consumption went from 110.9 MB to 110.7 MB.
+Total: 19.014100 ms (FindLiveObjects: 0.533800 ms CreateObjectMapping: 0.508100 ms MarkObjects: 17.367900 ms  DeleteObjects: 0.602600 ms)
 
 Script attached to 'Adjust' in scene 'Assets/Scenes/Title.unity' is missing or no valid script is attached.
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -782,14 +799,14 @@ CIBuild:WebGL () (at Assets/Editor/CIBuild.cs:58)
 [/home/bokken/build/output/unity/unity/Editor/Mono/BuildPipeline.bindings.cs line 534]
 
 Loaded scene 'Assets/Scenes/Main.unity'
-	Deserialize:            139.932 ms
-	Integration:            45.816 ms
-	Integration of assets:  14.509 ms
-	Thread Wait Time:       -0.141 ms
-	Total Operation Time:   200.116 ms
+	Deserialize:            138.740 ms
+	Integration:            44.877 ms
+	Integration of assets:  13.408 ms
+	Thread Wait Time:       -0.099 ms
+	Total Operation Time:   196.925 ms
 Unloading 7 unused Assets / (12.2 KB). Loaded Objects now: 8459.
-Memory consumption went from 126.3 MB to 126.3 MB.
-Total: 19.621700 ms (FindLiveObjects: 0.765900 ms CreateObjectMapping: 0.483700 ms MarkObjects: 18.185900 ms  DeleteObjects: 0.184800 ms)
+Memory consumption went from 123.1 MB to 123.1 MB.
+Total: 19.024000 ms (FindLiveObjects: 0.781700 ms CreateObjectMapping: 0.453500 ms MarkObjects: 17.579100 ms  DeleteObjects: 0.208200 ms)
 
 Script attached to 'EndCardContent' in scene 'Assets/Scenes/Main.unity' is missing or no valid script is attached.
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -1117,20 +1134,20 @@ Dependency assembly - System.Runtime.Remoting.dll
 Dependency assembly - System.Reflection.dll
 Dependency assembly - System.IO.FileSystem.DriveInfo.dll
 
-Unloading 107 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 1889 unused Assets / (33.1 MB). Loaded Objects now: 3980.
-Memory consumption went from 154.0 MB to 120.9 MB.
-Total: 27.241400 ms (FindLiveObjects: 0.881400 ms CreateObjectMapping: 0.731000 ms MarkObjects: 18.406400 ms  DeleteObjects: 7.220000 ms)
+Unloading 106 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 1878 unused Assets / (33.0 MB). Loaded Objects now: 3991.
+Memory consumption went from 151.2 MB to 118.2 MB.
+Total: 30.387900 ms (FindLiveObjects: 0.460400 ms CreateObjectMapping: 0.443800 ms MarkObjects: 24.440800 ms  DeleteObjects: 5.041000 ms)
 
 Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 0 unused Assets / (2.2 KB). Loaded Objects now: 3982.
-Memory consumption went from 113.3 MB to 113.3 MB.
-Total: 25.505900 ms (FindLiveObjects: 0.445100 ms CreateObjectMapping: 0.379300 ms MarkObjects: 24.658100 ms  DeleteObjects: 0.021500 ms)
+Unloading 0 unused Assets / (2.2 KB). Loaded Objects now: 3993.
+Memory consumption went from 110.9 MB to 110.9 MB.
+Total: 21.656700 ms (FindLiveObjects: 0.371800 ms CreateObjectMapping: 0.289300 ms MarkObjects: 20.975100 ms  DeleteObjects: 0.018600 ms)
 
 Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 165 unused Assets / (136.3 MB). Loaded Objects now: 3982.
-Memory consumption went from 250.8 MB to 114.5 MB.
-Total: 39.013400 ms (FindLiveObjects: 0.266700 ms CreateObjectMapping: 0.200400 ms MarkObjects: 19.896600 ms  DeleteObjects: 18.647800 ms)
+Unloading 165 unused Assets / (136.3 MB). Loaded Objects now: 3993.
+Memory consumption went from 248.5 MB to 112.2 MB.
+Total: 35.352700 ms (FindLiveObjects: 0.262200 ms CreateObjectMapping: 0.172800 ms MarkObjects: 16.593100 ms  DeleteObjects: 18.322600 ms)
 
 Compiling shader "UI/Particles/Hidden" pass "" (vp)
     Full variant space:         1
@@ -1143,36 +1160,36 @@ Compiling shader "UI/Particles/Hidden" pass "" (vp)
     Prepared data for serialisation in 0.00s
 Serialized binary data for shader UI/Particles/Hidden in 0.00s
     gles3 (total internal programs: 1, unique: 1)
-Compiling shader "Unlit/TitleLightHaloShader" pass "" (vp)
+Compiling shader "Unlit/TitleLightHaloShader" pass "Default" (vp)
     Full variant space:         1
     After settings filtering:   1
     After built-in stripping:   1
     After scriptable stripping: 1
     Processed in 0.00 seconds
     starting compilation...
-    finished in 0.00 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    finished in 0.03 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.03s CPU time), skipped 0 variants
     Prepared data for serialisation in 0.00s
 Serialized binary data for shader Unlit/TitleLightHaloShader in 0.00s
     gles3 (total internal programs: 1, unique: 1)
-Compiling shader "Unlit/TitleLightShader" pass "" (vp)
+Compiling shader "Unlit/TitleLightShader" pass "Default" (vp)
     Full variant space:         1
     After settings filtering:   1
     After built-in stripping:   1
     After scriptable stripping: 1
     Processed in 0.00 seconds
     starting compilation...
-    finished in 0.00 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    finished in 0.03 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.03s CPU time), skipped 0 variants
     Prepared data for serialisation in 0.00s
 Serialized binary data for shader Unlit/TitleLightShader in 0.00s
     gles3 (total internal programs: 1, unique: 1)
-Compiling shader "Unlit/FillTimerShader" pass "" (vp)
+Compiling shader "Unlit/FillTimerShader" pass "Default" (vp)
     Full variant space:         1
     After settings filtering:   1
     After built-in stripping:   1
     After scriptable stripping: 1
     Processed in 0.00 seconds
     starting compilation...
-    finished in 0.00 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    finished in 0.03 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.03s CPU time), skipped 0 variants
     Prepared data for serialisation in 0.00s
 Serialized binary data for shader Unlit/FillTimerShader in 0.00s
     gles3 (total internal programs: 1, unique: 1)
@@ -1183,117 +1200,117 @@ Compiling shader "UI/Fast-Default" pass "Default" (vp)
     After scriptable stripping: 1
     Processed in 0.00 seconds
     starting compilation...
-    finished in 0.08 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.08s CPU time), skipped 0 variants
+    finished in 0.00 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
     Prepared data for serialisation in 0.00s
 Serialized binary data for shader UI/Fast-Default in 0.00s
     gles3 (total internal programs: 1, unique: 1)
-Compiling shader "Unlit/ProgressBarShader" pass "" (vp)
+Compiling shader "Unlit/ProgressBarShader" pass "Default" (vp)
     Full variant space:         1
     After settings filtering:   1
     After built-in stripping:   1
     After scriptable stripping: 1
     Processed in 0.00 seconds
     starting compilation...
-    finished in 0.00 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    finished in 0.03 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.03s CPU time), skipped 0 variants
     Prepared data for serialisation in 0.00s
 Serialized binary data for shader Unlit/ProgressBarShader in 0.00s
     gles3 (total internal programs: 1, unique: 1)
-Compiling shader "Unlit/BoostProgressBarShader" pass "" (vp)
+Compiling shader "Unlit/BoostProgressBarShader" pass "Default" (vp)
     Full variant space:         1
     After settings filtering:   1
     After built-in stripping:   1
     After scriptable stripping: 1
     Processed in 0.00 seconds
     starting compilation...
-    finished in 0.00 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    finished in 0.03 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.03s CPU time), skipped 0 variants
     Prepared data for serialisation in 0.00s
 Serialized binary data for shader Unlit/BoostProgressBarShader in 0.00s
     gles3 (total internal programs: 1, unique: 1)
-Compiling shader "Unlit/StaticShader" pass "" (vp)
+Compiling shader "Unlit/StaticShader" pass "Default" (vp)
     Full variant space:         1
     After settings filtering:   1
     After built-in stripping:   1
     After scriptable stripping: 1
     Processed in 0.00 seconds
     starting compilation...
-    finished in 0.00 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    finished in 0.03 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.03s CPU time), skipped 0 variants
     Prepared data for serialisation in 0.00s
 Serialized binary data for shader Unlit/StaticShader in 0.00s
     gles3 (total internal programs: 1, unique: 1)
-Compiling shader "Unlit/CircularTimerShader" pass "" (vp)
+Compiling shader "Unlit/CircularTimerShader" pass "Default" (vp)
     Full variant space:         1
     After settings filtering:   1
     After built-in stripping:   1
     After scriptable stripping: 1
     Processed in 0.00 seconds
     starting compilation...
-    finished in 0.00 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    finished in 0.04 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.04s CPU time), skipped 0 variants
     Prepared data for serialisation in 0.00s
 Serialized binary data for shader Unlit/CircularTimerShader in 0.00s
     gles3 (total internal programs: 1, unique: 1)
-Compiling shader "Unlit/LogOverlayShader" pass "" (vp)
+Compiling shader "Unlit/LogOverlayShader" pass "Default" (vp)
     Full variant space:         1
     After settings filtering:   1
     After built-in stripping:   1
     After scriptable stripping: 1
     Processed in 0.00 seconds
     starting compilation...
-    finished in 0.00 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    finished in 0.03 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.03s CPU time), skipped 0 variants
     Prepared data for serialisation in 0.00s
 Serialized binary data for shader Unlit/LogOverlayShader in 0.00s
     gles3 (total internal programs: 1, unique: 1)
-Compiling shader "Unlit/EndBattleMosaic" pass "" (vp)
+Compiling shader "Unlit/EndBattleMosaic" pass "Default" (vp)
     Full variant space:         1
     After settings filtering:   1
     After built-in stripping:   1
     After scriptable stripping: 1
     Processed in 0.00 seconds
     starting compilation...
-    finished in 0.00 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    finished in 0.03 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.03s CPU time), skipped 0 variants
     Prepared data for serialisation in 0.00s
 Serialized binary data for shader Unlit/EndBattleMosaic in 0.00s
     gles3 (total internal programs: 1, unique: 1)
-Compiling shader "Unlit/JobLightShader" pass "" (vp)
+Compiling shader "Unlit/JobLightShader" pass "Default" (vp)
     Full variant space:         1
     After settings filtering:   1
     After built-in stripping:   1
     After scriptable stripping: 1
     Processed in 0.00 seconds
     starting compilation...
-    finished in 0.00 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    finished in 0.03 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.03s CPU time), skipped 0 variants
     Prepared data for serialisation in 0.00s
 Serialized binary data for shader Unlit/JobLightShader in 0.00s
     gles3 (total internal programs: 1, unique: 1)
-Compiling shader "Unlit/FlipTextShader" pass "" (vp)
+Compiling shader "Unlit/FlipTextShader" pass "Default" (vp)
     Full variant space:         1
     After settings filtering:   1
     After built-in stripping:   1
     After scriptable stripping: 1
     Processed in 0.00 seconds
     starting compilation...
-    finished in 0.00 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    finished in 0.02 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.02s CPU time), skipped 0 variants
     Prepared data for serialisation in 0.00s
 Serialized binary data for shader Unlit/FlipTextShader in 0.00s
     gles3 (total internal programs: 1, unique: 1)
-Compiling shader "Unlit/NavBarHighlightShader" pass "" (vp)
+Compiling shader "Unlit/NavBarHighlightShader" pass "Default" (vp)
     Full variant space:         1
     After settings filtering:   1
     After built-in stripping:   1
     After scriptable stripping: 1
     Processed in 0.00 seconds
     starting compilation...
-    finished in 0.00 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    finished in 0.03 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.03s CPU time), skipped 0 variants
     Prepared data for serialisation in 0.00s
 Serialized binary data for shader Unlit/NavBarHighlightShader in 0.00s
     gles3 (total internal programs: 1, unique: 1)
-Compiling shader "Unlit/BoostButtonShader" pass "" (vp)
+Compiling shader "Unlit/BoostButtonShader" pass "Default" (vp)
     Full variant space:         1
     After settings filtering:   1
     After built-in stripping:   1
     After scriptable stripping: 1
     Processed in 0.00 seconds
     starting compilation...
-    finished in 0.00 seconds. Local cache hits 1 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 0 variants (0.00s CPU time), skipped 0 variants
+    finished in 0.03 seconds. Local cache hits 0 (0.00s CPU time), remote cache hits 0 (0.00s CPU time), compiled 1 variants (0.03s CPU time), skipped 0 variants
     Prepared data for serialisation in 0.00s
 Serialized binary data for shader Unlit/BoostButtonShader in 0.00s
     gles3 (total internal programs: 1, unique: 1)
@@ -2139,7 +2156,7 @@ Compiling shader "UI/Particles/Hidden" pass "" (vp)
     Prepared data for serialisation in 0.00s
 Serialized binary data for shader UI/Particles/Hidden in 0.00s
     gles3 (total internal programs: 1, unique: 1)
-Compiling shader "Unlit/TitleLightHaloShader" pass "" (vp)
+Compiling shader "Unlit/TitleLightHaloShader" pass "Default" (vp)
     Full variant space:         1
     After settings filtering:   1
     After built-in stripping:   1
@@ -2150,7 +2167,7 @@ Compiling shader "Unlit/TitleLightHaloShader" pass "" (vp)
     Prepared data for serialisation in 0.00s
 Serialized binary data for shader Unlit/TitleLightHaloShader in 0.00s
     gles3 (total internal programs: 1, unique: 1)
-Compiling shader "Unlit/TitleLightShader" pass "" (vp)
+Compiling shader "Unlit/TitleLightShader" pass "Default" (vp)
     Full variant space:         1
     After settings filtering:   1
     After built-in stripping:   1
@@ -2164,8 +2181,8 @@ Serialized binary data for shader Unlit/TitleLightShader in 0.00s
 
 ***Player size statistics***
 Level 0 'Assets/Scenes/Loading.unity' uses 0.6 MB compressed / 2.5 MB uncompressed.
-Level 1 'Assets/Scenes/Title.unity' uses 246.8 KB compressed / 0.6 MB uncompressed.
-Level 2 'Assets/Scenes/Main.unity' uses 3.6 MB compressed / 7.7 MB uncompressed.
+Level 1 'Assets/Scenes/Title.unity' uses 246.9 KB compressed / 0.6 MB uncompressed.
+Level 2 'Assets/Scenes/Main.unity' uses 3.6 MB compressed / 7.8 MB uncompressed.
 Total compressed size 4.4 MB. Total uncompressed size 10.9 MB.
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[1]
       Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc -
@@ -2174,7 +2191,7 @@ Total compressed size 4.4 MB. Total uncompressed size 10.9 MB.
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
       Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
 [40m[32minfo[39m[22m[49m: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 0.4276ms
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 0.3830ms
 Starting: /home/aaron/Unity/Hub/Editor/6000.0.79f1/Editor/Data/bee_backend --ipc --dagfile="Library/Bee/Player9b6ffce8.dag" --profile="Library/Bee/backend1.traceevents" Player
 WorkingDir: /home/aaron/projects/armory-machine/unity-work
 DisplayProgressbar: Incremental Player Build
@@ -2182,29 +2199,29 @@ DisplayProgressbar: Incremental Player Build
 [ 16/418    0s] CopyFiles Temp/EditorBuildOutput/UnityLinkerToEditorData.json
 [397/418    0s] CopyFiles Temp/EditorBuildOutput/MethodMap.tsv
 [398/418    0s] AddBootConfigGUID Library/Bee/artifacts/WebGL/boot.config
-[399/418    0s] GzipMarker build/webgl/Build/webgl.framework.js.unityweb
-[400/418    0s] GzipMarker build/webgl/Build/webgl.wasm.unityweb
-[401/418    0s] CopyFiles build/webgl/TemplateData/webmemd-icon.png
-[402/418    0s] CopyFiles build/webgl/TemplateData/progress-bar-full-dark.png
-[403/418    0s] CopyFiles build/webgl/TemplateData/MemoryProfiler.png
-[404/418    0s] CopyFiles build/webgl/TemplateData/progress-bar-empty-light.png
-[405/418    0s] CopyFiles build/webgl/TemplateData/unity-logo-light.png
+[399/418    0s] GzipMarker build/webgl/Build/webgl.wasm.unityweb
+[400/418    0s] GzipMarker build/webgl/Build/webgl.framework.js.unityweb
+[401/418    0s] CopyFiles build/webgl/TemplateData/unity-logo-light.png
+[402/418    0s] CopyFiles build/webgl/TemplateData/MemoryProfiler.png
+[403/418    0s] CopyFiles build/webgl/TemplateData/progress-bar-full-dark.png
+[404/418    0s] CopyFiles build/webgl/TemplateData/webmemd-icon.png
+[405/418    0s] CopyFiles build/webgl/TemplateData/progress-bar-empty-light.png
 [406/418    0s] CopyFiles build/webgl/TemplateData/fullscreen-button.png
-[407/418    0s] CopyFiles build/webgl/TemplateData/favicon.ico
-[408/418    0s] CopyFiles build/webgl/TemplateData/unity-logo-dark.png
-[409/418    0s] CopyFiles build/webgl/Build/webgl.loader.js
-[410/418    0s] CopyFiles build/webgl/TemplateData/unity-logo-title-footer.png
-[411/418    0s] CopyFiles build/webgl/TemplateData/progress-bar-full-light.png
+[407/418    0s] CopyFiles build/webgl/TemplateData/unity-logo-title-footer.png
+[408/418    0s] CopyFiles build/webgl/TemplateData/progress-bar-full-light.png
+[409/418    0s] CopyFiles build/webgl/TemplateData/unity-logo-dark.png
+[410/418    0s] CopyFiles build/webgl/TemplateData/favicon.ico
+[411/418    0s] CopyFiles build/webgl/Build/webgl.loader.js
 [412/418    0s] CopyFiles build/webgl/TemplateData/progress-bar-empty-dark.png
 [413/418    0s] PreprocessJS build/webgl/TemplateData/style.css
 [414/418    0s] PreprocessJS build/webgl/index.html
 [415/418    0s] Assemble WebGL Data Library/Bee/artifacts/WebGL/webgl.data
-*** Tundra requires additional run (0.39 seconds), 21 items updated, 418 evaluated
+*** Tundra requires additional run (0.37 seconds), 21 items updated, 418 evaluated
 *** Additional run caused by: timestamp change of Library/Bee/artifacts/WebGL/webgl.data
 Starting: /home/aaron/Unity/Hub/Editor/6000.0.79f1/Editor/Data/Tools/netcorerun/netcorerun "/home/aaron/Unity/Hub/Editor/6000.0.79f1/Editor/Data/PlaybackEngines/WebGLSupport/WebGLPlayerBuildProgram.exe" "/home/aaron/Unity/Hub/Editor/6000.0.79f1/Editor/Data/PlaybackEngines/WebGLSupport/Bee:/home/aaron/Unity/Hub/Editor/6000.0.79f1/Editor/Data/Tools/BuildPipeline" "Library/Bee/Player9b6ffce8.dag.json" "Library/Bee/Player9b6ffce8-inputdata.json" "Library/Bee/buildprogram0.traceevents"
 WorkingDir: /home/aaron/projects/armory-machine/unity-work
-ExitCode: 4 Duration: 0s516ms
-ExitCode: 0 Duration: 0s860ms
+ExitCode: 4 Duration: 0s425ms
+ExitCode: 0 Duration: 0s844ms
 Starting: /home/aaron/Unity/Hub/Editor/6000.0.79f1/Editor/Data/bee_backend --ipc --dagfile="Library/Bee/Player9b6ffce8.dag" --dagfilejson="Library/Bee/Player9b6ffce8.dag.json" --profile="Library/Bee/backend2.traceevents" Player
 WorkingDir: /home/aaron/projects/armory-machine/unity-work
 Finished compiling graph: 607 nodes, 1622 flattened edges (1614 ToBuild, 4 ToUse), maximum node priority 414
@@ -2214,20 +2231,20 @@ Finished compiling graph: 607 nodes, 1622 flattened edges (1614 ToBuild, 4 ToUse
  64-bit locale=C.UTF-8 Threads:8 OPEN_MAX:1048576
 
 Scanning the drive:
-1 file, 15166645 bytes (15 MiB)
+1 file, 15165512 bytes (15 MiB)
 
 Creating archive: /home/aaron/projects/armory-machine/unity-work/Library/Bee/artifacts/WebGL/webgl.data.unmarked
 
-Add new data to archive: 1 file, 15166645 bytes (15 MiB)
+Add new data to archive: 1 file, 15165512 bytes (15 MiB)
 
 
 Files read from disk: 1
-Archive size: 7952339 bytes (7766 KiB)
+Archive size: 7952776 bytes (7767 KiB)
 Everything is Ok
 [417/418    0s] GzipMarker build/webgl/Build/webgl.data.unityweb
-*** Tundra build success (1.53 seconds), 2 items updated, 418 evaluated
+*** Tundra build success (1.52 seconds), 2 items updated, 418 evaluated
 [websockify wrapper] Start node and websockify.js
-Refreshing native plugins compatible for Editor in 1.50 ms, found 0 plugins.
+Refreshing native plugins compatible for Editor in 1.58 ms, found 0 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
 
 -------------------------------------------------------------------------------
@@ -2237,7 +2254,7 @@ Textures               5.6 mb	 47.4%
 Meshes                 0.0 kb	 0.0% 
 Animations             77.4 kb	 0.6% 
 Sounds                 1.7 mb	 14.1% 
-Shaders                59.9 kb	 0.5% 
+Shaders                63.6 kb	 0.5% 
 Other Assets           4.2 mb	 35.8% 
 Levels                 0.0 kb	 0.0% 
 File headers           91.7 kb	 0.8% 
@@ -2293,23 +2310,23 @@ Used Assets and files from the Resources folder, sorted by uncompressed size:
  6.8 kb	 0.0% Assets/GameObject/BattlePlayer.prefab
  5.4 kb	 0.0% Assets/Sprite/DiagonalLinePattern.asset
  4.8 kb	 0.0% Assets/Resources/log/BD 7 Log.asset
+ 4.3 kb	 0.0% Assets/Shader/Unlit_TitleLightHaloShader.shader
+ 4.3 kb	 0.0% Assets/Shader/Unlit_NavBarHighlightShader.shader
+ 4.3 kb	 0.0% Assets/Shader/Unlit_CircularTimerShader.shader
+ 4.3 kb	 0.0% Assets/Shader/Unlit_BoostProgressBarShader.shader
+ 4.3 kb	 0.0% Assets/Shader/Unlit_TitleLightShader.shader
+ 4.3 kb	 0.0% Assets/Shader/Unlit_ProgressBarShader.shader
+ 4.3 kb	 0.0% Assets/Shader/Unlit_LogOverlayShader.shader
+ 4.3 kb	 0.0% Assets/Shader/Unlit_FillTimerShader.shader
+ 4.3 kb	 0.0% Assets/Shader/Unlit_EndBattleMosaic.shader
+ 4.3 kb	 0.0% Assets/Shader/Unlit_BoostButtonShader.shader
+ 4.3 kb	 0.0% Assets/Shader/Unlit_StaticShader.shader
+ 4.3 kb	 0.0% Assets/Shader/Unlit_JobLightShader.shader
+ 4.3 kb	 0.0% Assets/Shader/Unlit_FlipTextShader.shader
  4.3 kb	 0.0% Assets/Shader/UI_Fast-Default.shader
- 4.2 kb	 0.0% Assets/Shader/Unlit_FillTimerShader.shader
- 4.2 kb	 0.0% Assets/Shader/Unlit_CircularTimerShader.shader
  4.1 kb	 0.0% Assets/Texture2D/crosspromo_9_slice.png
- 4.1 kb	 0.0% Assets/Shader/Unlit_ProgressBarShader.shader
- 4.0 kb	 0.0% Assets/Shader/Unlit_EndBattleMosaic.shader
  4.0 kb	 0.0% Assets/GameObject/ResearchItem.prefab
- 4.0 kb	 0.0% Assets/Shader/Unlit_TitleLightHaloShader.shader
- 4.0 kb	 0.0% Assets/Shader/Unlit_TitleLightShader.shader
- 4.0 kb	 0.0% Assets/Shader/Unlit_JobLightShader.shader
- 4.0 kb	 0.0% Assets/Shader/Unlit_BoostProgressBarShader.shader
  4.0 kb	 0.0% Assets/AnimationClip/BattleTransitionOverlayAnimationCount.anim
- 4.0 kb	 0.0% Assets/Shader/Unlit_NavBarHighlightShader.shader
- 4.0 kb	 0.0% Assets/Shader/Unlit_LogOverlayShader.shader
- 4.0 kb	 0.0% Assets/Shader/Unlit_FlipTextShader.shader
- 4.0 kb	 0.0% Assets/Shader/Unlit_BoostButtonShader.shader
- 3.9 kb	 0.0% Assets/Shader/Unlit_StaticShader.shader
  3.7 kb	 0.0% Assets/GameObject/BattleStageDetailsProgress.prefab
  3.3 kb	 0.0% Assets/AnimationClip/Horizontal.anim
  3.3 kb	 0.0% Assets/AnimatorController/BattleTransitionOverlayAnimator.controller
@@ -3629,29 +3646,29 @@ Used Assets and files from the Resources folder, sorted by uncompressed size:
  0.1 kb	 0.0% Assets/Scripts/Assembly-CSharp/Main.cs
  0.1 kb	 0.0% Assets/Scripts/Assembly-CSharp/Job.cs
 -------------------------------------------------------------------------------
-ExitCode: 0 Duration: 1s662ms
+Unloading 457 Unused Serialized files (Serialized files now loaded: 0)
 Total cache size 59405761
-Total cache size after purge 59405761, took 00:00:00.0905334
-Unloading 468 Unused Serialized files (Serialized files now loaded: 0)
+Total cache size after purge 59405761, took 00:00:00.0841832
+ExitCode: 0 Duration: 1s665ms
 [websockify wrapper] Proxying from :35020 to localhost:34999
-Unloading 2228 unused Assets / (10.2 MB). Loaded Objects now: 3990.
-Memory consumption went from 140.7 MB to 130.6 MB.
-Total: 26.164000 ms (FindLiveObjects: 0.586200 ms CreateObjectMapping: 0.584000 ms MarkObjects: 18.205000 ms  DeleteObjects: 6.786800 ms)
+Unloading 2217 unused Assets / (10.0 MB). Loaded Objects now: 4001.
+Memory consumption went from 136.2 MB to 126.2 MB.
+Total: 25.347200 ms (FindLiveObjects: 0.503500 ms CreateObjectMapping: 0.607100 ms MarkObjects: 18.191500 ms  DeleteObjects: 6.041800 ms)
 
 Build Finished, Result: Success.
-##utp:{"type":"PlayerBuildInfo","version":2,"phase":"Immediate","time":1783645712205,"processId":255023,"steps":[{"description":"Preprocess Player","duration":27},{"description":"Prepare For Build","duration":1},{"description":"ProducePlayerScriptAssemblies","duration":1566},{"description":"Verify Build setup","duration":165},{"description":"Prepare assets for target platform","duration":2},{"description":"Prepare splash screen","duration":0},{"description":"Building scenes","duration":1642},{"description":"Build scripts DLLs","duration":34},{"description":"Build GlobalGameManagers file","duration":256},{"description":"Writing asset files","duration":861},{"description":"Building Resources/unity_builtin_extra","duration":43},{"description":"Creating compressed player package","duration":1355},{"description":"Write data build dirty tracking information","duration":86},{"description":"Postprocess built player","duration":3376}],"duration":9414}
+##utp:{"type":"PlayerBuildInfo","version":2,"phase":"Immediate","time":1783646059505,"processId":272745,"steps":[{"description":"Preprocess Player","duration":35},{"description":"Prepare For Build","duration":1},{"description":"ProducePlayerScriptAssemblies","duration":2051},{"description":"Verify Build setup","duration":34},{"description":"Prepare assets for target platform","duration":2},{"description":"Prepare splash screen","duration":0},{"description":"Building scenes","duration":1721},{"description":"Build scripts DLLs","duration":27},{"description":"Build GlobalGameManagers file","duration":169},{"description":"Writing asset files","duration":1087},{"description":"Building Resources/unity_builtin_extra","duration":48},{"description":"Creating compressed player package","duration":1337},{"description":"Write data build dirty tracking information","duration":112},{"description":"Postprocess built player","duration":3297}],"duration":9921}
 Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
 Loaded scene 'Temp/__Backupscenes/0.backup'
-	Deserialize:            0.586 ms
-	Integration:            11.336 ms
-	Integration of assets:  0.001 ms
-	Thread Wait Time:       0.046 ms
-	Total Operation Time:   11.969 ms
-Unloading 0 unused Assets / (0 B). Loaded Objects now: 3983.
-Memory consumption went from 118.2 MB to 118.2 MB.
-Total: 24.040000 ms (FindLiveObjects: 0.482500 ms CreateObjectMapping: 0.257800 ms MarkObjects: 23.261800 ms  DeleteObjects: 0.036100 ms)
+	Deserialize:            0.617 ms
+	Integration:            16.703 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.089 ms
+	Total Operation Time:   17.411 ms
+Unloading 0 unused Assets / (0 B). Loaded Objects now: 3994.
+Memory consumption went from 115.3 MB to 115.3 MB.
+Total: 31.112100 ms (FindLiveObjects: 0.454500 ms CreateObjectMapping: 0.403100 ms MarkObjects: 30.225900 ms  DeleteObjects: 0.026700 ms)
 
-[CIBuild] result=Succeeded size=18MB errors=3 warnings=40 time=00:00:09.8018051
+[CIBuild] result=Succeeded size=18MB errors=3 warnings=40 time=00:00:10.3820544
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
 UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
@@ -3680,4 +3697,4 @@ debugger-agent: Unable to listen on 40
 [Package Manager] Server process was shutdown
 Checking for leaked weakptr:
   Found no leaked weakptrs.
-##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1783645714851,"processId":255023,"allocatedMemory":9098023,"memoryLabels":[{"Default":23549},{"Permanent":16080},{"Thread":1084616},{"Manager":25589},{"VertexData":8},{"Geometry":408},{"VFX":-104},{"Texture":160},{"Shader":79607},{"Material":24},{"GfxDevice":35976},{"Animation":456},{"Audio":4032},{"FontEngine":320},{"Physics":2081},{"Serialization":472},{"Input":26752},{"JobScheduler":33024},{"TextLib":160},{"Mono":32},{"ScriptingNativeRuntime":155096},{"BaseObject":1622512},{"Resource":1032},{"Renderer":2928},{"Transform":4678},{"File":9587},{"WebCam":80},{"Culling":32},{"Terrain":11298},{"Wind":24},{"String":33014},{"DynamicArray":111557},{"HashMap":89701},{"Utility":2660304},{"PoolAlloc":1568},{"AI":72},{"TypeTree":5005},{"ScriptManager":512},{"RuntimeInitializeOnLoadManager":64},{"SpriteAtlas":112},{"GI":7448},{"Director":8208},{"CloudService":13088},{"WebRequest":23786},{"VR":45689},{"SceneManager":528},{"Video":64},{"LazyScriptCache":32},{"Camera":17},{"Secure":8225},{"SerializationCache":1576},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57552},{"StaticSafetyDebugInfo":278528},{"Analytics":384},{"Hierarchy":832},{"CoreStats":12536},{"Identifiers":6192},{"Gui":112},{"EditorUtility":28178},{"VersionControl":4},{"Undo":979},{"AssetDatabase":2510548},{"EditorGi":328},{"UnityConnect":24792},{"Upm":1852},{"DrivenProperties":72},{"LocalIPC":148},{"ProfilerEditor":9746},{"CoreBusinessMetrics":2345},{"Licensing":1096},{"AssetReference":32},{"IPCStream":32}]}
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1783646062121,"processId":272745,"allocatedMemory":9079816,"memoryLabels":[{"Default":23549},{"Permanent":16080},{"Thread":1084616},{"Manager":25589},{"VertexData":8},{"Geometry":408},{"VFX":-104},{"Texture":160},{"Shader":83447},{"Material":24},{"GfxDevice":35976},{"Animation":456},{"Audio":4032},{"FontEngine":320},{"Physics":2081},{"Serialization":472},{"Input":26752},{"JobScheduler":33024},{"TextLib":160},{"Mono":32},{"ScriptingNativeRuntime":155096},{"BaseObject":1618672},{"Resource":1032},{"Renderer":2928},{"Transform":4678},{"File":9587},{"WebCam":80},{"Culling":32},{"Terrain":11298},{"Wind":24},{"String":36057},{"DynamicArray":111557},{"HashMap":89701},{"Utility":2660304},{"PoolAlloc":1568},{"AI":72},{"TypeTree":5005},{"ScriptManager":512},{"RuntimeInitializeOnLoadManager":64},{"SpriteAtlas":112},{"GI":7448},{"Director":8208},{"CloudService":14816},{"WebRequest":808},{"VR":45689},{"SceneManager":528},{"Video":64},{"LazyScriptCache":32},{"Camera":17},{"Secure":8225},{"SerializationCache":1576},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57552},{"StaticSafetyDebugInfo":278528},{"Analytics":384},{"Hierarchy":832},{"CoreStats":12536},{"Identifiers":6192},{"Gui":112},{"EditorUtility":28178},{"VersionControl":4},{"Undo":979},{"AssetDatabase":2510548},{"EditorGi":328},{"UnityConnect":24792},{"Upm":1852},{"DrivenProperties":72},{"LocalIPC":148},{"ProfilerEditor":9746},{"CoreBusinessMetrics":2345},{"Licensing":1096},{"AssetReference":32},{"IPCStream":32}]}
