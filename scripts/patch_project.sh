@@ -1,24 +1,114 @@
 #!/usr/bin/env bash
-# Fixes the decompiled project needs before Unity 6 will compile it.
+# Fixes the decompiled project needs before Unity 6 will build+run it.
 # Idempotent; run against unity-work/ after a fresh copy.
 #
 # Unity's own API updater (-accept-apiupdate) handles anything marked
 # UnityUpgradable -- e.g. Application.CaptureScreenshot -> ScreenCapture.
-# What's left here is the APIs Unity removed with no replacement.
+# What's left here is (a) APIs Unity removed outright, and (b) Android-only
+# calls that were never platform-guarded because the game only ever shipped
+# to Android.
+#
+# The platform fixes use #if guards, not deletion, so an Android build from
+# this same source keeps its original behavior.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SRC="$ROOT/unity-work/Assets/Scripts/Assembly-CSharp"
+WORK="$ROOT/unity-work"
+SRC="$WORK/Assets/Scripts/Assembly-CSharp"
 [[ -d $SRC ]] || { echo "no unity-work; run scripts/unity_import.sh --fresh"; exit 1; }
 
-# UnityEngine.Analytics.SetUserId was removed outright. The calls are pure
-# side-effect on a service we're stripping anyway, so drop them.
-n=$(grep -c 'Analytics\.SetUserId(' "$SRC/AnalyticsController.cs" || true)
-if (( n > 0 )); then
-  sed -i '/Analytics\.SetUserId(userInfo\.userId);/d' "$SRC/AnalyticsController.cs"
-  echo "  removed $n Analytics.SetUserId() call(s)"
-else
-  echo "  Analytics.SetUserId already removed"
-fi
+# --- ads + analytics: gone -------------------------------------------------
+# SimpleCrossPromo throws "Platform not supported: WebGLPlayer" in Awake, and
+# neither SDK belongs in a free revival. Replacing the two controllers with
+# no-op stubs drops every reference, which lets the SDKs themselves be deleted.
+cp "$ROOT/scripts/stubs/AdsController.cs"       "$SRC/AdsController.cs"
+cp "$ROOT/scripts/stubs/AnalyticsController.cs" "$SRC/AnalyticsController.cs"
+echo "  AdsController.cs / AnalyticsController.cs: replaced with no-op stubs"
+
+# Deleting the scripts leaves Main.unity's SimpleCrossPromo GameObject holding
+# missing script components, which Unity simply doesn't run. That's what we want.
+for d in "$WORK/Assets/Plugins/Assembly-CSharp-firstpass/SimpleCrossPromo" \
+         "$SRC/com"; do
+  [[ -d $d ]] && { rm -rf "$d" "$d.meta"; echo "  removed $(basename "$d")/"; }
+done
+for f in "$WORK/Assets/Plugins/UnityEngine.Advertisements.Android.dll" \
+         "$SRC/ExampleGUI.cs"; do
+  [[ -f $f ]] && { rm -f "$f" "$f.meta"; echo "  removed $(basename "$f")"; }
+done
+
+python3 - "$SRC" <<'PY'
+import sys, pathlib
+src = pathlib.Path(sys.argv[1])
+
+def patch(fname, old, new, why):
+    p = src / fname
+    t = p.read_text()
+    if new in t:
+        print(f"  {fname}: already patched ({why})")
+        return
+    if old not in t:
+        print(f"  {fname}: PATTERN NOT FOUND -- {why}", file=sys.stderr)
+        sys.exit(1)
+    p.write_text(t.replace(old, new, 1))
+    print(f"  {fname}: {why}")
+
+# 1. Main.cs no longer references the cross-promo SDK once AdsController is a stub.
+p = src / "Main.cs"
+t = p.read_text()
+if "using SimpleCrossPromo;\n" in t:
+    p.write_text(t.replace("using SimpleCrossPromo;\n", "", 1))
+    print("  Main.cs: dropped 'using SimpleCrossPromo'")
+else:
+    print("  Main.cs: already patched (SimpleCrossPromo using)")
+
+# 1b. ...except for ShowSCPAd(), a debug console command that calls the SDK directly.
+t = p.read_text()
+scp = '''	[CommandHandler(Description = "Show SCP Ad")]
+	public void ShowSCPAd()
+	{
+		Debug.Log("Showing SCP ad. Is Ready?");
+		if (Advertisement.IsReady())
+		{
+			Debug.Log("Ad is ready, showing...");
+			Advertisement.Show();
+		}
+		else
+		{
+			Debug.Log("Ad is not ready.");
+		}
+	}
+'''
+if scp in t:
+    p.write_text(t.replace(scp, "", 1))
+    print("  Main.cs: removed ShowSCPAd() debug command")
+else:
+    print("  Main.cs: already patched (ShowSCPAd)")
+
+# 2. OSCHandler.Init() opens a UdpClient to 127.0.0.1:6666 -- the Opencoding
+#    remote debug console. WebGL has no sockets, so this throws in Awake and
+#    halts the program before the game ever starts.
+patch("Main.cs",
+      "\t\tOSCHandler.Instance.Init();",
+      "#if !UNITY_WEBGL\n\t\tOSCHandler.Instance.Init();\n#endif",
+      "guard OSCHandler.Init (no sockets in WebGL)")
+
+# 3. AndroidNativeAudio is a JNI plugin, called unguarded from Start(). Skipping
+#    the makePool/load calls also leaves androidSoundIds empty, which is exactly
+#    what PlaySound() checks before routing to native audio -- so sound falls
+#    back to the ordinary Unity AudioSource path.
+patch("AudioController.cs",
+      "\t\tAndroidNativeAudio.makePool(10);",
+      "#if UNITY_ANDROID && !UNITY_EDITOR\n\t\tAndroidNativeAudio.makePool(10);\n#endif",
+      "guard AndroidNativeAudio.makePool")
+
+patch("AudioController.cs",
+      "\t\t\t\tandroidSoundIds.Add(audioSource.gameObject.name, AndroidNativeAudio.load(audioSource.clip.name + \".wav\"));\n"
+      "\t\t\t\tandroidSoundVolumes.Add(audioSource.gameObject.name, audioSource.volume);",
+      "#if UNITY_ANDROID && !UNITY_EDITOR\n"
+      "\t\t\t\tandroidSoundIds.Add(audioSource.gameObject.name, AndroidNativeAudio.load(audioSource.clip.name + \".wav\"));\n"
+      "\t\t\t\tandroidSoundVolumes.Add(audioSource.gameObject.name, audioSource.volume);\n"
+      "#endif",
+      "guard AndroidNativeAudio.load")
+PY
 
 echo "patch complete"

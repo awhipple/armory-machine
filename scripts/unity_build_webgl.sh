@@ -14,7 +14,7 @@ LOG="$ROOT/notes/unity-build.log"
 mkdir -p "$WORK/Assets/Editor"
 cp "$ROOT/scripts/CIBuild.cs" "$WORK/Assets/Editor/CIBuild.cs"
 
-echo "==> building WebGL (first build compiles the whole engine to wasm; slow)"
+echo "==> building WebGL (UNITY_BUILD_DEV=${UNITY_BUILD_DEV:-0})"
 xvfb-run -a "$UNITY" \
   -batchmode -nographics -quit \
   -projectPath "$WORK" \
@@ -25,9 +25,12 @@ rc=$?
 echo "==> unity exit=$rc   log: $LOG"
 grep -E '^\[CIBuild\]' "$LOG" 2>/dev/null | sed 's/^/  /'
 echo
-if [[ -d $WORK/build/webgl ]]; then
+OUT="$WORK/build/webgl"; [[ ${UNITY_BUILD_DEV:-0} == 1 ]] && OUT="$WORK/build/webgl-dev"
+# Only trust the artifact if THIS run succeeded -- a stale dir from a previous
+# build otherwise reads as success.
+if [[ $rc -eq 0 && -d $OUT ]]; then
   echo "===== artifact ====="
-  du -sh "$WORK/build/webgl" | sed 's/^/  total: /'
+   du -sh "$OUT" | sed 's/^/  total: /'
   find "$WORK/build/webgl/Build" -type f -printf '  %-42f %8.1f MB\n' \
     -exec sh -c 'stat -c%s "$1"' _ {} \; 2>/dev/null | paste - - 2>/dev/null | head
   du -sh "$WORK"/build/webgl/Build/* 2>/dev/null | sed 's/^/  /'

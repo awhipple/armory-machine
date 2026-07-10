@@ -18,10 +18,15 @@ public static class CIBuild
         return EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
     }
 
+    // UNITY_BUILD_DEV=1 -> development build with real C# exception messages.
+    // A release WebGL build reports "undefined" for an unhandled exception,
+    // which tells you nothing.
+    static bool Dev => Environment.GetEnvironmentVariable("UNITY_BUILD_DEV") == "1";
+
     public static void WebGL()
     {
         var scenes = Scenes();
-        Debug.Log($"[CIBuild] scenes: {string.Join(", ", scenes)}");
+        Debug.Log($"[CIBuild] scenes: {string.Join(", ", scenes)}  dev={Dev}");
         if (scenes.Length == 0) { Fail("no scenes to build"); return; }
 
         // Brotli needs a server that sets Content-Encoding; the dojo serves plain
@@ -33,12 +38,16 @@ public static class CIBuild
         PlayerSettings.WebGL.template = "APPLICATION:Default";
         PlayerSettings.runInBackground = true;
 
+        PlayerSettings.WebGL.exceptionSupport = Dev
+            ? WebGLExceptionSupport.FullWithStacktrace
+            : WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
+
         var opts = new BuildPlayerOptions
         {
             scenes = scenes,
-            locationPathName = "build/webgl",
+            locationPathName = Dev ? "build/webgl-dev" : "build/webgl",
             target = BuildTarget.WebGL,
-            options = BuildOptions.None,
+            options = Dev ? (BuildOptions.Development | BuildOptions.AllowDebugging) : BuildOptions.None,
         };
 
         BuildReport report = BuildPipeline.BuildPlayer(opts);
