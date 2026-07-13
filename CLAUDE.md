@@ -316,6 +316,37 @@ download replaced — the only undo a player has if they pull down the wrong cop
 
 ---
 
+## Remote debug logging
+
+Aaron plays on a phone, where devtools aren't reachable, and a **release WebGL
+build reports an unhandled managed exception as `undefined`.** So a crash he hits
+live is otherwise invisible. This feature ships the build's console to the dojo so
+it can be read **server-side, after the fact**.
+
+- **`scripts/webgl/DojoRemoteLog.cs`** subscribes to `Application.logMessageReceived`
+  (every `Debug.*` line with its stack) and **`DojoRemoteLog.jslib`** hooks
+  `window.onerror` + `unhandledrejection` (the JS/wasm layer — this is what still
+  catches a native abort when the managed layer only says `undefined`). Lines are
+  buffered, batched, and POSTed to a sibling `debug-log` path; a final flush on
+  `visibilitychange`/`pagehide` uses `sendBeacon`. `Main.Awake` calls
+  `DojoRemoteLog.EnsureInstalled()` (right after `DojoCloudSave.EnsureInstalled`).
+- It reuses the cloud-save contract exactly: **no dojo address baked in** (endpoint
+  derived from `Application.absoluteURL`), and it **self-disables** — off the web,
+  or when the server 404s, the client stops for that page load. Safe to ship
+  anywhere. Nothing here can throw into the game.
+- **The on/off switch is the gateway env flag `DOJO_REMOTE_LOG`**, not the client.
+  A shipped build always *offers* logs; the server decides whether to keep them, so
+  logging can be turned off later with **no rebuild** — clear the flag in
+  `~/projects/dojo/gateway/.env` and restart the gateway. Gateway side is
+  `gateway/debug_logs.py` (`POST /armory/debug-log`, Access-scoped, write-only,
+  size-capped), wired next to `cloud_saves.route` in `gateway.py`.
+- **Reading the logs:** they land in
+  `~/projects/dojo/gateway/debug_logs/<app>/<user-hash>/<YYYY-MM-DD>.jsonl` (one
+  JSON line per entry; `_who.txt` in each user dir maps the hash → email). Grep for
+  `"level":"Error"` / `"JSError"` around the crash time. Gitignored runtime data.
+
+---
+
 ## Verification — and its hard limit
 
 `node scripts/webgl_console.mjs <build-dir> [seconds]` serves a build to headless

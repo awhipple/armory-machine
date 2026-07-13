@@ -43,6 +43,13 @@ mkdir -p "$WORK/Assets/Plugins/WebGL"
 cp "$ROOT/scripts/webgl/DojoSave.jslib" "$WORK/Assets/Plugins/WebGL/DojoSave.jslib"
 echo "  plugin: DojoSave.jslib"
 
+# Remote debug logging: ships this build's console (Unity Debug.* + uncaught JS)
+# to a per-user sink on the gateway, so a phone-only crash that a release build
+# hides as `undefined` can be read server-side. Self-disabling off the dojo and
+# gated by the gateway's DOJO_REMOTE_LOG env flag -- safe to ship anywhere.
+cp "$ROOT/scripts/webgl/DojoRemoteLog.jslib" "$WORK/Assets/Plugins/WebGL/DojoRemoteLog.jslib"
+echo "  plugin: DojoRemoteLog.jslib"
+
 # --- dojo cloud save --------------------------------------------------------
 # Both files are 100% ours (no decompiled source), so they live in this repo and
 # are simply copied in. SettingsPopupViewCloud.cs is the `partial` other half of
@@ -51,6 +58,8 @@ echo "  plugin: DojoSave.jslib"
 cp "$ROOT/scripts/webgl/DojoCloudSave.cs"           "$SRC/DojoCloudSave.cs"
 cp "$ROOT/scripts/webgl/SettingsPopupViewCloud.cs"  "$SRC/SettingsPopupViewCloud.cs"
 echo "  cloud save: DojoCloudSave.cs + SettingsPopupViewCloud.cs"
+cp "$ROOT/scripts/webgl/DojoRemoteLog.cs"           "$SRC/DojoRemoteLog.cs"
+echo "  remote log: DojoRemoteLog.cs"
 
 # --- wide-screen canvas -----------------------------------------------------
 # The canvas is designed for 720x1280 (portrait phone). Main.Awake() nudges
@@ -332,6 +341,18 @@ patch("Main.cs",
       "\t\tSaveManager.RequestPersistentStorage();",
       "\t\tSaveManager.RequestPersistentStorage();\n\t\tDojoCloudSave.EnsureInstalled();",
       "install save-on-hide (tab close / refresh / background)")
+
+# 9b. Install remote debug logging. Appended AFTER patch 9's
+#     DojoCloudSave.EnsureInstalled() line -- deliberately not before it: inserting
+#     between patch 9's anchor and its inserted text would split patch 9's `new`
+#     string, so patch 9 would no longer see itself as applied and would re-fire on
+#     every in-place re-run (see "Things that look fine and aren't" in CLAUDE.md).
+#     Appending after leaves patch 9's replacement intact, so both stay idempotent.
+#     Still in Awake, one line later -- early enough to catch startup errors.
+patch("Main.cs",
+      "\t\tDojoCloudSave.EnsureInstalled();",
+      "\t\tDojoCloudSave.EnsureInstalled();\n\t\tDojoRemoteLog.EnsureInstalled();",
+      "install remote debug logging (right after cloud save, still in Awake)")
 
 # 10. Record WHEN each save was written, in a sidecar next to it. The file's own
 #     mtime can't carry this: File.SetLastWriteTimeUtc is silently a no-op on
