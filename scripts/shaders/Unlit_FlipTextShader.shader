@@ -1,11 +1,26 @@
-// Stand-in for a shader AssetRipper could not export (its free edition emits
+// Reconstruction of a shader AssetRipper could not export (its free edition emits
 // opaque stubs; ShaderExportMode:Decompile is a premium feature). The original
-// effect is unrecoverable -- its Properties block carried no custom inputs, so
-// the logic lived in UVs, vertex data and _Time.
+// FlipTextShader's motion (the digit-flip animation) is unrecoverable -- it lived
+// in UV math, vertex data and _Time, none of which survive.
 //
-// This restores correct UI semantics: alpha blend + vertex-color tint. Text
-// becomes legible, quads take their real colors, and Image.fillAmount-driven
-// bars work because that fill is geometry, not shader.
+// But its *legibility* behaviour IS recoverable from the scene contract, and this
+// restores it. The "5/15" bar readouts (ProgressBarView.quantity) are stored as
+// DARK gray (~0.257), right-aligned, drawn on top of an equally dark track (0.192).
+// Under a plain UI shader that renders dark-on-dark -- invisible. The original was
+// clearly legible (light glyphs over the dark track), and the code NEVER sets the
+// number's colour at runtime, so the whiteness lived entirely here, in "Flip".
+//
+// The bar's fill sweeps in from the left, so a near-full bar puts the number over
+// the LIGHT fill, not the dark track. A fixed light colour would wash out there.
+// So "Flip" flips the *background*: each glyph draws as the photographic negative
+// of whatever pixel is behind it -- light over dark, dark over light, always
+// legible. The stored tint colour is deliberately ignored; contrast comes from the
+// framebuffer, which is exactly why a meaningless-looking dark grey was ever saved.
+//
+//   Blend OneMinusDstColor OneMinusSrcAlpha, with fragment rgb == alpha == coverage
+//   => out = coverage*(1-dst) + dst*(1-coverage) = lerp(dst, 1-dst, coverage)
+//
+// This is authorship, not pixel-perfect restoration; Aaron chose the invert.
 Shader "Unlit/FlipTextShader"
 {
 	Properties
@@ -46,7 +61,10 @@ Shader "Unlit/FlipTextShader"
 		Lighting Off
 		ZWrite Off
 		ZTest [unity_GUIZTestMode]
-		Blend SrcAlpha OneMinusSrcAlpha
+		// Invert-the-background blend: draw each glyph as the negative of whatever
+		// is behind it, weighted by the glyph's alpha coverage. Legible on both the
+		// dark track and the light fill.
+		Blend OneMinusDstColor OneMinusSrcAlpha
 		ColorMask [_ColorMask]
 
 		Pass
@@ -79,8 +97,8 @@ Shader "Unlit/FlipTextShader"
 			float4 _MainTex_ST;
 			fixed4 _Color;
 			// Unity sets this to (1,1,1,0) for an alpha-only texture (a font atlas),
-			// whose glyphs live in ALPHA with RGB=0. Omit it and every Text on this
-			// material draws pure black regardless of its colour.
+			// whose glyphs live in ALPHA with RGB=0. We only read the alpha channel
+			// here, but the add keeps the term consistent with the other UI shaders.
 			fixed4 _TextureSampleAdd;
 
 			v2f vert(appdata_t v)
@@ -96,7 +114,12 @@ Shader "Unlit/FlipTextShader"
 
 			fixed4 frag(v2f IN) : SV_Target
 			{
-				return (tex2D(_MainTex, IN.texcoord) + _TextureSampleAdd) * IN.color;
+				// Coverage = glyph/sprite alpha modulated by the vertex+material
+				// alpha, so a text set to alpha 0 (hidden) still draws nothing.
+				// The RGB tint is intentionally discarded -- contrast comes from
+				// inverting the background, not from the stored colour.
+				fixed a = ((tex2D(_MainTex, IN.texcoord) + _TextureSampleAdd) * IN.color).a;
+				return fixed4(a, a, a, a);
 			}
 		ENDCG
 		}

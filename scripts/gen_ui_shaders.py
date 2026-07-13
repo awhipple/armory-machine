@@ -33,6 +33,10 @@ SKIP = {
     "Unlit_FillTimerShader.shader",
     "Unlit_CircularTimerShader.shader",
     "Unlit_EndBattleMosaic.shader",
+    # Reconstructed invert-the-background blend so the "5/15" bar readouts stay
+    # legible over both the dark track and the light fill (ProgressBarView stores
+    # them dark-gray and never recolors them; the whiteness lived in this shader).
+    "Unlit_FlipTextShader.shader",
 }
 
 TEMPLATE = '''// Stand-in for a shader AssetRipper could not export (its free edition emits

@@ -392,6 +392,20 @@ interval itself is untouched — lowering it would also shrink the bounded
   over black RGB, so an opaque stub painted a solid black rectangle.
 - **Red squares in the upgrade row.** `StaticMaterial` graphics whose vertex
   colors (`2x pure red@a=1`) were shader *parameters*, not colors.
+- **Bar readouts ("5/15") near-invisible.** `ProgressBarView` stores the number
+  as **dark-gray (`0.257`), right-aligned, drawn on top of an equally dark track
+  (`0.192`)** and *never* recolors it in code (`ProgressBarView.cs:208` sets only
+  the text; only "Complex"-themed jobs override the color, `JobPanelView.cs:254`).
+  So the whiteness lived entirely in the lost `FlipTextShader`, whose neutral
+  stand-in rendered the dark-gray literally → dark-on-dark. The name "Flip" + a
+  dark stored color + the need to stay legible when the fill sweeps under the
+  right-aligned number all point to a **background invert**: each glyph draws as
+  the photographic negative of whatever's behind it (`Blend OneMinusDstColor
+  OneMinusSrcAlpha`, fragment rgb==alpha==coverage). Reconstructed in
+  `scripts/shaders/Unlit_FlipTextShader.shader` (Aaron chose the invert over a
+  fixed light color). This is authorship — the digit-*flip animation* is still
+  lost, only legibility is restored. ⚠️ The shader is now in `gen_ui_shaders.py`'s
+  SKIP set; don't let a regen clobber it.
 - **Saves evaporating.** `FS.syncfs()` is never called by Unity for raw `File.*`
   writes into `persistentDataPath`.
 - **Offline progress double-crediting.** `pausedDateTime` was stamped only in
