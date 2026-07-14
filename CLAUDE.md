@@ -544,6 +544,10 @@ See `notes/KNOWN_ISSUES.md` for the detail. Headlines:
   a generated one before `</head>`; ours would appear earlier and win. The PWA
   name comes from the app's **label** in `static_apps.py` (`"Armory & Machine"`).
   The **`key` must stay `armory`** — it's the grant key in `app_access.json`.
+  **The PUBLIC copy is the exception:** `publish_pages.sh` adds a
+  `manifest.webmanifest` + install tags + no-op `sw.js` to the *pages checkout
+  only* (its own origin, no injector to conflict with), so the GitHub Pages site
+  installs with the original name and icon. Never add these to `dist/webgl`.
 - **Android treats all paths on one origin as one installed app.** That's why the
   dojo mints a subdomain. Serving a manifest at `/armory/` does not create a
   separate home-screen app.

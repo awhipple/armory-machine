@@ -34,6 +34,60 @@ rsync -a --delete \
 echo "$DOMAIN" > "$PAGES/CNAME"
 touch "$PAGES/.nojekyll"   # skip the Jekyll pass; nothing here is a Jekyll site
 
+# --- installability (PWA) ----------------------------------------------------
+# dist/webgl deliberately ships NO manifest: on the dojo the /admin/apps
+# injector adds one, and ours would land earlier in <head> and win (see
+# publish_webgl.sh). The public copy is its own origin with no injector, so the
+# manifest is added HERE, to the pages checkout only. Everything is
+# origin-relative ("./"), so the same tree installs correctly from the custom
+# domain or a bare github.io URL. Icons are the original Uken art that
+# publish_webgl.sh already put in icons/. The no-op service worker mirrors the
+# dojo's installable-apps feature (older Chrome requires one to install).
+cat > "$PAGES/manifest.webmanifest" <<'MANIFEST'
+{
+  "id": "./",
+  "name": "Armory & Machine",
+  "short_name": "Armory & Machine",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
+MANIFEST
+
+cat > "$PAGES/sw.js" <<'SW'
+// Deliberately empty: exists only so the page can register a service worker,
+// which some Chrome versions require before offering "Install app".
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', () => self.clients.claim());
+SW
+
+python3 - "$PAGES/index.html" <<'PY'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1]); t = p.read_text()
+head = (
+    '\n    <link rel="manifest" href="manifest.webmanifest">'
+    '\n    <meta name="mobile-web-app-capable" content="yes">'
+    '\n    <meta name="apple-mobile-web-app-capable" content="yes">'
+    '\n    <meta name="apple-mobile-web-app-title" content="Armory &amp; Machine">'
+    '\n    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">'
+    "\n    <script>if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{})}</script>"
+    '\n  ')
+if 'manifest.webmanifest' not in t:
+    t = t.replace('</head>', head + '</head>', 1)
+    p.write_text(t)
+    print("  index.html: manifest + install tags injected (pages copy only)")
+else:
+    print("  index.html: manifest tags already present")
+PY
+
 cd "$PAGES"
 git add -A
 if git diff --cached --quiet; then

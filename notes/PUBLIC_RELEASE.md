@@ -58,6 +58,17 @@ other — the test matrix assumes they're identical.
    in-game Settings page shows the save-file rows (not the cloud rows); a
    save survives a reload.
 
+## Installability
+
+The public site is an installable PWA with the original name and icon.
+`publish_pages.sh` adds `manifest.webmanifest`, the install `<head>` tags and a
+no-op `sw.js` to the **pages checkout only** — `dist/webgl` must stay
+manifest-free, because on the dojo the `/admin/apps` injector supplies the
+manifest and an earlier `<link rel="manifest">` of ours would win (that was the
+original reason `publish_webgl.sh` ships none). Everything in the manifest is
+origin-relative, so nothing dojo-shaped leaks into the public artifact.
+Installing the public site creates a save on *its* origin, like any other.
+
 ## Save semantics on the public origin
 
 Saves are IndexedDB, origin-scoped — a public player's save lives in their
