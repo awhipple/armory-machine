@@ -164,7 +164,7 @@ public partial class SettingsPopupView
 				fileSection.gameObject.GetRectTransform().SetAnchoredPositionY(-80f * (present ? 6f : 4f));
 				if (present)
 				{
-					StretchPopupForFileRow();
+					StretchPopupForDojoRows();
 				}
 				RefreshFileRow();
 			}
@@ -226,7 +226,7 @@ public partial class SettingsPopupView
 	/// toggles area the popup was designed around (rows 0-5 fit; Aaron saw 6/7
 	/// spill). Grow the popup once by one row height; every layer between it and
 	/// the rows is stretch-anchored, so they all follow.
-	private void StretchPopupForFileRow()
+	private void StretchPopupForDojoRows()
 	{
 		if (popupStretched)
 		{

@@ -67,6 +67,25 @@ mergeInto(LibraryManager.library, {
     }
   },
 
+  // The debug-speed hotkey: plain D toggles the dojo-only x100 speed mode.
+  // Just a forwarder -- the gate (only when the dojo answered the probe) lives
+  // in C#, so this is inert on the public site no matter who finds the key.
+  DojoInstallDebugKey: function () {
+    try {
+      if (window.__dojoDebugKeyInstalled) return;
+      window.__dojoDebugKeyInstalled = true;
+      window.addEventListener('keydown', function (e) {
+        if ((e.key === 'd' || e.key === 'D') && !e.ctrlKey && !e.altKey && !e.metaKey) {
+          var t = (e.target && e.target.tagName) || '';
+          if (t === 'INPUT' || t === 'TEXTAREA') return;
+          try { Module.SendMessage('DojoCloudSave', 'ToggleDebugSpeed'); } catch (err) {}
+        }
+      });
+    } catch (e) {
+      /* ignore */
+    }
+  },
+
   // Open a file picker and feed the chosen file into __dojoApplySaveImport.
   // Called from a settings-button tap, so the click() still carries the user
   // activation browsers require. A cancelled picker is simply a no-op -- the UI

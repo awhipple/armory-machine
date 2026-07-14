@@ -96,6 +96,9 @@ public class DojoCloudSave : MonoBehaviour
 
 	[System.Runtime.InteropServices.DllImport("__Internal")]
 	private static extern void DojoImportSaveFile();
+
+	[System.Runtime.InteropServices.DllImport("__Internal")]
+	private static extern void DojoInstallDebugKey();
 #else
 	private static void DojoReloadAfterSync()
 	{
@@ -114,6 +117,10 @@ public class DojoCloudSave : MonoBehaviour
 	}
 
 	private static void DojoImportSaveFile()
+	{
+	}
+
+	private static void DojoInstallDebugKey()
 	{
 	}
 #endif
@@ -137,6 +144,139 @@ public class DojoCloudSave : MonoBehaviour
 			// Defines window.__dojoApplySaveImport with the FS paths baked in, so
 			// both the file picker and the headless test can restore a save file.
 			DojoInstallFileSave(SavePath, StampPath);
+			ParseDebugSpeed();
+			DojoInstallDebugKey();
+		}
+	}
+
+	// --- debug speed (DOJO ONLY) ---------------------------------------------
+	//
+	// For chasing bugs players report: open the game with ?speed=N (1..1000) and
+	// every time-based mechanic runs N times faster. It drives the game's OWN
+	// knob -- Main.runtimeSpeedModifier, the same thing Uken's SetGlobalSpeed
+	// debug command set -- so the sim's cap-throttling (CanAutomateJob scales any
+	// step that would overshoot a resource cap) behaves exactly as designed and
+	// numbers cannot climb past their caps. The worker bar is a job like any
+	// other, so it speeds up with the rest.
+	//
+	// The gate is the cloud probe: the speed applies only once state == Ready,
+	// which only ever happens on the dojo. On GitHub Pages the probe reports
+	// Absent and the parameter is refused -- this must never work publicly.
+
+	private const float DEBUG_SPEED_MAX = 1000f;
+
+	private static float debugSpeed;   // 0 = off
+
+	private Main debugSpeedTarget;
+
+	/// Parse ?speed=N from the page URL. Called once from EnsureInstalled.
+	private static void ParseDebugSpeed()
+	{
+		string url = Application.absoluteURL;
+		if (string.IsNullOrEmpty(url))
+		{
+			return;
+		}
+		int q = url.IndexOf('?');
+		if (q < 0)
+		{
+			return;
+		}
+		string[] parts = url.Substring(q + 1).Split(new char[2] { '&', '#' });
+		for (int i = 0; i < parts.Length; i++)
+		{
+			if (parts[i].StartsWith("speed=") && float.TryParse(parts[i].Substring(6), out float s))
+			{
+				SetSpeedInternal(s, "url");
+			}
+		}
+	}
+
+	/// SendMessage("DojoCloudSave", "SetSpeed", n) -- devtools / test entry point.
+	public void SetSpeed(float speed)
+	{
+		SetSpeedInternal(speed, "SendMessage");
+	}
+
+	public static bool DebugSpeedOn => debugSpeed > 0f;
+
+	public static float DebugSpeedValue => debugSpeed;
+
+	/// The interactive entry point: the page's D key (DojoFileSave.jslib
+	/// SendMessages here). Toggles x100 on/off. A "secret developer option" by
+	/// Aaron's choice -- no settings row, keyboard only, so in practice it's a
+	/// desktop-dojo tool (?speed= still works anywhere a URL bar exists).
+	public void ToggleDebugSpeed()
+	{
+		if (state != State.Ready)
+		{
+			if (!debugSpeedRefusalLogged)
+			{
+				debugSpeedRefusalLogged = true;
+				Debug.Log("[dojo] debug speed refused (no dojo behind this origin)");
+			}
+			return;
+		}
+		if (debugSpeed > 0f)
+		{
+			debugSpeed = 0f;
+			// Update() only asserts while active; the off-switch must restore.
+			if (debugSpeedTarget != null)
+			{
+				debugSpeedTarget.runtimeSpeedModifier = 1f;
+			}
+			Debug.Log("[dojo] debug speed OFF");
+		}
+		else
+		{
+			SetSpeedInternal(100f, "toggle");
+		}
+	}
+
+	private static void SetSpeedInternal(float speed, string via)
+	{
+		debugSpeed = Mathf.Clamp(speed, 1f, DEBUG_SPEED_MAX);
+		if (speed <= 1f)
+		{
+			debugSpeed = 0f;   // speed=1/0 turns it off
+		}
+		Debug.Log("[dojo] debug speed requested x" + debugSpeed + " (" + via
+			+ "); applies only if the dojo answers the probe");
+	}
+
+	/// Keep the modifier asserted while active: Main is recreated by scene
+	/// reloads (Reset Progress) with the default modifier, so a one-shot set
+	/// would silently wear off. Refusal off the dojo is logged once so the
+	/// public build's behavior is observable in tests.
+	private static bool debugSpeedRefusalLogged;
+
+	private void Update()
+	{
+		if (debugSpeed <= 0f)
+		{
+			return;
+		}
+		if (state != State.Ready)
+		{
+			if (state == State.Absent && !debugSpeedRefusalLogged)
+			{
+				debugSpeedRefusalLogged = true;
+				Debug.Log("[dojo] debug speed refused (no dojo behind this origin)");
+			}
+			return;
+		}
+		if (debugSpeedTarget == null)
+		{
+			debugSpeedTarget = UnityEngine.Object.FindAnyObjectByType<Main>();
+			if (debugSpeedTarget == null)
+			{
+				return;
+			}
+		}
+		if (debugSpeedTarget.runtimeSpeedModifier != debugSpeed)
+		{
+			debugSpeedTarget.runtimeSpeedModifier = debugSpeed;
+			Debug.Log("[dojo] debug speed x" + debugSpeed + " ACTIVE (dojo only)");
 		}
 	}
 

@@ -352,6 +352,24 @@ through `window.__dojoApplySaveImport` — the exact function the picker calls.
 
 ---
 
+## Debug speed mode (DOJO ONLY)
+
+For chasing player-reported bugs without waiting on real time: **press D**
+(desktop) to toggle every time-based mechanic 100x faster, or open the game
+with `?speed=N` (1–1000). A "secret developer option" by design — no settings
+UI. It drives the game's own knob (`Main.runtimeSpeedModifier`, what Uken's
+`SetGlobalSpeed` console command set), so the sim's cap-throttling behaves as
+designed and resources cannot climb past their caps; the worker bar is a job
+like the rest and speeds up with them. Combat runs on its own unscaled clock.
+
+**The gate is the cloud probe**: the speed only ever applies when
+`DojoCloudSave.state == Ready`, which only the dojo can produce. On GitHub
+Pages the key and the parameter are refused (`cloud_save_test.mjs` asserts
+both the on-dojo activation and the off-dojo refusal). Lives in
+`DojoCloudSave.cs` (`SetSpeed`/`ToggleDebugSpeed`) + the keydown listener in
+`DojoFileSave.jslib`. The modifier is re-asserted every frame while active
+(scene reloads recreate `Main` with the default), and toggling off restores 1.
+
 ## Remote debug logging
 
 Aaron plays on a phone, where devtools aren't reachable, and a **release WebGL

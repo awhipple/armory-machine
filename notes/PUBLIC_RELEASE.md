@@ -20,20 +20,22 @@ checkout at `~/projects/armory-machine-pages`, behind the custom domain
   - **Remote debug logging** goes quiet for the page load.
   - `cloud_save_test.mjs`'s NO-DOJO run asserts all of this headlessly.
 
-## Every release (the dual-publish loop)
+## Every release (dojo first, public on approval)
+
+The GitHub Pages copy is a **public release, not a mirror** (Aaron,
+2026-07-14). Updates land on the dojo first; Aaron verifies them there, then
+approves the public push as a separate, deliberate step.
 
 ```bash
 ./scripts/unity_build_webgl.sh    # build
-./scripts/publish.sh              # dojo (instant) + pages commit + push (public
-                                  # deploy; Pages rebuilds in ~1 min)
+./scripts/publish.sh              # DOJO ONLY -- live immediately, verify here
+# ... Aaron verifies on the dojo, then approves:
+./scripts/publish.sh --public     # pages commit + push = the public release
 ```
 
-`publish.sh --no-push` stops after the pages commit — verify on the dojo
-first, then `git -C ~/projects/armory-machine-pages push` when satisfied.
-(It wraps `publish_webgl.sh` + `publish_pages.sh`, which still work alone.)
-
-Fixes ship to both sides from one build. Don't publish one side and not the
-other — the test matrix assumes they're identical.
+Never run `--public` (or push the pages checkout) without Aaron's approval.
+Both sides still serve the same artifact — the public step releases exactly
+the build that was verified on the dojo.
 
 ## One-time setup (Aaron)
 

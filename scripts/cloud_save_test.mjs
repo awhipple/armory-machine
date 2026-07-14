@@ -204,6 +204,14 @@ async function run() {
       check(!/Generating New User/.test(postLines), 'reloaded game did not start a new game');
     }
 
+    // The debug speed mode is dojo-only and must refuse here, even via its key.
+    await page.waitForFunction('!!window.__unity', null, { timeout: 30_000 });
+    await page.keyboard.press('d');
+    hit = await waitForLog(lines, /debug speed refused \(no dojo/, 15_000, 'the debug-speed refusal')
+      .catch(e => { check(false, 'debug speed refused off-dojo', e.message); return null; });
+    if (hit) check(true, 'debug speed refused off-dojo', hit.trim());
+    check(!lines.some(l => /debug speed x\d+ ACTIVE/.test(l)), 'debug speed never activates off-dojo');
+
     check(!lines.some(l => l.startsWith('PAGEERROR')), 'no uncaught page errors off-dojo');
     check(!lines.some(l => /Unhandled|NullReference|MissingReference/.test(l)),
           'no managed exceptions off-dojo');
@@ -314,6 +322,30 @@ async function run() {
     hit = await waitForLog(lines, /\[dojo\] save file export:/, 30_000, 'the on-dojo file export')
       .catch(e => { check(false, 'on-dojo file export ran', e.message); return null; });
     if (hit) check(/\(\d+ bytes\)/.test(hit), 'on-dojo file export produced a file', hit.trim());
+
+    // ---------- debug speed (dojo only) ----------
+    // Drives Main.runtimeSpeedModifier (Uken's own SetGlobalSpeed knob), gated
+    // on the probe reporting Ready. Both entry points: SendMessage and ?speed=.
+    await page.evaluate(() => window.__unity.SendMessage('DojoCloudSave', 'SetSpeed', 100));
+    hit = await waitForLog(lines, /debug speed x100 ACTIVE/, 15_000, 'the debug speed activation')
+      .catch(e => { check(false, 'debug speed activates on the dojo (SendMessage)', e.message); return null; });
+    if (hit) check(true, 'debug speed activates on the dojo (SendMessage)', hit.trim());
+
+    await page.goto('http://127.0.0.1:8126/armory/?speed=50');
+    hit = await waitForLog(lines, /debug speed x50 ACTIVE/, BOOT_TIMEOUT_MS, 'the ?speed= activation')
+      .catch(e => { check(false, 'debug speed activates on the dojo (?speed= URL)', e.message); return null; });
+    if (hit) check(true, 'debug speed activates on the dojo (?speed= URL)', hit.trim());
+
+    // The D key toggles it (a real keydown, through the jslib listener):
+    // currently ON at x50, so one press turns it OFF, another back ON at x100.
+    await page.keyboard.press('d');
+    hit = await waitForLog(lines, /debug speed OFF/, 15_000, 'the D-key off toggle')
+      .catch(e => { check(false, 'D key toggles debug speed off', e.message); return null; });
+    if (hit) check(true, 'D key toggles debug speed off', hit.trim());
+    await page.keyboard.press('d');
+    hit = await waitForLog(lines, /debug speed x100 ACTIVE/, 15_000, 'the D-key on toggle')
+      .catch(e => { check(false, 'D key toggles debug speed back on', e.message); return null; });
+    if (hit) check(true, 'D key toggles debug speed back on', hit.trim());
 
     await ctx.close();
     await close(server);
