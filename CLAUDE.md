@@ -331,19 +331,22 @@ over the file (see `SaveManager.SuspendWrites`). `BackupGameSave.bin` is
 deliberately left alone: until the next autosave it still holds the save the
 download replaced — the only undo a player has if they pull down the wrong copy.
 
-**Save-file rows.** Every browser copy also gets file rows: **DOWNLOAD** hands
-`GameSave.bin` to the browser as `ArmoryMachine-<yyyyMMdd-HHmm>.bin` (forcing a
-save first, like upload), **UPLOAD** opens a file picker and restores the chosen
-file through the same suspend-writes → overwrite → stamp → flush → reload path
-as a cloud download, adopting the file's `lastModified` as the save's logical
-time. On the public site (probe = Absent) they sit alone in slots 4/5 — the only
-way a public player can preserve progress; on the dojo they sit BELOW the cloud
-rows in slots 6/7 (repositioned at refresh time) — the bridge for moving a save
-to the public site or into a bug report. Import always two-tap confirms when a
-local save exists (we can't compare timestamps before the file is picked). Note
-the deliberate wording flip: cloud rows speak dojo-relative (UPLOAD = send to
-cloud), file rows speak browser-relative (DOWNLOAD = get a file). Lives in
-`DojoFileSave.jslib` + the same two C# files; on Android neither appears.
+**Save-file row.** Every browser copy also gets ONE file row — label "Save
+file", two half-width buttons on the same line: **EXPORT** hands `GameSave.bin`
+to the browser as `ArmoryMachine-<yyyyMMdd-HHmm>.bin` (forcing a save first,
+like upload), **IMPORT** opens a file picker and restores the chosen file
+through the same suspend-writes → overwrite → stamp → flush → reload path as a
+cloud download, adopting the file's `lastModified` as the save's logical time.
+IMPORT two-tap confirms when a local save exists (EXPORT hides for that beat so
+the long confirm text fits). The IMPORT button is a runtime clone of the row's
+own button — the prefab's TouchArea EventTrigger remaps to the clone on
+Instantiate. On the public site (probe = Absent) the row sits alone in slot 4;
+on the dojo it sits BELOW the cloud rows in slot 6, and the popup grows +80
+once to make room (rows 0–5 fit the original 700-tall popup; 6 pokes out —
+Aaron saw it). Vocabularies are deliberately disjoint — cloud buttons say
+**TO CLOUD / FROM CLOUD**, file buttons say **EXPORT / IMPORT** — because a
+draft that said UPLOAD/DOWNLOAD on both pairs was genuinely confusing. Lives in
+`DojoFileSave.jslib` + the same two C# files; on Android none of it appears.
 The picker path can't be driven headlessly, so `cloud_save_test.mjs` feeds bytes
 through `window.__dojoApplySaveImport` — the exact function the picker calls.
 

@@ -42,6 +42,15 @@ build = p.parent / "Build"
 # Title only. NOT the loader's productName -- that would move persistentDataPath.
 t = re.sub(r'<title>[^<]*</title>', '<title>Armory &amp; Machine</title>', t, count=1)
 
+# Desktop canvas: fill the window instead of Unity's fixed 960x600 (phones
+# already fill via the template's .unity-mobile path). The game renders any
+# aspect since the matchWidthOrHeight fix, and the loader's default
+# matchWebGLToCanvasSize follows the DOM size, so this is both bigger AND
+# sharper. 38px stays for the template footer (the fullscreen button lives
+# there). Requested by Aaron: windowed play was too small to read the numbers.
+t = t.replace('canvas.style.width = "960px";', 'canvas.style.width = "100vw";')
+t = t.replace('canvas.style.height = "600px";', 'canvas.style.height = "calc(100vh - 38px)";')
+
 # Cache-bust the heavy Build files with a PER-FILE content hash. The gateway
 # serves any `?v=`-stamped asset `immutable` (static_files.serve_static), so the
 # ~19 MB of wasm+data stops re-downloading on every open: an unchanged file keeps

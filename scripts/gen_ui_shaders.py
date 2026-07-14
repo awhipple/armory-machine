@@ -37,6 +37,9 @@ SKIP = {
     # legible over both the dark track and the light fill (ProgressBarView stores
     # them dark-gray and never recolors them; the whiteness lived in this shader).
     "Unlit_FlipTextShader.shader",
+    # Reconstructed pulsing inverted frame: the nav-bar "new log" indicator.
+    # The flat stand-in read as white-on-white in dark mode.
+    "Unlit_NavBarHighlightShader.shader",
 }
 
 TEMPLATE = '''// Stand-in for a shader AssetRipper could not export (its free edition emits

@@ -1,11 +1,25 @@
-// Stand-in for a shader AssetRipper could not export (its free edition emits
-// opaque stubs; ShaderExportMode:Decompile is a premium feature). The original
-// effect is unrecoverable -- its Properties block carried no custom inputs, so
-// the logic lived in UVs, vertex data and _Time.
+// Reconstruction of a shader AssetRipper could not export (its free edition
+// emits opaque stubs). The original effect is unrecoverable -- its Properties
+// block carried no custom inputs, so the motion lived in UVs, vertex data and
+// _Time.
 //
-// This restores correct UI semantics: alpha blend + vertex-color tint. Text
-// becomes legible, quads take their real colors, and Image.fillAmount-driven
-// bars work because that fill is geometry, not shader.
+// What IS known from the scene contract: this backs the "Anim" quad stretched
+// over a nav-bar button (Page.shaderAnim), activated when that page has an
+// unseen notification ("New log available.") and deactivated when you visit the
+// page. It is the persistent "something new here" indicator. The stand-in drew
+// a flat light-gray block over the whole button -- unremarkable in light mode,
+// but in DARK mode the near-white button label sat on that light block:
+// white-on-white, reported by a player within a day of the public release.
+//
+// The reconstruction: a slowly pulsing INVERTED frame around the button's edge.
+// Invert (the same OneMinusDstColor blend as our FlipTextShader) is the
+// theme-neutral choice -- it darkens a light theme and lightens a dark one, so
+// it can never collide with either palette. A frame rather than a fill keeps
+// the button's label untouched while it pulses. The serialized vertex tint
+// (0.397 gray) is honoured as the effect's intensity, so the original scene
+// data still means something.
+//
+// This is authorship, not restoration -- the original animation is lost.
 Shader "Unlit/NavBarHighlightShader"
 {
 	Properties
@@ -46,7 +60,9 @@ Shader "Unlit/NavBarHighlightShader"
 		Lighting Off
 		ZWrite Off
 		ZTest [unity_GUIZTestMode]
-		Blend SrcAlpha OneMinusSrcAlpha
+		// out = lerp(dst, 1-dst, coverage): the photographic negative of whatever
+		// is behind, faded by coverage. Legible on any background by construction.
+		Blend OneMinusDstColor OneMinusSrcAlpha
 		ColorMask [_ColorMask]
 
 		Pass
@@ -78,10 +94,6 @@ Shader "Unlit/NavBarHighlightShader"
 			sampler2D _MainTex;
 			float4 _MainTex_ST;
 			fixed4 _Color;
-			// Unity sets this to (1,1,1,0) for an alpha-only texture (a font atlas),
-			// whose glyphs live in ALPHA with RGB=0. Omit it and every Text on this
-			// material draws pure black regardless of its colour.
-			fixed4 _TextureSampleAdd;
 
 			v2f vert(appdata_t v)
 			{
@@ -96,7 +108,17 @@ Shader "Unlit/NavBarHighlightShader"
 
 			fixed4 frag(v2f IN) : SV_Target
 			{
-				return (tex2D(_MainTex, IN.texcoord) + _TextureSampleAdd) * IN.color;
+				// Distance to the nearest quad edge in UV space; a soft frame over
+				// the outer ~12% of the button. The quad is sprite-less, so UVs span
+				// the full rect and _MainTex is Unity's white fallback -- unused.
+				float2 d = min(IN.texcoord, 1.0 - IN.texcoord);
+				float frame = 1.0 - smoothstep(0.06, 0.14, min(d.x, d.y));
+				// Slow breathe (~0.6 Hz), never fully off so the indicator can't be
+				// missed between pulses.
+				float pulse = 0.55 + 0.45 * sin(_Time.y * 4.0);
+				// Serialized tint (0.397 gray) sets the maximum invert strength.
+				float coverage = frame * pulse * IN.color.r * IN.color.a;
+				return fixed4(coverage, coverage, coverage, coverage);
 			}
 		ENDCG
 		}

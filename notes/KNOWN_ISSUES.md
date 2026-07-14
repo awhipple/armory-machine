@@ -144,6 +144,27 @@ placeholders.
 
 ---
 
+## 🟠 FIXED IN CODE (needs Aaron's eyes): "New log" indicator white-on-white in dark mode
+
+Reported by a public player (2026-07-14, day one of the release). The "new log"
+notification on the NAV BAR's Log button — `Page.shaderAnim`, a sprite-less quad
+stretched over the button, activated by `PlayNotificationAnimation()` until you
+visit the page — was backed by `NavBarHighlightShader`, one of the neutral
+stand-ins. The stand-in drew the quad as a flat light-gray block (vertex tint
+0.397 × white): invisible enough in light mode, but in dark mode the near-white
+button label sat on it. The *toast* ("New log available.") was investigated and
+is fine — `ToggleDarkMode()` recolors it via `NotificationPanelView.SetColor`,
+its animations key only position/active, and it draws on `FastUIMaterial`.
+
+Reconstructed (authorship — the original effect is lost) as a slowly pulsing
+INVERTED frame around the button edge: `Blend OneMinusDstColor` like
+FlipTextShader, so it reads on both themes by construction and never covers the
+label. In `gen_ui_shaders.py`'s SKIP set. Only Aaron can judge whether it looks
+"recognizable and natural"; tune the frame width / pulse rate in
+`scripts/shaders/Unlit_NavBarHighlightShader.shader` if it distracts.
+
+---
+
 ## ✅ FIXED: end-of-combat wipe  ·  ✅ FIXED: start-of-combat text
 
 **End of combat.** `BattleEndOverlayView` animates `_MosaicDivisionFactor` from

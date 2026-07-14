@@ -8,38 +8,47 @@ using UnityEngine;
 //
 // Two rows, appended after Reset Progress:
 //
-//     This device: Jul 9, 7:42 PM        [ UPLOAD  ]
-//     Cloud: Jul 8, 9:15 PM              [ DOWNLOAD]
+//     This device: Jul 9, 7:42 PM        [ TO CLOUD ]
+//     Cloud: Jul 8, 9:15 PM              [FROM CLOUD]
 //
 // A tap goes straight through UNLESS it would destroy the newer of the two
 // copies, in which case the row restates what is about to be lost and the button
 // becomes YES -- the same two-tap confirm the game already uses for Reset
 // Progress (RESET / YOU SURE? / SUPER SURE?), so it needs no new modal.
 //
-// Both rows hide themselves entirely when no dojo answers, which is what makes a
-// copy of this build safe to serve from anywhere else (GitHub Pages). The
-// SAVE-FILE rows -- a plain browser download / file-picker restore -- appear in
-// every browser: alone (slots 4/5) on the public site, where they are the only
-// way a player can preserve their progress, and BELOW the cloud rows (slots 6/7)
-// on the dojo, where they are how a save moves to the public site or into a bug
-// report:
+// The cloud rows hide themselves entirely when no dojo answers, which is what
+// makes a copy of this build safe to serve from anywhere else (GitHub Pages).
+// The SAVE-FILE row -- a plain browser download / file-picker restore -- appears
+// in every browser: alone (slot 4) on the public site, where it is the only way
+// a player can preserve their progress, and BELOW the cloud rows (slot 6, popup
+// stretched +80 to make room) on the dojo, where it is how a save moves to the
+// public site or into a bug report:
 //
-//     This device: Jul 9, 7:42 PM        [ DOWNLOAD]
-//     Restore a save file                [ UPLOAD  ]
+//     This device: Jul 9, 7:42 PM          [ TO CLOUD ]
+//     Cloud: Jul 8, 9:15 PM                [FROM CLOUD]
+//     Save file                     [EXPORT] [IMPORT]
 //
-// Note DOWNLOAD/UPLOAD deliberately swap direction between the two row pairs:
-// cloud rows speak dojo-relative ("upload to the cloud"), file rows speak
-// browser-relative ("download a file"). Each is the wording a player expects of
-// that feature. See DojoCloudSave.cs.
+// The vocabularies are deliberately disjoint (TO/FROM CLOUD vs EXPORT/IMPORT):
+// an earlier draft said UPLOAD/DOWNLOAD on both pairs and Aaron found it
+// genuinely confusing which was which. See DojoCloudSave.cs.
 public partial class SettingsPopupView
 {
+	// Two side-by-side buttons must share the row with its label; the prefab's
+	// single 190-wide button leaves no room for a second, so both shrink.
+	private const float FILE_BUTTON_WIDTH = 135f;
+
+	private const float FILE_BUTTON_GAP = 10f;
+
 	private SettingsToggleSectionView cloudUploadSection;
 
 	private SettingsToggleSectionView cloudDownloadSection;
 
-	private SettingsToggleSectionView fileExportSection;
+	private SettingsToggleSectionView fileSection;
 
-	private SettingsToggleSectionView fileImportSection;
+	// The IMPORT button: a runtime clone of the row's own (EXPORT) button. The
+	// prefab's TouchArea EventTrigger targets the button view inside the cloned
+	// subtree, so Instantiate remaps it and the clone is fully functional.
+	private AbstractButtonView fileImportButton;
 
 	private bool uploadArmed;
 
@@ -48,6 +57,8 @@ public partial class SettingsPopupView
 	private bool importArmed;
 
 	private bool cloudBusy;
+
+	private bool popupStretched;
 
 	private string cloudNotice = "";
 
@@ -59,14 +70,31 @@ public partial class SettingsPopupView
 	/// Called from Initialize(), just before ShowToggles().
 	private void InitializeCloudSaveRows()
 	{
-		cloudUploadSection = CreateToggle("CloudUploadSection", "This device", CloudUpload, 4, "UPLOAD");
-		cloudDownloadSection = CreateToggle("CloudDownloadSection", "Cloud", CloudDownload, 5, "DOWNLOAD");
-		// Created in slots 4/5; RefreshCloudRows() moves them to 6/7 whenever the
-		// cloud rows are occupying 4/5 (i.e. on the dojo).
-		fileExportSection = CreateToggle("FileSaveExportSection", "This device", FileExport, 4, "DOWNLOAD");
-		fileImportSection = CreateToggle("FileSaveImportSection", "Restore a save file", FileImport, 5, "UPLOAD");
+		cloudUploadSection = CreateToggle("CloudUploadSection", "This device", CloudUpload, 4, "TO CLOUD");
+		cloudDownloadSection = CreateToggle("CloudDownloadSection", "Cloud", CloudDownload, 5, "FROM CLOUD");
+
+		// One row, two buttons: [EXPORT] [IMPORT]. Created in slot 4;
+		// RefreshCloudRows() moves it to 6 whenever the cloud rows occupy 4/5.
+		fileSection = CreateToggle("FileSaveSection", "Save file", FileExport, 4, "EXPORT");
+		RectTransform exportRect = (RectTransform)fileSection.buttonView.transform;
+		exportRect.sizeDelta = new Vector2(FILE_BUTTON_WIDTH, exportRect.sizeDelta.y);
+		GameObject importGo = UnityEngine.Object.Instantiate(
+			fileSection.buttonView.gameObject, fileSection.buttonView.transform.parent);
+		importGo.name = "FileImportButton";
+		fileImportButton = importGo.GetComponent<AbstractButtonView>();
+		fileImportButton.Initialize(FileImport);   // the Action is not serialized, so the clone starts unwired
+		// The prefab's button is flush right (pivot 1, x=0): keep the clone there
+		// as IMPORT and slide the original (EXPORT) left of it.
+		exportRect.anchoredPosition -= new Vector2(FILE_BUTTON_WIDTH + FILE_BUTTON_GAP, 0f);
+		SetImportButtonText("IMPORT");
+
 		RefreshCloudRows();
 		DojoCloudSave.Instance.Refresh(RefreshCloudRows);
+	}
+
+	private void SetImportButtonText(string text)
+	{
+		fileImportButton.textGraphics[0].text = text;
 	}
 
 	/// Called from SetColors(). ToggleDarkMode() recolors only what it is told to;
@@ -85,17 +113,13 @@ public partial class SettingsPopupView
 			cloudDownloadSection.buttonView.SetButtonBGColor(buttonBgColor);
 			cloudDownloadSection.buttonView.SetButtonTextColor(buttonTextColor);
 		}
-		if (fileExportSection != null)
+		if (fileSection != null)
 		{
-			fileExportSection.toggleLabel.color = textColor;
-			fileExportSection.buttonView.SetButtonBGColor(buttonBgColor);
-			fileExportSection.buttonView.SetButtonTextColor(buttonTextColor);
-		}
-		if (fileImportSection != null)
-		{
-			fileImportSection.toggleLabel.color = textColor;
-			fileImportSection.buttonView.SetButtonBGColor(buttonBgColor);
-			fileImportSection.buttonView.SetButtonTextColor(buttonTextColor);
+			fileSection.toggleLabel.color = textColor;
+			fileSection.buttonView.SetButtonBGColor(buttonBgColor);
+			fileSection.buttonView.SetButtonTextColor(buttonTextColor);
+			fileImportButton.SetButtonBGColor(buttonBgColor);
+			fileImportButton.SetButtonTextColor(buttonTextColor);
 		}
 	}
 
@@ -123,25 +147,26 @@ public partial class SettingsPopupView
 
 		DojoCloudSave cloud = DojoCloudSave.Instance;
 		bool present = cloud.state != DojoCloudSave.State.Absent;
-		// File rows appear in ANY browser -- they are how a save moves between the
-		// dojo, the public site, and a bug report. Alone in slots 4/5 where no dojo
-		// answers (GitHub Pages); below the cloud rows in slots 6/7 where one does.
+		// The file row appears in ANY browser -- it is how a save moves between the
+		// dojo, the public site, and a bug report. Alone in slot 4 where no dojo
+		// answers (GitHub Pages); below the cloud rows in slot 6 where one does.
 		// Hidden only while the first probe is still deciding which of those this
 		// is, and on Android (absoluteURL is empty: no page, no picker).
 		bool web = !string.IsNullOrEmpty(Application.absoluteURL);
 		bool filesMode = web && cloud.state != DojoCloudSave.State.Probing;
 		cloudUploadSection.gameObject.SetActive(present);
 		cloudDownloadSection.gameObject.SetActive(present);
-		if (fileExportSection != null)
+		if (fileSection != null)
 		{
-			fileExportSection.gameObject.SetActive(filesMode);
-			fileImportSection.gameObject.SetActive(filesMode);
+			fileSection.gameObject.SetActive(filesMode);
 			if (filesMode)
 			{
-				float exportRow = present ? 6f : 4f;
-				fileExportSection.gameObject.GetRectTransform().SetAnchoredPositionY(-80f * exportRow);
-				fileImportSection.gameObject.GetRectTransform().SetAnchoredPositionY(-80f * (exportRow + 1f));
-				RefreshFileRows();
+				fileSection.gameObject.GetRectTransform().SetAnchoredPositionY(-80f * (present ? 6f : 4f));
+				if (present)
+				{
+					StretchPopupForFileRow();
+				}
+				RefreshFileRow();
 			}
 		}
 		if (!present)
@@ -172,8 +197,8 @@ public partial class SettingsPopupView
 
 		cloudUploadSection.toggleLabel.text = "This device: " + localText;
 		cloudDownloadSection.toggleLabel.text = "Cloud: " + cloudText;
-		cloudUploadSection.SetButtonText("UPLOAD");
-		cloudDownloadSection.SetButtonText("DOWNLOAD");
+		cloudUploadSection.SetButtonText("TO CLOUD");
+		cloudDownloadSection.SetButtonText("FROM CLOUD");
 
 		if (uploadArmed)
 		{
@@ -197,22 +222,35 @@ public partial class SettingsPopupView
 		}
 	}
 
-	private void RefreshFileRows()
+	/// On the dojo the file row lands in slot 6, which pokes ~20px past the
+	/// toggles area the popup was designed around (rows 0-5 fit; Aaron saw 6/7
+	/// spill). Grow the popup once by one row height; every layer between it and
+	/// the rows is stretch-anchored, so they all follow.
+	private void StretchPopupForFileRow()
 	{
-		long localSavedAt = DojoCloudSave.LocalSavedAt();
-		string localText = (localSavedAt > 0L) ? DojoCloudSave.FormatStamp(localSavedAt) : "no save yet";
-		fileExportSection.toggleLabel.text = "This device: " + localText;
-		fileExportSection.SetButtonText("DOWNLOAD");
-		fileImportSection.toggleLabel.text = "Restore a save file";
-		fileImportSection.SetButtonText("UPLOAD");
+		if (popupStretched)
+		{
+			return;
+		}
+		popupStretched = true;
+		RectTransform popup = (RectTransform)bgImage.transform.parent;
+		popup.sizeDelta += new Vector2(0f, 80f);
+	}
+
+	private void RefreshFileRow()
+	{
+		fileSection.toggleLabel.text = "Save file";
+		fileSection.SetButtonText("EXPORT");
+		SetImportButtonText(importArmed ? "YES" : "IMPORT");
+		// The armed confirm needs the label space: EXPORT yields for that beat.
+		fileSection.buttonView.gameObject.SetActive(!importArmed);
 		if (importArmed)
 		{
-			fileImportSection.toggleLabel.text = "Replaces this device's save!";
-			fileImportSection.SetButtonText("YES");
+			fileSection.toggleLabel.text = "Replaces this device's save!";
 		}
-		if (fileNotice.Length > 0)
+		else if (fileNotice.Length > 0)
 		{
-			fileExportSection.toggleLabel.text = fileNotice;
+			fileSection.toggleLabel.text = fileNotice;
 		}
 	}
 
@@ -229,7 +267,7 @@ public partial class SettingsPopupView
 
 	private void OnFileExportDone(bool ok, string text)
 	{
-		if (this == null || fileExportSection == null)
+		if (this == null || fileSection == null)
 		{
 			return;
 		}
