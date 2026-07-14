@@ -24,10 +24,13 @@ checkout at `~/projects/armory-machine-pages`, behind the custom domain
 
 ```bash
 ./scripts/unity_build_webgl.sh    # build
-./scripts/publish_webgl.sh       # -> dist/webgl (the dojo picks this up live)
-./scripts/publish_pages.sh       # -> commits ~/projects/armory-machine-pages
-git -C ~/projects/armory-machine-pages push    # Aaron: THE public deploy
+./scripts/publish.sh              # dojo (instant) + pages commit + push (public
+                                  # deploy; Pages rebuilds in ~1 min)
 ```
+
+`publish.sh --no-push` stops after the pages commit — verify on the dojo
+first, then `git -C ~/projects/armory-machine-pages push` when satisfied.
+(It wraps `publish_webgl.sh` + `publish_pages.sh`, which still work alone.)
 
 Fixes ship to both sides from one build. Don't publish one side and not the
 other — the test matrix assumes they're identical.

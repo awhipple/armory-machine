@@ -70,16 +70,17 @@ Four scripts, in order. Each is idempotent and safe to re-run.
 ./rebuild.sh                  # APK from Internet Archive -> decompiled/ + unity-project/
 ./scripts/unity_import.sh     # copy to unity-work/, patch, import into Unity 6 (compile check)
 ./scripts/unity_build_webgl.sh   # -> unity-work/build/webgl
-./scripts/publish_webgl.sh    # -> dist/webgl, which the gateway serves
-./scripts/publish_pages.sh    # -> commits the SAME artifact to the public
-                              #    GitHub Pages checkout; Aaron pushes = deploys
+./scripts/publish.sh          # ships to BOTH hosts: dist/webgl for the dojo
+                              # (live instantly) AND the public GitHub Pages
+                              # checkout, committed + pushed (= public deploy).
+                              # --no-push to verify on the dojo first.
 ```
 
-Every fix ships to BOTH hosts: publish_webgl then publish_pages, always as a
-pair (`notes/PUBLIC_RELEASE.md`). The two sides serve one identical artifact —
-the dojo-only features (cloud save, remote log) probe their own origin at
-runtime and self-disable off the dojo, so nothing is stripped for the public
-copy.
+Every fix ships to BOTH hosts — `publish.sh` wraps `publish_webgl.sh` +
+`publish_pages.sh` so they can't drift (`notes/PUBLIC_RELEASE.md`). The two
+sides serve one identical artifact — the dojo-only features (cloud save,
+remote log) probe their own origin at runtime and self-disable off the dojo,
+so nothing is stripped for the public copy.
 
 `unity_import.sh --fresh` discards `unity-work/` and re-copies from the pristine
 export. Do that if the working copy gets into a weird state; it costs a full

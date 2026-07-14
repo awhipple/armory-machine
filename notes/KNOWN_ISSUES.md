@@ -421,13 +421,68 @@ interval itself is untouched — lowering it would also shrink the bounded
 
 ---
 
+## 🟠 DIAGNOSED, not fixed: washed-out screen on a new file until the nav menu appears (9 heat)
+
+**Symptom (Aaron, 2026-07-14).** On a **new save**, the whole interface looks
+faded / low-contrast, "like there's a shader in front of it". The instant the
+bottom tab bar appears (first time you reach 9 heat), everything snaps crisp.
+Almost certainly the same phenomenon as the earlier PWA-at-launch report
+(previously logged here uninvestigated; "switching to the research tab and back
+cleared it" fits — a tab switch restarts the transition below and lets it finish).
+
+**Root cause: the page-transition overlay freezes mid-fade.** It IS a gray
+translucent layer over everything — `FadeOverlay` (scene GO 498,
+`navMenu.globalFadeLayerImage`), full-viewport under `Content`, color 0.831 gray,
+`raycastTarget` off (which is why the game stays clickable under it). Mechanics:
+
+1. `NavMenuView.Start()` (frame 1, NavMenu starts active in the scene) calls
+   `ChangeToPage` → `TriggerGlobalFadeAnimation()`: activates `FadeOverlay` and
+   starts a **0.4 s** `PageTransitionTimer`. The overlay's alpha is driven **per
+   frame from `NavMenuView.Update()`** via `transitionCurve` (α=1 until
+   FillPercent 0.2, then eases 1→0); on completion Update deactivates the overlay.
+2. `Main`'s startup coroutine, ~10 `WaitForEndOfFrame`s later, calls
+   `navMenu.gameObject.SetActive(false)` (nav menu hidden until 9 heat).
+   `NavMenuView.Update()` **stops running**, but `FadeOverlay` is NOT a child of
+   NavMenu — it stays active, **frozen at whatever partial alpha the curve last
+   wrote**. That's the wash.
+3. Nothing re-enables NavMenu on a new file until the 9-heat research unlock
+   (`ResearchUnlockUI.ApplyUnlock`, `JobRevealModule.NavMenu`). The moment it
+   does, `Update()` resumes, the timer completes in ≤0.4 s, the overlay is
+   deactivated → crisp. Existing saves never show it (visibly) because
+   `InitializeResearchUnlocks()` replays the unlock a few frames after the
+   SetActive(false), so the fade finishes ~0.4 s later.
+
+**Is it the original's behavior?** The code is byte-for-byte the original's —
+the port didn't add it. But it's a **timing race the original likely masked**:
+the freeze only happens if <0.4 s of `deltaTime` accumulates before the startup
+coroutine hides the menu (~10 frames). On 2017 phones those init frames
+(CreateJobs / LoadState / panel creation) were slow, so the fade completed in
+time; in a fast browser at 60 fps, 10 frames ≈ 0.17 s → frozen at high alpha.
+So: latent original bug, exposed by the port. Not an intended look.
+
+**Proposed fix (needs Aaron's OK — touches original code).** Add an `OnDisable()`
+to `NavMenuView` that clears the frozen transition:
+
+```csharp
+private void OnDisable()
+{
+    if (pageTransitionTimer != null)
+    {
+        pageTransitionTimer = null;
+        globalFadeLayer.gameObject.SetActive(false);
+    }
+}
+```
+
+This also covers the other freeze window: `StartBattle()` hides the nav menu
+mid-game too. Original *intent* preserved (the overlay is a 0.4 s transition
+flash, never meant to persist).
+
+---
+
 ## 🟡 Reported, not yet investigated (handed to another session)
 
-- **Washed-out / faded look on the installed PWA at launch.** Everything looked
-  pale and low-contrast on Aaron's phone; switching to the research tab and back
-  cleared it permanently. Smells like a one-time canvas/material state — a good
-  first suspect is `navMenu.globalFadeLayerImage` / `navMenu.fadeLayer`, whose
-  colours are set *only* inside `ToggleDarkMode()`, which never runs in light mode.
+
 - ✅ **The installed app's home-screen icon** (was an orange disc with a black
   square, not the monogram). Confirmed and fixed in the dojo, not here:
   `installable_pwa.svg_icon()` assumed every icon was a Lucide glyph on a 24×24
