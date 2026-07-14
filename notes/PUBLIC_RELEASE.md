@@ -1,0 +1,71 @@
+# Public release (GitHub Pages + armory-machine.whipple.ninja)
+
+Uken gave Aaron permission (July 2026) to re-release the game publicly, free.
+The public copy is served by GitHub Pages from the **separate, public** repo
+checkout at `~/projects/armory-machine-pages`, behind the custom domain
+`armory-machine.whipple.ninja`.
+
+## What "public release" changes — and what it doesn't
+
+- **This repo stays private and stays clean.** "Nothing derived from the
+  binary is tracked in git" still holds HERE. The pages repo is the deliberate,
+  permission-backed exception: it holds only the built WebGL artifact (plus
+  CNAME/README), no source, no APK, no decompiled C#.
+- **One artifact, two hosts.** The dojo (`dojo.whipple.ninja/armory`) and the
+  public site serve the *same* `dist/webgl`. Nothing is stripped for the
+  public copy — the build already carries no dojo address, and every
+  dojo-only feature probes its own origin and self-disables on a 404:
+  - **Cloud save** rows hide; the **save-file DOWNLOAD/UPLOAD** rows appear in
+    their place (Settings), so public players can back up / move their save.
+  - **Remote debug logging** goes quiet for the page load.
+  - `cloud_save_test.mjs`'s NO-DOJO run asserts all of this headlessly.
+
+## Every release (the dual-publish loop)
+
+```bash
+./scripts/unity_build_webgl.sh    # build
+./scripts/publish_webgl.sh       # -> dist/webgl (the dojo picks this up live)
+./scripts/publish_pages.sh       # -> commits ~/projects/armory-machine-pages
+git -C ~/projects/armory-machine-pages push    # Aaron: THE public deploy
+```
+
+Fixes ship to both sides from one build. Don't publish one side and not the
+other — the test matrix assumes they're identical.
+
+## One-time setup (Aaron)
+
+1. **Create the public GitHub repo** (suggested: `awhipple/armory-machine`)
+   and wire the local checkout to it:
+   ```bash
+   cd ~/projects/armory-machine-pages
+   git remote add origin git@github.com:awhipple/armory-machine.git
+   git push -u origin main
+   ```
+2. **GitHub → repo Settings → Pages:** Source "Deploy from a branch", branch
+   `main`, folder `/ (root)`. Then set **Custom domain** =
+   `armory-machine.whipple.ninja` and, once the certificate is issued,
+   check **Enforce HTTPS**.
+3. **Cloudflare DNS (whipple.ninja zone):** add
+   `CNAME  armory-machine  →  awhipple.github.io`, **DNS-only (gray cloud)**.
+   Gray at least until GitHub's certificate issues (the orange-cloud proxy can
+   break GitHub's domain validation); it can stay gray permanently — GitHub
+   serves HTTPS itself.
+4. **Check Cloudflare Access doesn't cover the hostname.** The dojo's Access
+   apps are per-hostname (`dojo.whipple.ninja`, per-app subdomains), so a new
+   subdomain should be open by default — but confirm no wildcard app catches
+   `armory-machine.whipple.ninja`, or the public site will demand a login.
+5. **Verify:** the site loads at <https://armory-machine.whipple.ninja>; the
+   in-game Settings page shows the save-file rows (not the cloud rows); a
+   save survives a reload.
+
+## Save semantics on the public origin
+
+Saves are IndexedDB, origin-scoped — a public player's save lives in their
+browser and nowhere else. The save-file rows are their only backup/transfer
+path. An imported file adopts its own `lastModified` as the save's logical
+time (the stamp sidecar), so the "which copy is newer" confirms keep working.
+There is no cloud slot off the dojo, by design.
+
+Aaron's own save note: the public origin is a *third* origin (dojo, installed
+PWA, public site each have their own local save). Cloud save bridges the first
+two; a save file bridges any of them.

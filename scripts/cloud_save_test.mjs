@@ -151,6 +151,59 @@ async function run() {
       const hit = await waitForLog(lines, /\[dojo\] cloud probe:/, BOOT_TIMEOUT_MS, 'the cloud probe');
       check(/state=Absent/.test(hit), 'off-dojo probe reports Absent (feature hides itself)', hit.trim());
     } catch (e) { check(false, 'off-dojo probe ran', e.message); }
+
+    // ---------- save-file export/import (what replaces the cloud rows here) ----
+    // Export: force-saves the live game, then hands GameSave.bin to the browser.
+    // The headless browser can't observe a real download, so DojoFileSave.jslib
+    // stashes the blob's bytes on window.__dojoExportedSave for us.
+    await page.waitForFunction('!!window.__unity', null, { timeout: 30_000 });
+    await page.evaluate(() => window.__unity.SendMessage('DojoCloudSave', 'ExportNow'));
+    let hit = await waitForLog(lines, /\[dojo\] save file export:/, 30_000, 'the file export')
+      .catch(e => { check(false, 'file export ran', e.message); return null; });
+    if (hit) check(/\(\d+ bytes\)/.test(hit), 'file export produced a file', hit.trim());
+    const exported = await page.evaluate(() =>
+      window.__dojoExportedSave &&
+      { name: window.__dojoExportedSave.name, size: window.__dojoExportedSave.size });
+    check(!!exported && exported.size > 0, 'exported blob is the non-empty save',
+          JSON.stringify(exported));
+    check(/^ArmoryMachine-\d{8}-\d{4}\.bin$/.test(exported?.name || ''),
+          'export filename is dated', exported?.name);
+
+    // Import: feed the exported bytes back through the same code path the file
+    // picker uses (the picker itself can't be driven headlessly), stamped an
+    // hour in the past. The game must reload onto the restored save and adopt
+    // the file's timestamp -- exactly the cloud-download contract.
+    const beforeReload = lines.length;
+    const importStamp = Date.now() - 3_600_000;
+    await page.evaluate(
+      (stamp) => window.__dojoApplySaveImport(window.__dojoExportedSave.bytes, stamp),
+      importStamp);
+    hit = await waitForLog(lines, /\[dojo\] save file import:/, 30_000, 'the file import')
+      .catch(e => { check(false, 'file import ran', e.message); return null; });
+    if (hit) {
+      check(lines.some(l => /file import: autosave writes suspended/.test(l)),
+            'import suspended autosave writes before overwriting');
+      // The page reloads itself; wait for the fresh runtime's probe.
+      const started = Date.now();
+      let post = null;
+      while (Date.now() - started < BOOT_TIMEOUT_MS) {
+        const probes = lines.slice(beforeReload).filter(l => /\[dojo\] cloud probe:/.test(l));
+        if (probes.length) { post = probes[probes.length - 1]; break; }
+        await new Promise(r => setTimeout(r, 500));
+      }
+      check(!!post, 'game reloaded and probed again after the import');
+      if (post) {
+        const localAfter = Number(/localSavedAt=(\d+)/.exec(post)?.[1] ?? 0);
+        check(localAfter === importStamp,
+              'restored save adopts the file timestamp (no false "device is newer")',
+              `local=${localAfter} file=${importStamp}`);
+      }
+      const postLines = lines.slice(beforeReload).join('\n');
+      check(!/Save file could not be found/.test(postLines),
+            'reloaded game found the imported save on disk');
+      check(!/Generating New User/.test(postLines), 'reloaded game did not start a new game');
+    }
+
     check(!lines.some(l => l.startsWith('PAGEERROR')), 'no uncaught page errors off-dojo');
     check(!lines.some(l => /Unhandled|NullReference|MissingReference/.test(l)),
           'no managed exceptions off-dojo');

@@ -87,12 +87,33 @@ public class DojoCloudSave : MonoBehaviour
 
 	[System.Runtime.InteropServices.DllImport("__Internal")]
 	private static extern void DojoInstallUnloadSave();
+
+	[System.Runtime.InteropServices.DllImport("__Internal")]
+	private static extern void DojoInstallFileSave(string savePath, string stampPath);
+
+	[System.Runtime.InteropServices.DllImport("__Internal")]
+	private static extern void DojoExportSaveFile(string savePath, string fileName);
+
+	[System.Runtime.InteropServices.DllImport("__Internal")]
+	private static extern void DojoImportSaveFile();
 #else
 	private static void DojoReloadAfterSync()
 	{
 	}
 
 	private static void DojoInstallUnloadSave()
+	{
+	}
+
+	private static void DojoInstallFileSave(string savePath, string stampPath)
+	{
+	}
+
+	private static void DojoExportSaveFile(string savePath, string fileName)
+	{
+	}
+
+	private static void DojoImportSaveFile()
 	{
 	}
 #endif
@@ -113,6 +134,9 @@ public class DojoCloudSave : MonoBehaviour
 		{
 			unloadHookInstalled = true;
 			DojoInstallUnloadSave();
+			// Defines window.__dojoApplySaveImport with the FS paths baked in, so
+			// both the file picker and the headless test can restore a save file.
+			DojoInstallFileSave(SavePath, StampPath);
 		}
 	}
 
@@ -244,6 +268,18 @@ public class DojoCloudSave : MonoBehaviour
 		{
 			return;
 		}
+		// Absent is a page-load-permanent verdict: either there is no page URL at
+		// all, or this origin already answered the probe with "no dojo here". The
+		// server cannot grow the route mid-session, so re-probing would only flash
+		// "checking..." over the file rows every time the popup opens off the dojo.
+		if (state == State.Absent)
+		{
+			if (done != null)
+			{
+				done();
+			}
+			return;
+		}
 		StartCoroutine(ProbeRoutine(done));
 	}
 
@@ -270,6 +306,77 @@ public class DojoCloudSave : MonoBehaviour
 	public void DownloadNow()
 	{
 		Download(null);
+	}
+
+	// --- save file export/import (the off-dojo path) ------------------------
+	//
+	// Where no dojo answers (GitHub Pages), the cloud rows hide and the settings
+	// page offers a plain file download/upload instead. Export hands GameSave.bin
+	// to the browser as a download; import picks a file, overwrites the local
+	// save, and reloads -- the same suspend-writes + flush + reload contract as a
+	// cloud download. None of this touches `state`: these work regardless of the
+	// probe's verdict, the settings rows just only show them when it is Absent.
+
+	public void ExportToFile(Action<bool, string> done)
+	{
+		StartCoroutine(ExportRoutine(done));
+	}
+
+	/// Opens the browser's file picker. On a successful restore the page reloads,
+	/// so there is no success callback; a cancelled picker is a no-op.
+	public void ImportFromFile()
+	{
+		DojoImportSaveFile();
+	}
+
+	// SendMessage entry points for cloud_save_test.mjs, mirroring UploadNow/
+	// DownloadNow: SwiftShader can't render the buttons, so the test drives the
+	// feature by name.
+	public void ExportNow()
+	{
+		ExportToFile(null);
+	}
+
+	public void ImportNow()
+	{
+		ImportFromFile();
+	}
+
+	/// The page is about to overwrite GameSave.bin with an imported file and then
+	/// reload. Invoked from DojoFileSave.jslib before it writes.
+	public void SuspendForImport()
+	{
+		SaveManager.SuspendWrites = true;
+		Debug.Log("[dojo] file import: autosave writes suspended");
+	}
+
+	/// The import failed after writes were suspended; let the game save again.
+	public void ResumeAfterFailedImport()
+	{
+		SaveManager.SuspendWrites = false;
+	}
+
+	private IEnumerator ExportRoutine(Action<bool, string> done)
+	{
+		// Never export a stale autosave: force the live game to write first,
+		// exactly as Upload does.
+		Main main = UnityEngine.Object.FindAnyObjectByType<Main>();
+		if (main != null)
+		{
+			main.SaveState();
+		}
+		yield return null;
+
+		long savedAt = LocalSavedAt();
+		if (savedAt <= 0L || !File.Exists(SavePath))
+		{
+			Finish(done, false, "Nothing saved on this device yet");
+			yield break;
+		}
+		DateTime local = Epoch.AddMilliseconds(savedAt).ToLocalTime();
+		string fileName = "ArmoryMachine-" + local.ToString("yyyyMMdd-HHmm") + ".bin";
+		DojoExportSaveFile(SavePath, fileName);
+		Finish(done, true, "Downloaded");
 	}
 
 	// --- coroutines ---------------------------------------------------------

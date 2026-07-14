@@ -16,20 +16,38 @@ using UnityEngine;
 // Progress (RESET / YOU SURE? / SUPER SURE?), so it needs no new modal.
 //
 // Both rows hide themselves entirely when no dojo answers, which is what makes a
-// copy of this build safe to serve from anywhere else. See DojoCloudSave.cs.
+// copy of this build safe to serve from anywhere else (GitHub Pages). There, the
+// same two slots hold the SAVE-FILE rows instead -- a plain browser download /
+// file-picker restore, the only way a public player can preserve their progress:
+//
+//     This device: Jul 9, 7:42 PM        [ DOWNLOAD]
+//     Restore a save file                [ UPLOAD  ]
+//
+// Note DOWNLOAD/UPLOAD deliberately swap direction between the two modes: cloud
+// rows speak dojo-relative ("upload to the cloud"), file rows speak
+// browser-relative ("download a file"). They never appear together, and each is
+// the wording a player expects in that mode. See DojoCloudSave.cs.
 public partial class SettingsPopupView
 {
 	private SettingsToggleSectionView cloudUploadSection;
 
 	private SettingsToggleSectionView cloudDownloadSection;
 
+	private SettingsToggleSectionView fileExportSection;
+
+	private SettingsToggleSectionView fileImportSection;
+
 	private bool uploadArmed;
 
 	private bool downloadArmed;
 
+	private bool importArmed;
+
 	private bool cloudBusy;
 
 	private string cloudNotice = "";
+
+	private string fileNotice = "";
 
 	// Which row a transient message ("Uploading...", "Signed out") belongs on.
 	private bool noticeOnDownloadRow;
@@ -39,6 +57,10 @@ public partial class SettingsPopupView
 	{
 		cloudUploadSection = CreateToggle("CloudUploadSection", "This device", CloudUpload, 4, "UPLOAD");
 		cloudDownloadSection = CreateToggle("CloudDownloadSection", "Cloud", CloudDownload, 5, "DOWNLOAD");
+		// Same slots as the cloud rows: the two modes are mutually exclusive, so
+		// they can never both be visible.
+		fileExportSection = CreateToggle("FileSaveExportSection", "This device", FileExport, 4, "DOWNLOAD");
+		fileImportSection = CreateToggle("FileSaveImportSection", "Restore a save file", FileImport, 5, "UPLOAD");
 		RefreshCloudRows();
 		DojoCloudSave.Instance.Refresh(RefreshCloudRows);
 	}
@@ -58,6 +80,18 @@ public partial class SettingsPopupView
 			cloudDownloadSection.toggleLabel.color = textColor;
 			cloudDownloadSection.buttonView.SetButtonBGColor(buttonBgColor);
 			cloudDownloadSection.buttonView.SetButtonTextColor(buttonTextColor);
+		}
+		if (fileExportSection != null)
+		{
+			fileExportSection.toggleLabel.color = textColor;
+			fileExportSection.buttonView.SetButtonBGColor(buttonBgColor);
+			fileExportSection.buttonView.SetButtonTextColor(buttonTextColor);
+		}
+		if (fileImportSection != null)
+		{
+			fileImportSection.toggleLabel.color = textColor;
+			fileImportSection.buttonView.SetButtonBGColor(buttonBgColor);
+			fileImportSection.buttonView.SetButtonTextColor(buttonTextColor);
 		}
 	}
 
@@ -85,11 +119,24 @@ public partial class SettingsPopupView
 
 		DojoCloudSave cloud = DojoCloudSave.Instance;
 		bool present = cloud.state != DojoCloudSave.State.Absent;
+		// File rows: a browser, but no dojo behind this origin (GitHub Pages). On
+		// Android absoluteURL is empty, so neither mode appears -- correct, since a
+		// native build has neither a page to download from nor a picker to hook.
+		bool filesMode = !present && !string.IsNullOrEmpty(Application.absoluteURL);
 		cloudUploadSection.gameObject.SetActive(present);
 		cloudDownloadSection.gameObject.SetActive(present);
+		if (fileExportSection != null)
+		{
+			fileExportSection.gameObject.SetActive(filesMode);
+			fileImportSection.gameObject.SetActive(filesMode);
+		}
 		if (!present)
 		{
-			return;   // no dojo behind this origin -- the feature does not exist here
+			if (filesMode)
+			{
+				RefreshFileRows();
+			}
+			return;   // no dojo behind this origin -- the cloud does not exist here
 		}
 
 		if (cloud.state == DojoCloudSave.State.Unreachable)
@@ -138,6 +185,65 @@ public partial class SettingsPopupView
 		{
 			actingRow.toggleLabel.text = cloudNotice;
 		}
+	}
+
+	private void RefreshFileRows()
+	{
+		long localSavedAt = DojoCloudSave.LocalSavedAt();
+		string localText = (localSavedAt > 0L) ? DojoCloudSave.FormatStamp(localSavedAt) : "no save yet";
+		fileExportSection.toggleLabel.text = "This device: " + localText;
+		fileExportSection.SetButtonText("DOWNLOAD");
+		fileImportSection.toggleLabel.text = "Restore a save file";
+		fileImportSection.SetButtonText("UPLOAD");
+		if (importArmed)
+		{
+			fileImportSection.toggleLabel.text = "Replaces this device's save!";
+			fileImportSection.SetButtonText("YES");
+		}
+		if (fileNotice.Length > 0)
+		{
+			fileExportSection.toggleLabel.text = fileNotice;
+		}
+	}
+
+	/// Hand GameSave.bin to the browser as a download. Non-destructive, so no
+	/// confirm; the browser's own download UI is the success feedback.
+	private void FileExport()
+	{
+		AudioController.PlayAndDestroy("ClickSound", 0.2f);
+		fileNotice = "";
+		importArmed = false;
+		DojoCloudSave.Instance.ExportToFile(OnFileExportDone);
+		RefreshCloudRows();
+	}
+
+	private void OnFileExportDone(bool ok, string text)
+	{
+		if (this == null || fileExportSection == null)
+		{
+			return;
+		}
+		fileNotice = (ok ? "" : text);
+		RefreshCloudRows();
+	}
+
+	/// Restore a save file. Destructive to the local save, and unlike the cloud
+	/// rows we cannot compare timestamps before the file is picked -- so when a
+	/// local save exists at all, arm the same two-tap confirm first. On success
+	/// the page reloads; a cancelled picker is a no-op.
+	private void FileImport()
+	{
+		AudioController.PlayAndDestroy("ClickSound", 0.2f);
+		fileNotice = "";
+		if (!importArmed && DojoCloudSave.LocalSavedAt() > 0L)
+		{
+			importArmed = true;
+			RefreshCloudRows();
+			return;
+		}
+		importArmed = false;
+		RefreshCloudRows();
+		DojoCloudSave.Instance.ImportFromFile();
 	}
 
 	private void CloudUpload()
@@ -246,7 +352,9 @@ public partial class SettingsPopupView
 	{
 		uploadArmed = false;
 		downloadArmed = false;
+		importArmed = false;
 		cloudNotice = "";
+		fileNotice = "";
 		noticeOnDownloadRow = false;
 	}
 }

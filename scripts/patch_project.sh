@@ -50,6 +50,13 @@ echo "  plugin: DojoSave.jslib"
 cp "$ROOT/scripts/webgl/DojoRemoteLog.jslib" "$WORK/Assets/Plugins/WebGL/DojoRemoteLog.jslib"
 echo "  plugin: DojoRemoteLog.jslib"
 
+# Save-file export/import for copies served OFF the dojo (GitHub Pages): the
+# cloud rows hide there, and these give a public player a plain file download /
+# restore instead. All logic lives in our files (this jslib + DojoCloudSave.cs +
+# SettingsPopupViewCloud.cs) -- no new decompiled-source patches.
+cp "$ROOT/scripts/webgl/DojoFileSave.jslib" "$WORK/Assets/Plugins/WebGL/DojoFileSave.jslib"
+echo "  plugin: DojoFileSave.jslib"
+
 # --- dojo cloud save --------------------------------------------------------
 # Both files are 100% ours (no decompiled source), so they live in this repo and
 # are simply copied in. SettingsPopupViewCloud.cs is the `partial` other half of

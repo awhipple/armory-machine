@@ -11,6 +11,9 @@ Read this before touching anything. This file is the map.
   the original's behavior, and the dark-mode investigation is already half done.
 - `notes/SCOPE.md` — the original recovery audit.
 - `notes/GAMEPLAY.md` — the simulation model.
+- `notes/PUBLIC_RELEASE.md` — the public GitHub Pages copy
+  (`armory-machine.whipple.ninja`): the dual-publish loop, the one-time
+  domain/repo setup, and what does (and doesn't) change off the dojo.
 
 ---
 
@@ -44,15 +47,18 @@ that game's servers went down 2022-04-04 and it can't get past its login screen.
 
 ### Legal posture
 
-We're rebuilding an abandoned, delisted app from a publicly archived binary. For
-personal use this is uncontroversial. **The code, art, audio and story are
-Uken/Daybreak's.** `/armory` sits behind Cloudflare Access — a private whitelist,
-not a re-release. A public release needs their permission regardless of being
-free. Aaron's stance: don't contact them until we know it works.
+We rebuilt an abandoned, delisted app from a publicly archived binary. **The
+code, art, audio and story are Uken/Daybreak's.** In July 2026 Uken gave Aaron
+**permission to re-release it publicly, free** — so alongside the
+Access-whitelisted dojo mount there is now a public copy on GitHub Pages at
+`armory-machine.whipple.ninja`. See `notes/PUBLIC_RELEASE.md` for the
+dual-publish loop and the one-time setup.
 
-**Nothing derived from the binary is tracked in git.** Not the APK, not the
-decompiled C#, not the extracted assets, not the build. `rebuild.sh` regenerates
-all of it from the Archive. Keep it that way.
+**Nothing derived from the binary is tracked in THIS repo.** Not the APK, not
+the decompiled C#, not the extracted assets, not the build. `rebuild.sh`
+regenerates all of it from the Archive. Keep it that way. The public pages
+checkout (`~/projects/armory-machine-pages`) is the deliberate,
+permission-backed exception: it holds the built artifact only.
 
 ---
 
@@ -65,7 +71,15 @@ Four scripts, in order. Each is idempotent and safe to re-run.
 ./scripts/unity_import.sh     # copy to unity-work/, patch, import into Unity 6 (compile check)
 ./scripts/unity_build_webgl.sh   # -> unity-work/build/webgl
 ./scripts/publish_webgl.sh    # -> dist/webgl, which the gateway serves
+./scripts/publish_pages.sh    # -> commits the SAME artifact to the public
+                              #    GitHub Pages checkout; Aaron pushes = deploys
 ```
+
+Every fix ships to BOTH hosts: publish_webgl then publish_pages, always as a
+pair (`notes/PUBLIC_RELEASE.md`). The two sides serve one identical artifact —
+the dojo-only features (cloud save, remote log) probe their own origin at
+runtime and self-disable off the dojo, so nothing is stripped for the public
+copy.
 
 `unity_import.sh --fresh` discards `unity-work/` and re-copies from the pristine
 export. Do that if the working copy gets into a weird state; it costs a full
@@ -289,7 +303,9 @@ Three properties any change here must preserve:
 2. **It no-ops off the dojo.** A 404, or any non-JSON answer, means "no dojo" and
    the rows hide themselves entirely — which is what makes this build safe to
    serve from GitHub Pages. Android is unaffected for free: `absoluteURL` is empty
-   there, so the probe never runs.
+   there, so the probe never runs. Absent is page-load-permanent: `Refresh()`
+   never re-probes out of it (the route can't appear mid-session), so the public
+   site doesn't flash "checking..." on every Settings open.
 3. **A dead Access session is NOT "no dojo".** The page only rendered because
    Access let it through, so a later failure means the session lapsed under a
    long-open tab — which an idle game will do. Access answers an XHR with a
@@ -313,6 +329,21 @@ loads it, and it stops the 60 s autosave from writing the old in-memory state ba
 over the file (see `SaveManager.SuspendWrites`). `BackupGameSave.bin` is
 deliberately left alone: until the next autosave it still holds the save the
 download replaced — the only undo a player has if they pull down the wrong copy.
+
+**Save-file rows (the off-dojo mode).** Where the probe reports Absent *and*
+there is a page URL (i.e. a browser, no dojo — GitHub Pages), the same two
+settings slots hold file rows instead: **DOWNLOAD** hands `GameSave.bin` to the
+browser as `ArmoryMachine-<yyyyMMdd-HHmm>.bin` (forcing a save first, like
+upload), **UPLOAD** opens a file picker and restores the chosen file through the
+same suspend-writes → overwrite → stamp → flush → reload path as a cloud
+download, adopting the file's `lastModified` as the save's logical time. Import
+always two-tap confirms when a local save exists (we can't compare timestamps
+before the file is picked). Note the deliberate wording flip: cloud rows speak
+dojo-relative (UPLOAD = send to cloud), file rows speak browser-relative
+(DOWNLOAD = get a file); the modes never appear together. Lives in
+`DojoFileSave.jslib` + the same two C# files; on Android neither mode shows.
+The picker path can't be driven headlessly, so `cloud_save_test.mjs` feeds bytes
+through `window.__dojoApplySaveImport` — the exact function the picker calls.
 
 ---
 
@@ -495,10 +526,12 @@ See `notes/KNOWN_ISSUES.md` for the detail. Headlines:
   module. The `#if` guards mean it should mostly just work, and would give a
   durable-save, full-fidelity reference build — and a live oracle for visuals we
   currently can't verify. Delivery would be a sideload.
-- **Cloud-save rows are unverified visually.** The logic is tested end-to-end
-  (`cloud_save_test.mjs`, 20 checks) but nobody has *seen* the two new rows on the
-  settings page. They are appended below Reset Progress at `-80px` each; the
-  container stretches, so they should fit, but only Aaron can confirm.
+- **Cloud-save AND save-file rows are unverified visually.** The logic is tested
+  end-to-end (`cloud_save_test.mjs`) but nobody has *seen* either pair of rows on
+  the settings page. They are appended below Reset Progress at `-80px` each; the
+  container stretches, so they should fit, but only Aaron can confirm. The file
+  rows additionally need a real-browser check that the download lands and the
+  picker opens (headless can only drive the code path, not the browser chrome).
 - ~~Save migration across origins~~ — **done.** Cloud save is the migration path:
   upload on one origin, download on the other.
 
