@@ -421,7 +421,7 @@ interval itself is untouched — lowering it would also shrink the bounded
 
 ---
 
-## 🟠 DIAGNOSED, not fixed: washed-out screen on a new file until the nav menu appears (9 heat)
+## ✅ FIXED: washed-out screen on a new file until the nav menu appears (9 heat)
 
 **Symptom (Aaron, 2026-07-14).** On a **new save**, the whole interface looks
 faded / low-contrast, "like there's a shader in front of it". The instant the
@@ -460,23 +460,18 @@ coroutine hides the menu (~10 frames). On 2017 phones those init frames
 time; in a fast browser at 60 fps, 10 frames ≈ 0.17 s → frozen at high alpha.
 So: latent original bug, exposed by the port. Not an intended look.
 
-**Proposed fix (needs Aaron's OK — touches original code).** Add an `OnDisable()`
-to `NavMenuView` that clears the frozen transition:
+**Fix (Aaron approved, shipped 2026-07-14 to both hosts).** `patch_project.sh`
+patch 11 adds an `OnDisable()` to `NavMenuView` that nulls the in-flight
+`pageTransitionTimer` and deactivates `globalFadeLayer`. Covers the other freeze
+window too (`StartBattle()` hides the nav menu mid-game). Original *intent*
+preserved (the overlay is a 0.4 s transition flash, never meant to persist).
 
-```csharp
-private void OnDisable()
-{
-    if (pageTransitionTimer != null)
-    {
-        pageTransitionTimer = null;
-        globalFadeLayer.gameObject.SetActive(false);
-    }
-}
-```
-
-This also covers the other freeze window: `StartBattle()` hides the nav menu
-mid-game too. Original *intent* preserved (the overlay is a 0.4 s transition
-flash, never meant to persist).
+**Verified headlessly** (playwright + SwiftShader, fresh profile = new save,
+screenshot 30 s in): under headless's fast frames the overlay strands at
+**full** alpha — the old build's whole content area is a flat 212-gray sheet.
+Dark UI bars read luminance ~101 (washed, ≈32 % gray film at typical desktop
+timing) on the old build vs ~49 (crisp, true color) on the fixed one; whites
+232 → 242. No page errors.
 
 ---
 

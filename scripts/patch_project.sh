@@ -361,6 +361,24 @@ patch("Main.cs",
       "\t\tDojoCloudSave.EnsureInstalled();\n\t\tDojoRemoteLog.EnsureInstalled();",
       "install remote debug logging (right after cloud save, still in Awake)")
 
+# 11. Washed-out screen on a new file (KNOWN_ISSUES "washed-out screen").
+#     NavMenuView.Update() drives the full-screen page-transition overlay's
+#     alpha over 0.4s. Main's startup coroutine hides the nav menu (until the
+#     9-heat unlock) ~10 frames in -- Update() stops, and the overlay strands
+#     at a partial alpha over everything. Slow 2017-phone init frames let the
+#     fade finish in time; a fast browser doesn't. StartBattle() has the same
+#     window. Clear the in-flight transition whenever the menu is disabled.
+patch("NavMenuView.cs",
+      "\tprivate void OnEnable()\n\t{\n\t\tTriggerFadeAnimation();\n\t}",
+      "\tprivate void OnEnable()\n\t{\n\t\tTriggerFadeAnimation();\n\t}\n\n"
+      "\tprivate void OnDisable()\n\t{\n"
+      "\t\t// Update() stops with this object; never strand the overlay mid-fade.\n"
+      "\t\tif (pageTransitionTimer != null)\n\t\t{\n"
+      "\t\t\tpageTransitionTimer = null;\n"
+      "\t\t\tglobalFadeLayer.gameObject.SetActive(false);\n"
+      "\t\t}\n\t}",
+      "NavMenuView: drop a frozen page transition on disable (washed-out new file)")
+
 # 10. Record WHEN each save was written, in a sidecar next to it. The file's own
 #     mtime can't carry this: File.SetLastWriteTimeUtc is silently a no-op on
 #     Emscripten's filesystem, so a save restored from the cloud would keep the
