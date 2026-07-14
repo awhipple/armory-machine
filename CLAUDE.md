@@ -331,18 +331,19 @@ over the file (see `SaveManager.SuspendWrites`). `BackupGameSave.bin` is
 deliberately left alone: until the next autosave it still holds the save the
 download replaced — the only undo a player has if they pull down the wrong copy.
 
-**Save-file rows (the off-dojo mode).** Where the probe reports Absent *and*
-there is a page URL (i.e. a browser, no dojo — GitHub Pages), the same two
-settings slots hold file rows instead: **DOWNLOAD** hands `GameSave.bin` to the
-browser as `ArmoryMachine-<yyyyMMdd-HHmm>.bin` (forcing a save first, like
-upload), **UPLOAD** opens a file picker and restores the chosen file through the
-same suspend-writes → overwrite → stamp → flush → reload path as a cloud
-download, adopting the file's `lastModified` as the save's logical time. Import
-always two-tap confirms when a local save exists (we can't compare timestamps
-before the file is picked). Note the deliberate wording flip: cloud rows speak
-dojo-relative (UPLOAD = send to cloud), file rows speak browser-relative
-(DOWNLOAD = get a file); the modes never appear together. Lives in
-`DojoFileSave.jslib` + the same two C# files; on Android neither mode shows.
+**Save-file rows.** Every browser copy also gets file rows: **DOWNLOAD** hands
+`GameSave.bin` to the browser as `ArmoryMachine-<yyyyMMdd-HHmm>.bin` (forcing a
+save first, like upload), **UPLOAD** opens a file picker and restores the chosen
+file through the same suspend-writes → overwrite → stamp → flush → reload path
+as a cloud download, adopting the file's `lastModified` as the save's logical
+time. On the public site (probe = Absent) they sit alone in slots 4/5 — the only
+way a public player can preserve progress; on the dojo they sit BELOW the cloud
+rows in slots 6/7 (repositioned at refresh time) — the bridge for moving a save
+to the public site or into a bug report. Import always two-tap confirms when a
+local save exists (we can't compare timestamps before the file is picked). Note
+the deliberate wording flip: cloud rows speak dojo-relative (UPLOAD = send to
+cloud), file rows speak browser-relative (DOWNLOAD = get a file). Lives in
+`DojoFileSave.jslib` + the same two C# files; on Android neither appears.
 The picker path can't be driven headlessly, so `cloud_save_test.mjs` feeds bytes
 through `window.__dojoApplySaveImport` — the exact function the picker calls.
 

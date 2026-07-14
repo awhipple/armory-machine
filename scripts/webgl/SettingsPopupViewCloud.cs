@@ -1,3 +1,4 @@
+using Game.Extensions;
 using UnityEngine;
 
 // The cloud-save rows on the game's SETTINGS page. A `partial` half of the
@@ -16,17 +17,20 @@ using UnityEngine;
 // Progress (RESET / YOU SURE? / SUPER SURE?), so it needs no new modal.
 //
 // Both rows hide themselves entirely when no dojo answers, which is what makes a
-// copy of this build safe to serve from anywhere else (GitHub Pages). There, the
-// same two slots hold the SAVE-FILE rows instead -- a plain browser download /
-// file-picker restore, the only way a public player can preserve their progress:
+// copy of this build safe to serve from anywhere else (GitHub Pages). The
+// SAVE-FILE rows -- a plain browser download / file-picker restore -- appear in
+// every browser: alone (slots 4/5) on the public site, where they are the only
+// way a player can preserve their progress, and BELOW the cloud rows (slots 6/7)
+// on the dojo, where they are how a save moves to the public site or into a bug
+// report:
 //
 //     This device: Jul 9, 7:42 PM        [ DOWNLOAD]
 //     Restore a save file                [ UPLOAD  ]
 //
-// Note DOWNLOAD/UPLOAD deliberately swap direction between the two modes: cloud
-// rows speak dojo-relative ("upload to the cloud"), file rows speak
-// browser-relative ("download a file"). They never appear together, and each is
-// the wording a player expects in that mode. See DojoCloudSave.cs.
+// Note DOWNLOAD/UPLOAD deliberately swap direction between the two row pairs:
+// cloud rows speak dojo-relative ("upload to the cloud"), file rows speak
+// browser-relative ("download a file"). Each is the wording a player expects of
+// that feature. See DojoCloudSave.cs.
 public partial class SettingsPopupView
 {
 	private SettingsToggleSectionView cloudUploadSection;
@@ -57,8 +61,8 @@ public partial class SettingsPopupView
 	{
 		cloudUploadSection = CreateToggle("CloudUploadSection", "This device", CloudUpload, 4, "UPLOAD");
 		cloudDownloadSection = CreateToggle("CloudDownloadSection", "Cloud", CloudDownload, 5, "DOWNLOAD");
-		// Same slots as the cloud rows: the two modes are mutually exclusive, so
-		// they can never both be visible.
+		// Created in slots 4/5; RefreshCloudRows() moves them to 6/7 whenever the
+		// cloud rows are occupying 4/5 (i.e. on the dojo).
 		fileExportSection = CreateToggle("FileSaveExportSection", "This device", FileExport, 4, "DOWNLOAD");
 		fileImportSection = CreateToggle("FileSaveImportSection", "Restore a save file", FileImport, 5, "UPLOAD");
 		RefreshCloudRows();
@@ -119,23 +123,29 @@ public partial class SettingsPopupView
 
 		DojoCloudSave cloud = DojoCloudSave.Instance;
 		bool present = cloud.state != DojoCloudSave.State.Absent;
-		// File rows: a browser, but no dojo behind this origin (GitHub Pages). On
-		// Android absoluteURL is empty, so neither mode appears -- correct, since a
-		// native build has neither a page to download from nor a picker to hook.
-		bool filesMode = !present && !string.IsNullOrEmpty(Application.absoluteURL);
+		// File rows appear in ANY browser -- they are how a save moves between the
+		// dojo, the public site, and a bug report. Alone in slots 4/5 where no dojo
+		// answers (GitHub Pages); below the cloud rows in slots 6/7 where one does.
+		// Hidden only while the first probe is still deciding which of those this
+		// is, and on Android (absoluteURL is empty: no page, no picker).
+		bool web = !string.IsNullOrEmpty(Application.absoluteURL);
+		bool filesMode = web && cloud.state != DojoCloudSave.State.Probing;
 		cloudUploadSection.gameObject.SetActive(present);
 		cloudDownloadSection.gameObject.SetActive(present);
 		if (fileExportSection != null)
 		{
 			fileExportSection.gameObject.SetActive(filesMode);
 			fileImportSection.gameObject.SetActive(filesMode);
+			if (filesMode)
+			{
+				float exportRow = present ? 6f : 4f;
+				fileExportSection.gameObject.GetRectTransform().SetAnchoredPositionY(-80f * exportRow);
+				fileImportSection.gameObject.GetRectTransform().SetAnchoredPositionY(-80f * (exportRow + 1f));
+				RefreshFileRows();
+			}
 		}
 		if (!present)
 		{
-			if (filesMode)
-			{
-				RefreshFileRows();
-			}
 			return;   // no dojo behind this origin -- the cloud does not exist here
 		}
 

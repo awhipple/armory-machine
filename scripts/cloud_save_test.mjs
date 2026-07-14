@@ -306,6 +306,15 @@ async function run() {
             `mtime=${after}`);
     }
 
+    // ---------- file export on the dojo ----------
+    // The save-file rows show on the dojo too (below the cloud rows) -- they're
+    // how a save moves to the public site or into a bug report. Export must
+    // work alongside a Ready cloud.
+    await page.evaluate(() => window.__unity.SendMessage('DojoCloudSave', 'ExportNow'));
+    hit = await waitForLog(lines, /\[dojo\] save file export:/, 30_000, 'the on-dojo file export')
+      .catch(e => { check(false, 'on-dojo file export ran', e.message); return null; });
+    if (hit) check(/\(\d+ bytes\)/.test(hit), 'on-dojo file export produced a file', hit.trim());
+
     await ctx.close();
     await close(server);
   }
