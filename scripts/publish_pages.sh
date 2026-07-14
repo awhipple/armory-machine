@@ -29,6 +29,7 @@ DOMAIN="armory-machine.whipple.ninja"
 
 rsync -a --delete \
   --exclude .git --exclude CNAME --exclude .nojekyll --exclude README.md \
+  --exclude banner.png \
   "$SRC/" "$PAGES/"
 
 echo "$DOMAIN" > "$PAGES/CNAME"
