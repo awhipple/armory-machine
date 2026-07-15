@@ -5,13 +5,15 @@ repeats it. Read `../CLAUDE.md` first.
 
 ---
 
-## 🟠 FIXED IN CODE (needs Aaron's eyes + public release): combat freeze after the first boss — the save system could not serialize battle drops
+## ✅ FIXED (public, 2026-07-14): combat freeze after the first boss — the save system could not serialize battle drops
 
-> **Status 2026-07-14:** fix applied (patch_project.sh #12a–c), verified with
-> the probe (all controls OK, round-trip CORRECT, every battle's save
-> serializes through the full wall→wall→dingo→wall→wall sequence — the
-> dingo's drops persist for the first time on this port). Shipped to the
-> dojo; **public release awaits Aaron's verification + `publish.sh --public`.**
+> **Status:** fix applied (patch_project.sh #12a–c), verified with the probe
+> (all controls OK, round-trip CORRECT, every battle's save serializes through
+> the full wall→wall→dingo→wall→wall sequence — the dingo's drops persist for
+> the first time on this port). Aaron verified on the dojo; **public release
+> pushed** (pages commit 659c259, wasm ?v=62a0289a0791). Affected players
+> recover automatically: their backup save is intact and the fixed build stops
+> re-truncating the main one.
 
 **The forum reports** (multiple users, Chrome + Opera GX, public release): beat
 the Crater boss (Aggressive Dingo), then the next Crater Wall fight is frozen
