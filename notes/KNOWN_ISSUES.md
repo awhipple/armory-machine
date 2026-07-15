@@ -5,6 +5,127 @@ repeats it. Read `../CLAUDE.md` first.
 
 ---
 
+## 🔴 OPEN (root cause PROVEN, fix designed, not yet applied): combat freeze after the first boss — the save system cannot serialize battle drops
+
+**The forum reports** (multiple users, Chrome + Opera GX, public release): beat
+the Crater boss (Aggressive Dingo), then the next Crater Wall fight is frozen
+from its first frame — the wall does nothing, skills don't respond, nothing is
+clickable, and reloading rolls their progress back so they can never get past
+it. Aaron could never reproduce it (he tests with debug speed x100 — see "why"
+below).
+
+### Root cause — reproduced 100% deterministically, twice, headlessly
+
+**On this port, `BinaryFormatter` cannot serialize ANY `ItemWithQuantity`
+instance — even a freshly constructed one whose `itemData` is null:**
+
+```
+[FREEZEPROBE] CONTROL bare ItemWithQuantity: FAIL SerializationException:
+  Type 'UnityEngine.ScriptableObject' ... is not marked as serializable.
+```
+
+`ItemWithQuantity.itemData` is typed `JobData`. `JobData` is `[Serializable]`
+(the only ScriptableObject subclass in the game that is) **and** derives from
+`ScriptableObject`, which is not serializable. Unity 6's IL2CPP corlib eagerly
+validates the member type's whole inheritance chain while building the class
+metadata — a null value doesn't save you. The 2017 Android original ran the
+**Mono** backend, which did not do this eager check: latent there, fatal here.
+This is why static analysis kept coming up empty — no code path ever assigns
+`itemData` into the save graph; the *type declaration alone* is the poison.
+
+### The failure chain (each step verified unless marked *)
+
+1. Win against ANY opponent that drops items → `BattleResult.drops` is
+   non-empty → stored as that stage's `lastBattleResult` → the save graph is
+   now unserializable until the NEXT battle ends and replaces it. Crater Wall
+   drops nothing; **the Aggressive Dingo is the first dropping enemy a new
+   player ever fights** — that's why it presents exactly there.
+2. The battle-end `SaveState()` throws. `SaveManager.SaveToDisk` catches
+   `IOException` only, so the `SerializationException` escapes, uncaught,
+   from inside `FixedUpdate`. (Reproduced; also captured 7× from Aaron's own
+   sessions by the gateway remote debug-log sink, 2026-07-14 — the crash a
+   release build reports as `undefined`.)
+3. The failed save has already truncated `GameSave.bin` (`FileMode.Create`
+   precedes the throw; the backup copy line is never reached). Backup keeps
+   the last good save.
+4. The 60 s autosave (`Main.AttemptSave`, called mid-`FixedUpdate`) fires
+   while the poisoned result is still in place. It throws BEFORE
+   `saveGameTimer = 0`, so the timer never resets → **every subsequent
+   `FixedUpdate` throws at the same spot, forever**. Everything below
+   `AttemptSave` in `FixedUpdate` is dead from then on — which is ALL the
+   combat view updates (`combatViewController.UpdateViews`, equipment/
+   loadout/stats views, tab alerts). Everything above still runs: the battle
+   sim, jobs, and (independently) input events and Animators. (*presentation
+   inferred from code order; the exception itself and its persistence through
+   the whole post-boss wall fight are reproduced.)
+5. Presentation: production screens look ~normal, so the death loop starts
+   silently while the player reads the post-boss log/unlocks. When they tap
+   FIGHT, the versus animation plays (Animator), the battle genuinely starts
+   (sim), and the combat screen never draws an update: enemy motionless,
+   attacks do nothing visible, "can't click anything" (nav is hidden during
+   combat). At 1x speed the tutorial wall fight outlasts 60 s anyway, so even
+   going straight back in doesn't dodge the autosave.
+6. Reload: truncated main save fails to load → backup restores pre-boss state
+   → replay the dingo → re-poison → stuck loop. Matches "unable to get past
+   this point" exactly.
+
+**Why Aaron can't repro:** debug speed x100 finishes the next battle well
+inside the 60 s autosave window, so the poisoned `lastBattleResult` is
+replaced before the autosave ever lands on it. He only ever got the harmless
+one-shot battle-end exceptions — invisible in a release build. Browser choice
+is irrelevant (mechanism is backend-level, not browser-level).
+
+**Scope is wider than the tutorial:** every post-tutorial opponent drops
+something, so ANY player who wins a fight and then idles >60 s without
+finishing another battle enters the death loop, and their next combat is
+frozen. Early players just hit it first and hardest at the dingo. This also
+means no WebGL save written after a dropping win has ever contained the drops
+list — the save always failed — so there are no compatibility worries about
+existing WebGL saves containing `ItemWithQuantity` records.
+
+### The probe (rerun this to verify the fix)
+
+`scripts/probes/DojoFreezeProbe.cs` (NOT shipped; not in patch_project.sh):
+plays Crater Wall ×2 → Aggressive Dingo → Crater Wall ×2 through the real
+`OnStageSelect` path and, after every step, rebuilds the exact `MainSaveState`
+the game would save, test-serializes it, and on failure bisects piece by piece
+down to the failing element. Controls prove the type-level failure.
+
+```
+cp scripts/probes/DojoFreezeProbe.cs unity-work/Assets/Scripts/Assembly-CSharp/
+UNITY_BUILD_DEV=1 ./scripts/unity_build_webgl.sh     # detached (10-min bash cap!)
+node scripts/webgl_console.mjs unity-work/build/webgl-dev 150
+rm unity-work/Assets/Scripts/Assembly-CSharp/DojoFreezeProbe.cs*   # before ANY release build
+```
+
+Expected after the fix: all five battles' audits print `test-serialize OK`
+and the CONTROL lines print OK; before the fix, the dingo's after-win audit
+and both battle-4 audits FAIL.
+
+### Fix design (agreed direction; apply via patch_project.sh)
+
+1. **Root cure: remove `[Serializable]` from `JobData`.** Unity's own
+   serializer doesn't need it on a ScriptableObject; nothing legitimately
+   BinaryFormatter-serializes a JobData; and the corlib's eager validation
+   only recurses into member types that claim to be serializable. Field
+   layout of `ItemWithQuantity` is unchanged, so imported original-Android
+   saves (whose streams DO contain ItemWithQuantity records with null
+   itemData) still deserialize. Verify with the probe; if the corlib still
+   balks, fall back to `[NonSerialized]` on `itemData` (then re-check
+   Android-save import).
+2. **Harden `SaveManager.SaveToDisk`:** catch `Exception`, not just
+   `IOException`, and write to a temp file + rename so a failed serialize can
+   never truncate the real save again — for every future poison, not just
+   this one.
+3. **Harden `Main.AttemptSave`:** reset `saveGameTimer` in a `finally` so one
+   bad save can never kill every subsequent `FixedUpdate` again.
+
+Affected players recover on their own once the fixed build ships: their
+backup save is intact, and the fixed serializer stops re-truncating the main
+one.
+
+---
+
 ## 🟠 MOSTLY FIXED (needs Aaron's eyes): dark mode leaves a lot of text black
 
 > **Root cause found 2026-07-09 while fixing the combat countdown: the missing
