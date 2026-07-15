@@ -395,6 +395,121 @@ patch("SaveManager.cs",
       "\t\t\tFile.Copy(text + \"GameSave.bin\"",
       "SaveManager: stamp each save with its write time")
 
+# 12. The combat freeze after the first boss (KNOWN_ISSUES top section).
+#     BinaryFormatter cannot serialize ANY ItemWithQuantity on IL2CPP: its
+#     itemData field is typed JobData, which is [Serializable] but derives from
+#     ScriptableObject (which is not), and Unity 6's corlib eagerly validates a
+#     serializable member type's full hierarchy even when the value is null. So
+#     every battle result containing a drop made the whole save graph
+#     unserializable; the escaped exception truncated GameSave.bin and, via
+#     AttemptSave's unreset timer, killed every subsequent FixedUpdate below it
+#     (all combat UI). Three layers, root cause first:
+#
+#     12a. Make ItemWithQuantity ISerializable. The corlib validates EVERY
+#          mapped field's type when it builds a [Serializable] class's member
+#          map -- dropping [Serializable] from JobData was tried first and only
+#          changed which type name the exception carried. ISerializable bypasses
+#          the field map entirely: write item+quantity only, read tolerantly so
+#          streams from the original Android build (whose ItemWithQuantity
+#          records DO carry an itemData member) still load.
+patch("ItemWithQuantity.cs",
+      "using System;\n\n"
+      "[Serializable]\n"
+      "public class ItemWithQuantity\n"
+      "{\n"
+      "\tpublic ResourceType item;\n\n"
+      "\tpublic JobData itemData;\n\n"
+      "\tpublic float quantity;\n\n"
+      "\tpublic ItemWithQuantity(ResourceType item, float quantity)\n"
+      "\t{\n"
+      "\t\tthis.item = item;\n"
+      "\t\tthis.quantity = quantity;\n"
+      "\t}\n"
+      "}",
+      "using System;\n"
+      "using System.Runtime.Serialization;\n\n"
+      "[Serializable]\n"
+      "public class ItemWithQuantity : ISerializable\n"
+      "{\n"
+      "\tpublic ResourceType item;\n\n"
+      "\tpublic JobData itemData;\n\n"
+      "\tpublic float quantity;\n\n"
+      "\tpublic ItemWithQuantity(ResourceType item, float quantity)\n"
+      "\t{\n"
+      "\t\tthis.item = item;\n"
+      "\t\tthis.quantity = quantity;\n"
+      "\t}\n\n"
+      "\t// dojo port: BinaryFormatter's corlib here eagerly validates every mapped\n"
+      "\t// field's TYPE; itemData's type (JobData : ScriptableObject) can never pass,\n"
+      "\t// so any instance in the save graph (battle drops) killed the whole save --\n"
+      "\t// the 'frozen Crater Wall after the boss' bug. ISerializable bypasses the\n"
+      "\t// field map: persist item+quantity only (itemData is a runtime asset cache),\n"
+      "\t// and read tolerantly so original-Android streams still load.\n"
+      "\tprotected ItemWithQuantity(SerializationInfo info, StreamingContext context)\n"
+      "\t{\n"
+      "\t\tforeach (SerializationEntry entry in info)\n"
+      "\t\t{\n"
+      "\t\t\tif (entry.Name == \"item\")\n"
+      "\t\t\t{\n"
+      "\t\t\t\titem = (ResourceType)Convert.ToInt32(entry.Value);\n"
+      "\t\t\t}\n"
+      "\t\t\telse if (entry.Name == \"quantity\")\n"
+      "\t\t\t{\n"
+      "\t\t\t\tquantity = Convert.ToSingle(entry.Value);\n"
+      "\t\t\t}\n"
+      "\t\t}\n"
+      "\t}\n\n"
+      "\tpublic void GetObjectData(SerializationInfo info, StreamingContext context)\n"
+      "\t{\n"
+      "\t\tinfo.AddValue(\"item\", (int)item);\n"
+      "\t\tinfo.AddValue(\"quantity\", quantity);\n"
+      "\t}\n"
+      "}",
+      "ItemWithQuantity: ISerializable (combat-freeze root cause)")
+
+#     12b. A failed serialize must never truncate the good save again, and no
+#          save failure may escape (the original catches IOException only).
+patch("SaveManager.cs",
+      "\t\ttry\n\t\t{\n"
+      "\t\t\tusing (Stream serializationStream = File.Open(text + \"GameSave.bin\", FileMode.Create))\n"
+      "\t\t\t{\n"
+      "\t\t\t\tbinaryFormatter.Serialize(serializationStream, saveState);\n"
+      "\t\t\t}\n"
+      "\t\t\tDojoCloudSave.StampSave();\n",
+      "\t\ttry\n\t\t{\n"
+      "\t\t\t// Serialize to a sidecar first: FileMode.Create truncates before the\n"
+      "\t\t\t// first byte, so a mid-serialize throw used to destroy the good save.\n"
+      "\t\t\tusing (Stream serializationStream = File.Open(text + \"GameSave.bin.tmp\", FileMode.Create))\n"
+      "\t\t\t{\n"
+      "\t\t\t\tbinaryFormatter.Serialize(serializationStream, saveState);\n"
+      "\t\t\t}\n"
+      "\t\t\tFile.Copy(text + \"GameSave.bin.tmp\", text + \"GameSave.bin\", true);\n"
+      "\t\t\tFile.Delete(text + \"GameSave.bin.tmp\");\n"
+      "\t\t\tDojoCloudSave.StampSave();\n",
+      "SaveManager: serialize via sidecar, never truncate the live save")
+
+patch("SaveManager.cs",
+      "\t\tcatch (IOException message)\n\t\t{\n"
+      "\t\t\tDebug.Log(message);\n"
+      "\t\t\tDebug.Log(\"GameSave.bin could not be saved!\");\n",
+      "\t\tcatch (Exception message)\n\t\t{\n"
+      "\t\t\tDebug.Log(message);\n"
+      "\t\t\tDebug.Log(\"GameSave.bin could not be saved!\");\n",
+      "SaveManager: catch Exception, not just IOException (SerializationException escaped)")
+
+#     12c. AttemptSave runs mid-FixedUpdate; a throwing save that skipped the
+#          timer reset re-threw every FixedUpdate forever (the actual freeze).
+patch("Main.cs",
+      "\t\tif (saveGameTimer >= SAVE_GAME_INTERVAL)\n\t\t{\n"
+      "\t\t\tSaveState();\n"
+      "\t\t\tsaveGameTimer = 0f;\n\t\t}",
+      "\t\tif (saveGameTimer >= SAVE_GAME_INTERVAL)\n\t\t{\n"
+      "\t\t\t// Reset BEFORE saving: this runs mid-FixedUpdate, and a throwing save\n"
+      "\t\t\t// that skipped the reset would re-throw every FixedUpdate forever.\n"
+      "\t\t\tsaveGameTimer = 0f;\n"
+      "\t\t\tSaveState();\n\t\t}",
+      "Main: reset the autosave timer before saving (freeze death-loop guard)")
+
 PY
 
 echo "patch complete"

@@ -91,6 +91,22 @@ public class DojoFreezeProbe : MonoBehaviour
 		Debug.Log("[FREEZEPROBE] CONTROL bare ItemWithQuantity: " + TrySerialize(new ItemWithQuantity((ResourceType)3, 1f)));
 		Debug.Log("[FREEZEPROBE] CONTROL List<ItemWithQuantity> w/ 1 element: " + TrySerialize(new List<ItemWithQuantity> { new ItemWithQuantity((ResourceType)3, 1f) }));
 		Debug.Log("[FREEZEPROBE] CONTROL empty List<ItemWithQuantity>: " + TrySerialize(new List<ItemWithQuantity>()));
+		try
+		{
+			using (MemoryStream ms = new MemoryStream())
+			{
+				BinaryFormatter bf = new BinaryFormatter();
+				bf.Serialize(ms, new ItemWithQuantity((ResourceType)52, 2.5f));
+				ms.Position = 0L;
+				ItemWithQuantity back = (ItemWithQuantity)bf.Deserialize(ms);
+				Debug.Log("[FREEZEPROBE] CONTROL round-trip: item=" + back.item + " qty=" + back.quantity
+					+ ((back.item == (ResourceType)52 && back.quantity == 2.5f) ? " CORRECT" : " WRONG"));
+			}
+		}
+		catch (Exception e)
+		{
+			Debug.LogError("[FREEZEPROBE] CONTROL round-trip FAILED: " + e.GetType().Name + ": " + e.Message);
+		}
 
 		Audit(main, "baseline (before any battle)");
 

@@ -5,7 +5,13 @@ repeats it. Read `../CLAUDE.md` first.
 
 ---
 
-## 🔴 OPEN (root cause PROVEN, fix designed, not yet applied): combat freeze after the first boss — the save system cannot serialize battle drops
+## 🟠 FIXED IN CODE (needs Aaron's eyes + public release): combat freeze after the first boss — the save system could not serialize battle drops
+
+> **Status 2026-07-14:** fix applied (patch_project.sh #12a–c), verified with
+> the probe (all controls OK, round-trip CORRECT, every battle's save
+> serializes through the full wall→wall→dingo→wall→wall sequence — the
+> dingo's drops persist for the first time on this port). Shipped to the
+> dojo; **public release awaits Aaron's verification + `publish.sh --public`.**
 
 **The forum reports** (multiple users, Chrome + Opera GX, public release): beat
 the Crater boss (Aggressive Dingo), then the next Crater Wall fight is frozen
@@ -102,23 +108,25 @@ Expected after the fix: all five battles' audits print `test-serialize OK`
 and the CONTROL lines print OK; before the fix, the dingo's after-win audit
 and both battle-4 audits FAIL.
 
-### Fix design (agreed direction; apply via patch_project.sh)
+### The fix (patch_project.sh #12, three layers)
 
-1. **Root cure: remove `[Serializable]` from `JobData`.** Unity's own
-   serializer doesn't need it on a ScriptableObject; nothing legitimately
-   BinaryFormatter-serializes a JobData; and the corlib's eager validation
-   only recurses into member types that claim to be serializable. Field
-   layout of `ItemWithQuantity` is unchanged, so imported original-Android
-   saves (whose streams DO contain ItemWithQuantity records with null
-   itemData) still deserialize. Verify with the probe; if the corlib still
-   balks, fall back to `[NonSerialized]` on `itemData` (then re-check
-   Android-save import).
+1. **Root cure: `ItemWithQuantity` implements `ISerializable`** — persist
+   `item` + `quantity` only and read tolerantly (original-Android streams,
+   whose ItemWithQuantity records DO carry an `itemData` member, still load;
+   the tolerant ctor just skips it). ISerializable bypasses the field map
+   entirely, which is the only thing that works here: **removing
+   `[Serializable]` from `JobData` was tried first and only changed the
+   exception's type name** — this corlib eagerly validates EVERY mapped
+   field's type, serializable-attributed or not, null value or not. Don't
+   re-try attribute games.
 2. **Harden `SaveManager.SaveToDisk`:** catch `Exception`, not just
-   `IOException`, and write to a temp file + rename so a failed serialize can
-   never truncate the real save again — for every future poison, not just
-   this one.
-3. **Harden `Main.AttemptSave`:** reset `saveGameTimer` in a `finally` so one
-   bad save can never kill every subsequent `FixedUpdate` again.
+   `IOException`, and serialize to `GameSave.bin.tmp` + copy over, so a
+   failed serialize can never truncate the real save again — for every
+   future poison, not just this one. (Verified: with only this layer in
+   place, the dingo-win save failed *quietly* — logged, no truncation, no
+   death loop — and the next battle's save recovered.)
+3. **Harden `Main.AttemptSave`:** reset `saveGameTimer` BEFORE saving so one
+   throwing save can never kill every subsequent `FixedUpdate` again.
 
 Affected players recover on their own once the fixed build ships: their
 backup save is intact, and the fixed serializer stops re-truncating the main
