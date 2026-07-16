@@ -425,6 +425,18 @@ isn't valid until then; the patch refreshes `scrollPositions` + the visibility
 window there, and `VisibleSlots` is deliberately never cached. Not headlessly
 verifiable (SwiftShader) — needs eyes on the dojo.
 
+**The stat columns follow the same grid (patch 15).** `StatsView` lays its
+columns out with the same spread-to-fill formula, and that is an intentional
+alignment: the formula centers item *i* in slot *i* of an n-slot grid
+(pitch = width/n, independent of item width), so stats sat exactly over the
+buttons when both used n=3. `StatsViewWide.cs` (partial) gives `StatsView` a
+`StatSlots` that reads the sibling upgrade view's `VisibleSlots` (via
+`GetComponentInParent<JobPanelView>` — Stats lives under the panel's Details
+subtree), so the two grids can never disagree. Init order is safe:
+`upgradeOptions.Initialize` runs before `statsView.Initialize` in
+`JobPanelView.Initialize`, and both repositioners fire 0.1 s later reading
+live values.
+
 ## Background-tab contract (PUBLIC): audio mute + hidden-time credit
 
 Player question (2026-07-16): can the game live in a pinned tab for long

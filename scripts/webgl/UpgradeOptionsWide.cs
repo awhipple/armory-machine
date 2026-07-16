@@ -26,7 +26,9 @@ public partial class UpgradeOptionsView
 	/// Reads live sizes on every call -- the container's width isn't valid
 	/// until a frame after Initialize (why the original defers
 	/// RepositionUpgrades by 0.1s), so this must not be cached.
-	private int VisibleSlots
+	/// Internal: the job panel's StatsView lays its columns out on the same
+	/// slot grid and must read the same number (StatsViewWide.cs).
+	internal int VisibleSlots
 	{
 		get
 		{

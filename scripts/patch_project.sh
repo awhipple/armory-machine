@@ -79,7 +79,8 @@ echo "  combat hotkeys: BattleSkillsHotkeys.cs"
 # fit (max is 5 in the game data). Our file provides VisibleSlots; patch 14
 # makes the class partial and swaps its hardcoded 3s for it.
 cp "$ROOT/scripts/webgl/UpgradeOptionsWide.cs"      "$SRC/UpgradeOptionsWide.cs"
-echo "  widescreen upgrades: UpgradeOptionsWide.cs"
+cp "$ROOT/scripts/webgl/StatsViewWide.cs"           "$SRC/StatsViewWide.cs"
+echo "  widescreen upgrades: UpgradeOptionsWide.cs + StatsViewWide.cs"
 
 # --- wide-screen canvas -----------------------------------------------------
 # The canvas is designed for 720x1280 (portrait phone). Main.Awake() nudges
@@ -584,6 +585,23 @@ patch("UpgradeOptionsView.cs",
       "\t\tHideAllHiddenUpgrades();\n"
       "\t}",
       "UpgradeOptionsView: refresh window + arrows once the width is real")
+
+# 15. The stat columns above the upgrades row use the same spread-to-fill
+#     formula, which is an intentional alignment (both formulas center item i
+#     in slot i of an n-slot grid; pitch = width/n regardless of item width).
+#     Patch 14 moved the buttons to a computed n, so the stats must follow or
+#     the columns drift off the buttons on wide screens. StatSlots (our
+#     StatsViewWide.cs) reads the sibling upgrade view's VisibleSlots.
+patch("StatsView.cs",
+      "public class StatsView : MonoBehaviour",
+      "public partial class StatsView : MonoBehaviour",
+      "StatsView: partial, so StatSlots can live in our own file")
+
+patch("StatsView.cs",
+      "\t\tstatColumnOffset = (width2 - width * 3f) / 3f;",
+      "\t\tfloat slots = (float)StatSlots;\n"
+      "\t\tstatColumnOffset = (width2 - width * slots) / slots;",
+      "StatsView: columns align with the upgrade buttons' slot grid")
 
 PY
 

@@ -340,6 +340,12 @@ then narrow the browser window before opening details — arrows return. Phone:
 unchanged. If the spread spacing looks too airy, the knob is the spacing
 divisor (patch 14) / `UPGRADE_MIN_GAP` in `UpgradeOptionsWide.cs`.
 
+Follow-up (Aaron, same day): the stat columns above the row use the same
+spread formula on purpose — column i sits over button i. They now read the
+upgrade row's slot count (patch 15 + `StatsViewWide.cs`) so the alignment
+holds in every mode. Eyes-on: stat columns line up with the first three
+buttons on desktop AND on phone.
+
 ---
 
 ## ✅ FIXED: end-of-combat wipe  ·  ✅ FIXED: start-of-combat text
