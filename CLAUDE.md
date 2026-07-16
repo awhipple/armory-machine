@@ -407,6 +407,24 @@ via `battle_transition_probe.mjs` is the pattern if this ever needs
 automation). What IS asserted: D no longer touches debug speed, and backtick
 does (`cloud_save_test.mjs`).
 
+## Widescreen upgrades row (PUBLIC, desktop-by-width)
+
+Community request (2026-07-16): the job-details upgrade scroller pages a
+hardcoded 3-wide window with arrows; on a wide canvas the row fits every
+upgrade a job has (max 5 in `JobData` — 19 jobs have 4, 15 have 5), so show
+them all on one line. `scripts/webgl/UpgradeOptionsWide.cs` (partial of
+`UpgradeOptionsView`, patch 14) provides `VisibleSlots` — how many buttons fit
+the container's live width, clamped to `[3, total]` — and the patch swaps the
+class's three hardcoded 3s for it (window size, scroll-position count, spacing
+divisor). The game's own spread-to-fill spacing is kept; when everything fits,
+`scrollPositions` computes to 0 and the existing arrow logic hides the arrows
+itself. **The width is the platform gate**: at phone width 3 fit, so phones
+behave byte-for-byte as before — no mobile check anywhere. Note
+`RepositionUpgrades` runs 0.1 s after `Initialize` because the rect width
+isn't valid until then; the patch refreshes `scrollPositions` + the visibility
+window there, and `VisibleSlots` is deliberately never cached. Not headlessly
+verifiable (SwiftShader) — needs eyes on the dojo.
+
 ## Background-tab contract (PUBLIC): audio mute + hidden-time credit
 
 Player question (2026-07-16): can the game live in a pinned tab for long

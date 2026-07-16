@@ -75,6 +75,12 @@ echo "  remote log: DojoRemoteLog.cs"
 cp "$ROOT/scripts/webgl/BattleSkillsHotkeys.cs"     "$SRC/BattleSkillsHotkeys.cs"
 echo "  combat hotkeys: BattleSkillsHotkeys.cs"
 
+# Widescreen upgrades row: show all of a job's upgrades on one line when they
+# fit (max is 5 in the game data). Our file provides VisibleSlots; patch 14
+# makes the class partial and swaps its hardcoded 3s for it.
+cp "$ROOT/scripts/webgl/UpgradeOptionsWide.cs"      "$SRC/UpgradeOptionsWide.cs"
+echo "  widescreen upgrades: UpgradeOptionsWide.cs"
+
 # --- wide-screen canvas -----------------------------------------------------
 # The canvas is designed for 720x1280 (portrait phone). Main.Awake() nudges
 # CanvasScaler.matchWidthOrHeight to 0.6 whenever the aspect exceeds 0.7 -- a
@@ -535,6 +541,49 @@ patch("BattlePlayerSkillsView.cs",
       "public class BattlePlayerSkillsView : BattleSkillsCollectionView<BattleSkillButton, BattleSkill>",
       "public partial class BattlePlayerSkillsView : BattleSkillsCollectionView<BattleSkillButton, BattleSkill>",
       "BattlePlayerSkillsView: partial, so the combat-hotkeys half can live in our own file")
+
+# 14. Widescreen upgrades row. UpgradeOptionsView pages a hardcoded 3-wide
+#     window with arrows; on a wide canvas the row easily fits every upgrade a
+#     job has (max 5 in JobData). Swap the three 3s for VisibleSlots (defined
+#     in our UpgradeOptionsWide.cs, copied in above): the window size, the
+#     scroll-position count, and the spacing divisor. When all fit,
+#     scrollPositions computes to 0 and the existing Update() arrow logic
+#     hides both arrows by itself. At phone width VisibleSlots is 3, so
+#     nothing changes there.
+patch("UpgradeOptionsView.cs",
+      "public class UpgradeOptionsView : MonoBehaviour",
+      "public partial class UpgradeOptionsView : MonoBehaviour",
+      "UpgradeOptionsView: partial, so VisibleSlots can live in our own file")
+
+patch("UpgradeOptionsView.cs",
+      "\t\tscrollPositions = Math.Max(job.GetTotalJobUpgrades() - 3, 0);",
+      "\t\tscrollPositions = Math.Max(job.GetTotalJobUpgrades() - VisibleSlots, 0);",
+      "UpgradeOptionsView: scroll positions from the computed window")
+
+patch("UpgradeOptionsView.cs",
+      "\t\t\tif (i >= currentScrollPosition && i < currentScrollPosition + 3)",
+      "\t\t\tif (i >= currentScrollPosition && i < currentScrollPosition + VisibleSlots)",
+      "UpgradeOptionsView: visibility window from the computed size")
+
+patch("UpgradeOptionsView.cs",
+      "\t\tfloat num = (width - width2 * 3f) / 3f;",
+      "\t\tfloat slots = (float)VisibleSlots;\n"
+      "\t\tfloat num = (width - width2 * slots) / slots;",
+      "UpgradeOptionsView: spacing spreads over the computed window")
+
+# RepositionUpgrades runs 0.1s after Initialize, when the rect width is finally
+# valid -- so it must refresh what Initialize computed against a possibly-zero
+# width, and re-apply the visibility window with the final slot count.
+patch("UpgradeOptionsView.cs",
+      "\t\t\trectTransform2.anchoredPosition = new Vector2(num2 + (rectTransform2.rect.width + num) * (float)i, rectTransform2.anchoredPosition.y);\n"
+      "\t\t}\n"
+      "\t}",
+      "\t\t\trectTransform2.anchoredPosition = new Vector2(num2 + (rectTransform2.rect.width + num) * (float)i, rectTransform2.anchoredPosition.y);\n"
+      "\t\t}\n"
+      "\t\tscrollPositions = Math.Max(job.GetTotalJobUpgrades() - VisibleSlots, 0);\n"
+      "\t\tHideAllHiddenUpgrades();\n"
+      "\t}",
+      "UpgradeOptionsView: refresh window + arrows once the width is real")
 
 PY
 

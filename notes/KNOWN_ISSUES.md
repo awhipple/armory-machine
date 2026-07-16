@@ -328,6 +328,20 @@ jumped and sound cut/restored cleanly.
 
 ---
 
+## 🟠 BUILT (needs Aaron's eyes): widescreen upgrades row (all upgrades, no arrows)
+
+Community request (2026-07-16). On a wide window the job-details upgrade row
+now shows ALL of a job's upgrades (max 5) spread across the width, and the
+paging arrows hide themselves; phones keep the original 3-wide window +
+arrows because only 3 fit there. See CLAUDE.md § Widescreen upgrades row.
+Eyes-on check (desktop dojo): open a 5-upgrade job's details (e.g. Grenade,
+Musket Ball) — one row of 5, no arrows, spacing sane against the panel above;
+then narrow the browser window before opening details — arrows return. Phone:
+unchanged. If the spread spacing looks too airy, the knob is the spacing
+divisor (patch 14) / `UPGRADE_MIN_GAP` in `UpgradeOptionsWide.cs`.
+
+---
+
 ## ✅ FIXED: end-of-combat wipe  ·  ✅ FIXED: start-of-combat text
 
 **End of combat.** `BattleEndOverlayView` animates `_MosaicDivisionFactor` from
