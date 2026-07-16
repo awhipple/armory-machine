@@ -67,15 +67,17 @@ mergeInto(LibraryManager.library, {
     }
   },
 
-  // The debug-speed hotkey: plain D toggles the dojo-only x100 speed mode.
+  // The debug-speed hotkey: backtick (`) toggles the dojo-only x100 speed mode.
   // Just a forwarder -- the gate (only when the dojo answered the probe) lives
   // in C#, so this is inert on the public site no matter who finds the key.
+  // Was D originally; moved when D became combat hotkey slot 6 (QWE/ASD --
+  // see BattleSkillsHotkeys.cs).
   DojoInstallDebugKey: function () {
     try {
       if (window.__dojoDebugKeyInstalled) return;
       window.__dojoDebugKeyInstalled = true;
       window.addEventListener('keydown', function (e) {
-        if ((e.key === 'd' || e.key === 'D') && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        if (e.key === '`' && !e.ctrlKey && !e.altKey && !e.metaKey) {
           var t = (e.target && e.target.tagName) || '';
           if (t === 'INPUT' || t === 'TEXTAREA') return;
           try { Module.SendMessage('DojoCloudSave', 'ToggleDebugSpeed'); } catch (err) {}

@@ -204,13 +204,50 @@ async function run() {
       check(!/Generating New User/.test(postLines), 'reloaded game did not start a new game');
     }
 
-    // The debug speed mode is dojo-only and must refuse here, even via its key.
+    // The debug speed mode is dojo-only and must refuse here, even via its key
+    // (backtick; D belongs to the combat hotkeys now).
     await page.waitForFunction('!!window.__unity', null, { timeout: 30_000 });
-    await page.keyboard.press('d');
+    await page.keyboard.press('`');
     hit = await waitForLog(lines, /debug speed refused \(no dojo/, 15_000, 'the debug-speed refusal')
       .catch(e => { check(false, 'debug speed refused off-dojo', e.message); return null; });
     if (hit) check(true, 'debug speed refused off-dojo', hit.trim());
     check(!lines.some(l => /debug speed x\d+ ACTIVE/.test(l)), 'debug speed never activates off-dojo');
+
+    // ---------- background-tab contract (PUBLIC feature) ----------
+    // Audio mutes when the tab is backgrounded and hidden time is credited on
+    // return. The jslib hooks read document.hidden / document.hasFocus(), so
+    // the test overrides those and dispatches the exact events they listen to.
+    await page.evaluate(() => {
+      document.hasFocus = () => false;
+      window.dispatchEvent(new Event('blur'));
+    });
+    hit = await waitForLog(lines, /\[dojo\] audio muted \(tab backgrounded\)/, 15_000, 'the blur mute')
+      .catch(e => { check(false, 'audio mutes when the tab is backgrounded', e.message); return null; });
+    if (hit) check(true, 'audio mutes when the tab is backgrounded', hit.trim());
+    await page.evaluate(() => {
+      document.hasFocus = () => true;
+      window.dispatchEvent(new Event('focus'));
+    });
+    hit = await waitForLog(lines, /\[dojo\] audio unmuted \(tab focused\)/, 15_000, 'the focus unmute')
+      .catch(e => { check(false, 'audio unmutes when focus returns', e.message); return null; });
+    if (hit) check(true, 'audio unmutes when focus returns', hit.trim());
+
+    // hidden -> visible must credit the frozen gap through the game's own
+    // pause path (save-on-hide stamps pausedDateTime on the way out, so the
+    // credited amount here is ~0s -- the LOG is the contract under test).
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { get: () => true, configurable: true });
+      Object.defineProperty(document, 'visibilityState', { get: () => 'hidden', configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { get: () => false, configurable: true });
+      Object.defineProperty(document, 'visibilityState', { get: () => 'visible', configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    hit = await waitForLog(lines, /\[dojo\] tab return: crediting ~\d+s/, 15_000, 'the hidden-time credit')
+      .catch(e => { check(false, 'hidden->visible credits paused time', e.message); return null; });
+    if (hit) check(true, 'hidden->visible credits paused time', hit.trim());
 
     check(!lines.some(l => l.startsWith('PAGEERROR')), 'no uncaught page errors off-dojo');
     check(!lines.some(l => /Unhandled|NullReference|MissingReference/.test(l)),
@@ -336,16 +373,23 @@ async function run() {
       .catch(e => { check(false, 'debug speed activates on the dojo (?speed= URL)', e.message); return null; });
     if (hit) check(true, 'debug speed activates on the dojo (?speed= URL)', hit.trim());
 
-    // The D key toggles it (a real keydown, through the jslib listener):
+    // The backtick key toggles it (a real keydown, through the jslib listener):
     // currently ON at x50, so one press turns it OFF, another back ON at x100.
+    // D must NOT touch it anymore -- it is combat hotkey slot 6 now, so press it
+    // first while ON and make sure the speed mode doesn't budge.
+    const beforeD = lines.length;
     await page.keyboard.press('d');
-    hit = await waitForLog(lines, /debug speed OFF/, 15_000, 'the D-key off toggle')
-      .catch(e => { check(false, 'D key toggles debug speed off', e.message); return null; });
-    if (hit) check(true, 'D key toggles debug speed off', hit.trim());
-    await page.keyboard.press('d');
-    hit = await waitForLog(lines, /debug speed x100 ACTIVE/, 15_000, 'the D-key on toggle')
-      .catch(e => { check(false, 'D key toggles debug speed back on', e.message); return null; });
-    if (hit) check(true, 'D key toggles debug speed back on', hit.trim());
+    await page.waitForTimeout(1500);
+    check(!lines.slice(beforeD).some(l => /debug speed/.test(l)),
+          'D key no longer touches debug speed (it is a combat hotkey)');
+    await page.keyboard.press('`');
+    hit = await waitForLog(lines, /debug speed OFF/, 15_000, 'the backtick off toggle')
+      .catch(e => { check(false, 'backtick toggles debug speed off', e.message); return null; });
+    if (hit) check(true, 'backtick toggles debug speed off', hit.trim());
+    await page.keyboard.press('`');
+    hit = await waitForLog(lines, /debug speed x100 ACTIVE/, 15_000, 'the backtick on toggle')
+      .catch(e => { check(false, 'backtick toggles debug speed back on', e.message); return null; });
+    if (hit) check(true, 'backtick toggles debug speed back on', hit.trim());
 
     await ctx.close();
     await close(server);

@@ -55,6 +55,50 @@ mergeInto(LibraryManager.library, {
     }
   },
 
+  // Focus/visibility hooks: two things the original Android app got from the OS
+  // for free and a browser never delivers to Unity (this build registers no
+  // visibilitychange callback, and runInBackground=1 means even focus loss
+  // doesn't pause it):
+  //
+  // 1. AUDIO. A backgrounded tab keeps its WebAudio thread alive, so the game
+  //    kept dinging from a pinned tab. Mute whenever the tab is hidden OR the
+  //    window unfocused; restore on return. Player request (2026-07-16).
+  //
+  // 2. OFFLINE CREDIT ON TAB RETURN. A hidden tab's main loop is frozen (rAF
+  //    stops), and without this hook the hidden hours were simply LOST -- the
+  //    game only credits paused time on page load or OnApplicationPause(false),
+  //    which never fires on WebGL. The save-on-hide listener above already
+  //    stamps pausedDateTime at the moment of hiding; on visibility return this
+  //    drives the game's own pause-resume path so the gap is credited exactly
+  //    as if the app had been closed and reopened -- "intended to be closed
+  //    between sessions" now includes "parked in a background tab".
+  //
+  // Credit fires ONLY on hidden->visible. Mere focus loss (another window on
+  // top, tab still visible) leaves the loop running, so crediting there would
+  // double-count time that was simulated live.
+  DojoInstallFocusHooks: function () {
+    try {
+      if (window.__dojoFocusHooksInstalled) return;
+      window.__dojoFocusHooksInstalled = true;
+      var applyAudio = function () {
+        var on = !document.hidden && document.hasFocus();
+        try { Module.SendMessage('DojoCloudSave', 'SetAudioFocus', on ? 1 : 0); } catch (e) {}
+      };
+      window.addEventListener('focus', applyAudio);
+      window.addEventListener('blur', applyAudio);
+      document.addEventListener('visibilitychange', function () {
+        applyAudio();
+        if (!document.hidden) {
+          try { Module.SendMessage('DojoCloudSave', 'CreditHiddenTime'); } catch (e) {}
+        }
+      });
+      applyAudio();   // adopt the state the page loaded in
+      console.log('[dojo] focus hooks installed');
+    } catch (e) {
+      console.error('[dojo] could not install focus hooks:', e);
+    }
+  },
+
   // Flush MEMFS -> IndexedDB and only THEN reload the page. Used after pulling a
   // cloud save down over the local one: FS.syncfs is asynchronous, so a plain
   // location.reload() races it and would throw away the save we just wrote.

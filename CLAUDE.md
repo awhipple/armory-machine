@@ -70,17 +70,19 @@ Four scripts, in order. Each is idempotent and safe to re-run.
 ./rebuild.sh                  # APK from Internet Archive -> decompiled/ + unity-project/
 ./scripts/unity_import.sh     # copy to unity-work/, patch, import into Unity 6 (compile check)
 ./scripts/unity_build_webgl.sh   # -> unity-work/build/webgl
-./scripts/publish.sh          # ships to BOTH hosts: dist/webgl for the dojo
-                              # (live instantly) AND the public GitHub Pages
-                              # checkout, committed + pushed (= public deploy).
-                              # --no-push to verify on the dojo first.
+./scripts/publish.sh          # DOJO ONLY (dist/webgl, live instantly).
+                              # --public additionally commits + pushes the
+                              # GitHub Pages checkout = THE public release —
+                              # only after Aaron verifies on the dojo and
+                              # approves (see policy below).
 ```
 
-Every fix ships to BOTH hosts — `publish.sh` wraps `publish_webgl.sh` +
-`publish_pages.sh` so they can't drift (`notes/PUBLIC_RELEASE.md`). The two
-sides serve one identical artifact — the dojo-only features (cloud save,
-remote log) probe their own origin at runtime and self-disable off the dojo,
-so nothing is stripped for the public copy.
+**Release policy (Aaron, 2026-07-14): dojo first.** `publish.sh` alone ships
+only the dojo; `--public` is the public release and needs Aaron's explicit
+approval after he verifies the fixes on the dojo. Both hosts serve one
+identical artifact (`notes/PUBLIC_RELEASE.md`) — the dojo-only features (cloud
+save, remote log, debug speed) probe their own origin at runtime and
+self-disable off the dojo, so nothing is stripped for the public copy.
 
 `unity_import.sh --fresh` discards `unity-work/` and re-copies from the pristine
 export. Do that if the working copy gets into a weird state; it costs a full
@@ -354,13 +356,15 @@ through `window.__dojoApplySaveImport` — the exact function the picker calls.
 
 ## Debug speed mode (DOJO ONLY)
 
-For chasing player-reported bugs without waiting on real time: **press D**
-(desktop) to toggle every time-based mechanic 100x faster, or open the game
-with `?speed=N` (1–1000). A "secret developer option" by design — no settings
-UI. It drives the game's own knob (`Main.runtimeSpeedModifier`, what Uken's
-`SetGlobalSpeed` console command set), so the sim's cap-throttling behaves as
-designed and resources cannot climb past their caps; the worker bar is a job
-like the rest and speeds up with them. Combat runs on its own unscaled clock.
+For chasing player-reported bugs without waiting on real time: **press backtick
+(`` ` ``)** (desktop) to toggle every time-based mechanic 100x faster, or open
+the game with `?speed=N` (1–1000). A "secret developer option" by design — no
+settings UI. It drives the game's own knob (`Main.runtimeSpeedModifier`, what
+Uken's `SetGlobalSpeed` console command set), so the sim's cap-throttling
+behaves as designed and resources cannot climb past their caps; the worker bar
+is a job like the rest and speeds up with them. Combat runs on its own
+unscaled clock. (The key was originally D; it moved to backtick when D became
+combat hotkey slot 6 — see "Combat hotkeys" below.)
 
 **The gate is the cloud probe**: the speed only ever applies when
 `DojoCloudSave.state == Ready`, which only the dojo can produce. On GitHub
@@ -369,6 +373,71 @@ both the on-dojo activation and the off-dojo refusal). Lives in
 `DojoCloudSave.cs` (`SetSpeed`/`ToggleDebugSpeed`) + the keydown listener in
 `DojoFileSave.jslib`. The modifier is re-asserted every frame while active
 (scene reloads recreate `Main` with the default), and toggling off restores 1.
+
+## Combat hotkeys + skill-grid width clamp (PUBLIC, desktop)
+
+Community request (2026-07-16): **Q W E / A S D fire the six combat loadout
+slots.** The mapping mirrors the game's own fixed layout — `MAX_SLOTS = 6`
+(`PlayerSkills`), rendered 3 per row (`BattleSkillsCollectionView`), row-major,
+and empty slots keep their index in `buttons`, so key *i* is always slot *i*.
+All logic lives in `scripts/webgl/BattleSkillsHotkeys.cs`, the `partial` other
+half of `BattlePlayerSkillsView` (same contract as the settings popup: the
+decompiled file gains only the word `partial`, patch 13). Firing goes through
+`BattleSkillButton.OnClick()` — the exact tap path, validation included — and
+scoping is structural: the component's `Update` only runs while the battle
+view is active, so no key fires from another page or the stage-select screen.
+
+Key letters are drawn top-left on each button by cloning the button's own
+`skillName` Text (fonts/colors stay right in both themes — dark mode never
+recolors these buttons). **Labels are desktop-only** (`Application.
+isMobilePlatform` is true in mobile browsers on WebGL); the keys themselves
+are bound everywhere and simply inert without a keyboard. This is a PUBLIC
+feature — nothing dojo-gated about it.
+
+The same file clamps the grid width: the scene's "Skills" container is
+stretch-anchored edge-to-edge, and since the canvas scales by height, a 16:9
+desktop stretched it to ~2200 reference px (buttons scattered across the
+screen — Aaron's report). `ClampGridWidth()` re-anchors it to a centered
+680-px column (the 720 phone design minus the panel's insets) whenever it
+measures wider; phones measure at/under the cap and are never touched.
+
+**Headless coverage gap:** no automated test enters a battle, so the hotkey
+firing, labels, and clamp are verified by eye on the dojo (a dev-build probe
+via `battle_transition_probe.mjs` is the pattern if this ever needs
+automation). What IS asserted: D no longer touches debug speed, and backtick
+does (`cloud_save_test.mjs`).
+
+## Background-tab contract (PUBLIC): audio mute + hidden-time credit
+
+Player question (2026-07-16): can the game live in a pinned tab for long
+sessions? What the browser actually does to this build: a **hidden** tab's
+main loop freezes entirely (Unity WebGL is rAF-driven and browsers stop rAF),
+while a **visible-but-unfocused** window keeps running normally
+(`runInBackground: 1`). The engine registers **no visibilitychange callback**
+(verified in the built framework.js — the only two listeners are ours) and
+`OnApplicationPause` never fires on WebGL, so before this fix the hidden hours
+were simply LOST: no simulation, no offline credit, until a page (re)load ran
+`UpdateJobsForPausedTime`.
+
+Fix, in `DojoSave.jslib` (`DojoInstallFocusHooks`) + `DojoCloudSave.cs`:
+
+- **Hidden → visible credits the gap.** Save-on-hide already stamps
+  `Main.pausedDateTime` at the moment of hiding; on return,
+  `CreditHiddenTime()` drives `Main.OnApplicationPause(false)` via
+  `GameObject.SendMessage` — the game's own Android background-return path —
+  so `UpdateJobsForPausedTime` replays the gap with real `Job.DoJob` steps
+  (caps, prestige, boosts all honored). Credit fires ONLY on hidden→visible;
+  mere focus loss leaves the loop running and crediting there would
+  double-count. A pinned tab now behaves exactly like closing and reopening.
+- **Audio mutes while backgrounded** (player request): hidden OR unfocused →
+  `AudioListener.volume = 0`, restored on return. Deliberately not
+  `Main.audioMuted` (the player-owned settings mute, a per-play check) — the
+  two channels can't clobber each other. WebAudio otherwise keeps playing from
+  a frozen hidden tab.
+
+Both are PUBLIC features, asserted headlessly in `cloud_save_test.mjs` (the
+hooks read `document.hidden`/`hasFocus()`, so the test overrides those and
+dispatches the events).
 
 ## Remote debug logging
 

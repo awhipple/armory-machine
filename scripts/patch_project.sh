@@ -68,6 +68,13 @@ echo "  cloud save: DojoCloudSave.cs + SettingsPopupViewCloud.cs"
 cp "$ROOT/scripts/webgl/DojoRemoteLog.cs"           "$SRC/DojoRemoteLog.cs"
 echo "  remote log: DojoRemoteLog.cs"
 
+# Combat hotkeys (community request): QWE/ASD fire the six loadout slots, with
+# the key letters drawn on the buttons on desktop browsers only. Same pattern
+# as the settings popup: all logic in our file, the decompiled class only gains
+# the word `partial` (patch 13 below).
+cp "$ROOT/scripts/webgl/BattleSkillsHotkeys.cs"     "$SRC/BattleSkillsHotkeys.cs"
+echo "  combat hotkeys: BattleSkillsHotkeys.cs"
+
 # --- wide-screen canvas -----------------------------------------------------
 # The canvas is designed for 720x1280 (portrait phone). Main.Awake() nudges
 # CanvasScaler.matchWidthOrHeight to 0.6 whenever the aspect exceeds 0.7 -- a
@@ -387,13 +394,21 @@ patch("NavMenuView.cs",
 #     Inserted BEFORE File.Copy on purpose -- patch 5's second half tests for a
 #     contiguous run starting at that line, and splitting it would make this script
 #     non-idempotent.
-patch("SaveManager.cs",
-      "\t\t\t\tbinaryFormatter.Serialize(serializationStream, saveState);\n\t\t\t}\n"
-      "\t\t\tFile.Copy(text + \"GameSave.bin\"",
-      "\t\t\t\tbinaryFormatter.Serialize(serializationStream, saveState);\n\t\t\t}\n"
-      "\t\t\tDojoCloudSave.StampSave();\n"
-      "\t\t\tFile.Copy(text + \"GameSave.bin\"",
-      "SaveManager: stamp each save with its write time")
+#
+#     Guarded on StampSave's mere presence rather than patch()'s exact-text test:
+#     patch 12b below rewrites this whole region (sidecar serialize), so on a
+#     re-run against an already-patched tree the exact inserted text no longer
+#     exists and patch() would wrongly report PATTERN NOT FOUND and abort.
+if "DojoCloudSave.StampSave();" in (src / "SaveManager.cs").read_text():
+    print("  SaveManager.cs: already patched (stamp each save with its write time)")
+else:
+    patch("SaveManager.cs",
+          "\t\t\t\tbinaryFormatter.Serialize(serializationStream, saveState);\n\t\t\t}\n"
+          "\t\t\tFile.Copy(text + \"GameSave.bin\"",
+          "\t\t\t\tbinaryFormatter.Serialize(serializationStream, saveState);\n\t\t\t}\n"
+          "\t\t\tDojoCloudSave.StampSave();\n"
+          "\t\t\tFile.Copy(text + \"GameSave.bin\"",
+          "SaveManager: stamp each save with its write time")
 
 # 12. The combat freeze after the first boss (KNOWN_ISSUES top section).
 #     BinaryFormatter cannot serialize ANY ItemWithQuantity on IL2CPP: its
@@ -509,6 +524,17 @@ patch("Main.cs",
       "\t\t\tsaveGameTimer = 0f;\n"
       "\t\t\tSaveState();\n\t\t}",
       "Main: reset the autosave timer before saving (freeze death-loop guard)")
+
+# 13. Combat hotkeys. QWE/ASD map to the six loadout slots -- the grid the game
+#     itself fixes at 3 per row x 2 rows, indices stable even across empty
+#     slots. All logic lives in OUR BattleSkillsHotkeys.cs (copied in above);
+#     the decompiled class gains only the word `partial`, same contract as
+#     SettingsPopupView. Neither this class nor its base defines Update(), so
+#     the partial adding one collides with nothing.
+patch("BattlePlayerSkillsView.cs",
+      "public class BattlePlayerSkillsView : BattleSkillsCollectionView<BattleSkillButton, BattleSkill>",
+      "public partial class BattlePlayerSkillsView : BattleSkillsCollectionView<BattleSkillButton, BattleSkill>",
+      "BattlePlayerSkillsView: partial, so the combat-hotkeys half can live in our own file")
 
 PY
 

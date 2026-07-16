@@ -296,6 +296,38 @@ label. In `gen_ui_shaders.py`'s SKIP set. Only Aaron can judge whether it looks
 
 ---
 
+## 🟠 BUILT (needs Aaron's eyes): combat hotkeys (QWE/ASD) + skill-grid width clamp
+
+Community request (2026-07-16). Q W E / A S D fire combat loadout slots 1–6;
+the key letters render top-left on each button **on desktop browsers only**
+(phones look unchanged). The same change clamps the stretch-anchored "Skills"
+container to a centered 680-px column so a wide desktop window no longer
+scatters the three button columns across the screen. The dojo debug-speed key
+moved **D → backtick** to make room (D is slot 6).
+
+All in `scripts/webgl/BattleSkillsHotkeys.cs` (partial of
+`BattlePlayerSkillsView`) — see CLAUDE.md § Combat hotkeys. **Nothing headless
+enters a battle**, so what needs eyes on the dojo: letters legible and placed
+right (top-left, 55% alpha, both themes), keys firing the right slots, grid
+width feeling right on desktop, phone genuinely untouched, and backtick still
+toggling ×100.
+
+---
+
+## 🟠 BUILT (needs Aaron's eyes): background-tab audio mute + hidden-time credit
+
+Player question/request (2026-07-16): long sessions in a pinned tab, and sound
+should stop when the tab isn't focused. Was actually broken worse than asked:
+a hidden tab froze the game (rAF stops) and the hidden hours were LOST — no
+offline credit until a reload. Now: hidden→visible drives the game's own
+`OnApplicationPause(false)` path (offline credit, like closing/reopening), and
+audio mutes whenever the tab is hidden or the window unfocused. Both public,
+headlessly asserted (`cloud_save_test.mjs`); see CLAUDE.md § Background-tab
+contract. Eyes-on check: park the tab a few minutes, come back — resources
+jumped and sound cut/restored cleanly.
+
+---
+
 ## ✅ FIXED: end-of-combat wipe  ·  ✅ FIXED: start-of-combat text
 
 **End of combat.** `BattleEndOverlayView` animates `_MosaicDivisionFactor` from

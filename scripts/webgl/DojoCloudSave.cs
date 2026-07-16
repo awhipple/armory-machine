@@ -99,6 +99,9 @@ public class DojoCloudSave : MonoBehaviour
 
 	[System.Runtime.InteropServices.DllImport("__Internal")]
 	private static extern void DojoInstallDebugKey();
+
+	[System.Runtime.InteropServices.DllImport("__Internal")]
+	private static extern void DojoInstallFocusHooks();
 #else
 	private static void DojoReloadAfterSync()
 	{
@@ -121,6 +124,10 @@ public class DojoCloudSave : MonoBehaviour
 	}
 
 	private static void DojoInstallDebugKey()
+	{
+	}
+
+	private static void DojoInstallFocusHooks()
 	{
 	}
 #endif
@@ -146,7 +153,53 @@ public class DojoCloudSave : MonoBehaviour
 			DojoInstallFileSave(SavePath, StampPath);
 			ParseDebugSpeed();
 			DojoInstallDebugKey();
+			DojoInstallFocusHooks();
 		}
+	}
+
+	// --- focus/visibility (PUBLIC: background-tab audio + offline credit) -----
+	//
+	// Both invoked from DojoSave.jslib's focus hooks. See the comment there for
+	// why a browser needs these at all (no visibility callback in this build,
+	// runInBackground=1).
+
+	/// Mute while the tab is hidden or the window unfocused. Deliberately NOT
+	/// the game's own mute (Main.audioMuted, a per-play check the player owns
+	/// via settings) -- AudioListener.volume is a separate channel nothing else
+	/// in this game touches, so the two never clobber each other.
+	public void SetAudioFocus(int focused)
+	{
+		float target = (focused != 0) ? 1f : 0f;
+		if (AudioListener.volume != target)
+		{
+			AudioListener.volume = target;
+			Debug.Log((focused != 0) ? "[dojo] audio unmuted (tab focused)"
+				: "[dojo] audio muted (tab backgrounded)");
+		}
+	}
+
+	/// The tab just came back from hidden, where the main loop was frozen and
+	/// no time passed for the game. SaveOnHide stamped Main.pausedDateTime at
+	/// the moment of hiding, so driving the game's own OnApplicationPause(false)
+	/// -- the Android background-return path -- credits exactly the hidden gap
+	/// through UpdateJobsForPausedTime (real Job.DoJob steps: caps, prestige and
+	/// boost multipliers all honored). Its startupComplete/jobs guards make this
+	/// a no-op during boot.
+	public void CreditHiddenTime()
+	{
+		if (SaveManager.SuspendWrites)
+		{
+			return;   // an import/download is mid-flight; a reload is imminent
+		}
+		Main main = UnityEngine.Object.FindAnyObjectByType<Main>();
+		if (main == null)
+		{
+			return;
+		}
+		double hiddenSeconds = (DateTime.Now - main.pausedDateTime).TotalSeconds;
+		main.gameObject.SendMessage("OnApplicationPause", false, SendMessageOptions.DontRequireReceiver);
+		Debug.Log("[dojo] tab return: crediting ~" + hiddenSeconds.ToString("F0")
+			+ "s spent hidden via the pause path");
 	}
 
 	// --- debug speed (DOJO ONLY) ---------------------------------------------
@@ -202,10 +255,11 @@ public class DojoCloudSave : MonoBehaviour
 
 	public static float DebugSpeedValue => debugSpeed;
 
-	/// The interactive entry point: the page's D key (DojoFileSave.jslib
-	/// SendMessages here). Toggles x100 on/off. A "secret developer option" by
-	/// Aaron's choice -- no settings row, keyboard only, so in practice it's a
-	/// desktop-dojo tool (?speed= still works anywhere a URL bar exists).
+	/// The interactive entry point: the page's backtick key (DojoFileSave.jslib
+	/// SendMessages here; was D until D became combat hotkey slot 6). Toggles
+	/// x100 on/off. A "secret developer option" by Aaron's choice -- no settings
+	/// row, keyboard only, so in practice it's a desktop-dojo tool (?speed=
+	/// still works anywhere a URL bar exists).
 	public void ToggleDebugSpeed()
 	{
 		if (state != State.Ready)
