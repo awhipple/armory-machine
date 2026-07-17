@@ -152,6 +152,14 @@ async function run() {
       check(/state=Absent/.test(hit), 'off-dojo probe reports Absent (feature hides itself)', hit.trim());
     } catch (e) { check(false, 'off-dojo probe ran', e.message); }
 
+    // A fresh file boots with the nav menu locked, so the settings button must
+    // park itself on the main screen (public feature, EarlySettingsButton.cs).
+    {
+      const hit = await waitForLog(lines, /early settings button parked/, 30_000, 'the early settings park')
+        .catch(e => { check(false, 'settings button parked on a fresh file', e.message); return null; });
+      if (hit) check(true, 'settings button parked on a fresh file', hit.trim());
+    }
+
     // ---------- save-file export/import (what replaces the cloud rows here) ----
     // Export: force-saves the live game, then hands GameSave.bin to the browser.
     // The headless browser can't observe a real download, so DojoFileSave.jslib

@@ -348,6 +348,19 @@ buttons on desktop AND on phone.
 
 ---
 
+## 🟠 BUILT (needs Aaron's eyes): settings button on a brand-new file
+
+Community request (2026-07-16). A fresh file couldn't open settings at all
+(the button lives on the Research page; nav unlocks at the first heat
+threshold). The real button now parks at the bottom-right of the screen until
+the nav menu unlocks, then snaps back to its normal Research-page spot. See
+CLAUDE.md § Early settings button. Eyes-on: new file (or Reset Progress) →
+SETTINGS bottom-right, opens the popup, dark mode recolors it; grind to the
+nav unlock → button disappears from the corner and is back at the bottom of
+Research. Existing saves: nothing visible changes.
+
+---
+
 ## ✅ FIXED: end-of-combat wipe  ·  ✅ FIXED: start-of-combat text
 
 **End of combat.** `BattleEndOverlayView` animates `_MosaicDivisionFactor` from

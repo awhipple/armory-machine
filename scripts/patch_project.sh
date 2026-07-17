@@ -82,6 +82,12 @@ cp "$ROOT/scripts/webgl/UpgradeOptionsWide.cs"      "$SRC/UpgradeOptionsWide.cs"
 cp "$ROOT/scripts/webgl/StatsViewWide.cs"           "$SRC/StatsViewWide.cs"
 echo "  widescreen upgrades: UpgradeOptionsWide.cs + StatsViewWide.cs"
 
+# Settings on a brand-new file: the SETTINGS button is unreachable until the
+# nav menu unlocks (it lives on the Research page). Our watcher re-parents the
+# real button to the bottom-right until then; patch 16 is the one-line install.
+cp "$ROOT/scripts/webgl/EarlySettingsButton.cs"     "$SRC/EarlySettingsButton.cs"
+echo "  early settings: EarlySettingsButton.cs"
+
 # --- wide-screen canvas -----------------------------------------------------
 # The canvas is designed for 720x1280 (portrait phone). Main.Awake() nudges
 # CanvasScaler.matchWidthOrHeight to 0.6 whenever the aspect exceeds 0.7 -- a
@@ -602,6 +608,15 @@ patch("StatsView.cs",
       "\t\tfloat slots = (float)StatSlots;\n"
       "\t\tstatColumnOffset = (width2 - width * slots) / slots;",
       "StatsView: columns align with the upgrade buttons' slot grid")
+
+# 16. Settings on a brand-new file. Installed right before startupComplete:
+#     after settingsButton.Initialize (the click action must be wired) and
+#     after the save's unlocks were replayed (navMenu.activeSelf is the
+#     "already past the unlock?" test). All logic in EarlySettingsButton.cs.
+patch("Main.cs",
+      "\t\tstartupComplete = true;",
+      "\t\tDojoEarlySettings.Install(this);\n\t\tstartupComplete = true;",
+      "Main: park the settings button on screen until the nav menu unlocks")
 
 PY
 

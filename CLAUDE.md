@@ -437,6 +437,26 @@ subtree), so the two grids can never disagree. Init order is safe:
 `JobPanelView.Initialize`, and both repositioners fire 0.1 s later reading
 live values.
 
+## Early settings button (PUBLIC): settings reachable on a brand-new file
+
+Community request (2026-07-16): the SETTINGS button lives at the bottom of the
+Research page's scroll content, and the nav menu (Research tab included) only
+unlocks at the first heat threshold — so a fresh file had NO way to open
+settings. `scripts/webgl/EarlySettingsButton.cs` **re-parents the real
+button** (not a clone) to the bottom-right of the always-active game area —
+where the nav bar will later appear — while the nav menu is locked, and a
+watcher component on the button restores it (parent, sibling index, full rect)
+the frame the nav menu activates, then destroys itself. Moving the real button
+keeps its click action, popup portal, and `ToggleDarkMode` recoloring wired
+for free. Patch 16 installs it right before `startupComplete = true` in
+Main's startup — after `settingsButton.Initialize` (click wired) and after
+the save's unlocks replay, so `navMenu.gameObject.activeSelf` is the "already
+past the unlock?" test and normal saves never see any of this. Battles also
+deactivate the nav menu, but combat is unreachable pre-nav and the watcher is
+gone after the first unlock, so it can never re-park. `cloud_save_test.mjs`
+asserts the park on a fresh boot; the restore needs 9 heat of real play —
+Aaron's eyes.
+
 ## Background-tab contract (PUBLIC): audio mute + hidden-time credit
 
 Player question (2026-07-16): can the game live in a pinned tab for long
