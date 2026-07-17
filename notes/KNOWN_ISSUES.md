@@ -361,6 +361,28 @@ Research. Existing saves: nothing visible changes.
 
 ---
 
+## 🟠 FIXED IN CODE (needs Aaron's retry): file import silently discarded — premature reload on a slow IndexedDB flush
+
+Live, 2026-07-16 evening: Aaron exported his far-along save, reset to test the
+early settings button, then couldn't import the file back — three attempts,
+still the fresh game. Remote-sink forensics: every attempt reloaded at +4.2s,
+i.e. `DojoReloadAfterSync`'s flat 4s fallback fired with `FS.syncfs` still
+pending, and the reload discarded the imported bytes; a save-on-hide in the
+same window didn't persist either (his browser was stalling IndexedDB write
+transactions). All invisible because the jslib logged via `console.*`, which
+the remote sink can't hear.
+
+Fixes (430f2fd): reload only on a CONFIRMED flush (retry at 8s, give up
+loudly at 30s); every autosave flush reports failed/slow through the new
+`RemoteNote` (jslib → `Debug.Log` → sink); the import path narrates its
+write. Headless: his actual file round-trips, flush confirms in ~140ms.
+
+If an import still fails after this: suspect another same-origin game tab
+holding the IndexedDB lock — close ALL armory tabs, reopen one, retry. The
+sink now shows exactly which step stalls.
+
+---
+
 ## ✅ FIXED: end-of-combat wipe  ·  ✅ FIXED: start-of-combat text
 
 **End of combat.** `BattleEndOverlayView` animates `_MosaicDivisionFactor` from

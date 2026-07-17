@@ -334,6 +334,15 @@ public class DojoCloudSave : MonoBehaviour
 		}
 	}
 
+	/// Route a note from the page's JS layer through Debug.Log, so it reaches
+	/// the remote debug sink (which hears Unity logs and window.onerror, but
+	/// NOT plain console.log from our jslibs -- a gap that hid the import
+	/// failure of 2026-07-16). SendMessage("DojoCloudSave", "RemoteNote", msg).
+	public void RemoteNote(string msg)
+	{
+		Debug.Log("[dojo] " + msg);
+	}
+
 	/// The page is going away (closed, refreshed, or backgrounded on a phone).
 	/// Autosave only runs every SAVE_GAME_INTERVAL, so without this you lose
 	/// whatever happened since the last tick. Invoked from DojoSave.jslib.

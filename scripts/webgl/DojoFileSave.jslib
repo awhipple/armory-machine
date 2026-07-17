@@ -20,6 +20,9 @@ mergeInto(LibraryManager.library, {
       var savePath = UTF8ToString(savePathPtr);
       var stampPath = UTF8ToString(stampPathPtr);
       window.__dojoApplySaveImport = function (bytes, lastModifiedMs) {
+        var note = function (m) {
+          try { Module.SendMessage('DojoCloudSave', 'RemoteNote', m); } catch (e) {}
+        };
         try {
           // Stop the 60s autosave from writing the old in-memory state back
           // over the file between this write and the reload.
@@ -30,10 +33,13 @@ mergeInto(LibraryManager.library, {
           // for the "which copy is newer" confirms; harmless if the file was
           // copied around since. 0/absent falls back to the save's own stamp.
           if (lastModifiedMs > 0) FS.writeFile(stampPath, String(lastModifiedMs));
-          console.log('[dojo] save file import: ' + bytes.length + ' bytes; reloading');
+          // Through RemoteNote, not console.log: the remote sink can't hear
+          // console.*, which is how the 2026-07-16 import failure stayed dark.
+          note('save file import: wrote ' + bytes.length + ' bytes (stamp '
+            + lastModifiedMs + '); flushing + reloading');
           _DojoReloadAfterSync();
         } catch (e) {
-          console.error('[dojo] save file import failed:', e);
+          note('save file import FAILED before the flush: ' + e);
           try { Module.SendMessage('DojoCloudSave', 'ResumeAfterFailedImport'); } catch (e2) {}
         }
       };

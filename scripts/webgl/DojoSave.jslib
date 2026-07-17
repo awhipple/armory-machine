@@ -8,15 +8,30 @@
 mergeInto(LibraryManager.library, {
 
   // Push MEMFS -> IndexedDB. Called after every SaveManager write.
+  //
+  // Slow or failed flushes are reported through Unity (RemoteNote -> Debug.Log
+  // -> remote sink): a flush that silently never lands means an idle game is
+  // quietly not saving, which is exactly what happened live on 2026-07-16.
   DojoSyncFS: function () {
     try {
       if (typeof FS === 'undefined' || typeof FS.syncfs !== 'function') {
         console.warn('[dojo] no FS.syncfs; save will not persist');
         return;
       }
+      var note = function (m) {
+        try { Module.SendMessage('DojoCloudSave', 'RemoteNote', m); } catch (e) {}
+      };
+      var t0 = Date.now();
+      var landed = false;
       FS.syncfs(false, function (err) {
-        if (err) console.error('[dojo] syncfs failed:', err);
+        landed = true;
+        var ms = Date.now() - t0;
+        if (err) note('syncfs FAILED after ' + ms + 'ms: ' + err);
+        else if (ms > 3000) note('syncfs slow: ' + ms + 'ms');
       });
+      setTimeout(function () {
+        if (!landed) note('syncfs still pending after 10s -- saves may not be persisting');
+      }, 10000);
     } catch (e) {
       console.error('[dojo] syncfs threw:', e);
     }
@@ -100,27 +115,58 @@ mergeInto(LibraryManager.library, {
   },
 
   // Flush MEMFS -> IndexedDB and only THEN reload the page. Used after pulling a
-  // cloud save down over the local one: FS.syncfs is asynchronous, so a plain
-  // location.reload() races it and would throw away the save we just wrote.
+  // cloud save down over the local one, and by the file import: FS.syncfs is
+  // asynchronous, so a plain location.reload() races it and would throw away
+  // the save we just wrote.
   //
   // Reloading (rather than re-hydrating the live game) is deliberate -- it makes
   // the running Main's in-memory state irrelevant, so its 60s autosave can't
   // overwrite the file we just downloaded.
+  //
+  // History: this used to reload after a flat 4s whether or not the flush had
+  // completed. On 2026-07-16 Aaron's browser stalled the IndexedDB transaction
+  // past 4s on every import attempt, and the premature reload discarded the
+  // imported save each time -- silently, because the failure lines were plain
+  // console.* which the remote sink can't hear. Now: reload the moment the
+  // flush confirms; retry the flush at 8s; give up (and say so through the
+  // sink) only after 30s. A slow flush costs seconds, a discarded one costs
+  // the save.
   DojoReloadAfterSync: function () {
     var reload = function () { try { location.reload(); } catch (e) {} };
+    var note = function (m) {
+      try { Module.SendMessage('DojoCloudSave', 'RemoteNote', m); } catch (e) {}
+    };
     try {
       if (typeof FS === 'undefined' || typeof FS.syncfs !== 'function') {
         console.warn('[dojo] no FS.syncfs; reloading without a flush');
         reload();
         return;
       }
+      var t0 = Date.now();
       var done = false;
-      var once = function () { if (!done) { done = true; reload(); } };
-      FS.syncfs(false, function (err) {
-        if (err) console.error('[dojo] syncfs before reload failed:', err);
-        once();
-      });
-      setTimeout(once, 4000);   // never strand the player on a syncfs that never calls back
+      var once = function (how) {
+        if (done) return;
+        done = true;
+        note('reload-after-sync: ' + how + ' after ' + (Date.now() - t0) + 'ms');
+        reload();
+      };
+      var attempt = function (label) {
+        FS.syncfs(false, function (err) {
+          if (err) { note('reload-after-sync: ' + label + ' flush error: ' + err); once(label + '-error'); }
+          else once(label + '-flushed');
+        });
+      };
+      attempt('flush');
+      setTimeout(function () {
+        if (done) return;
+        note('reload-after-sync: flush still pending at 8s; retrying');
+        attempt('retry');
+      }, 8000);
+      setTimeout(function () {
+        if (done) return;
+        note('reload-after-sync: GIVING UP at 30s -- the written save may not persist');
+        once('timeout');
+      }, 30000);
     } catch (e) {
       console.error('[dojo] reload-after-sync threw:', e);
       reload();
