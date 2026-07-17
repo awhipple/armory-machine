@@ -22,6 +22,13 @@ using UnityEngine;
 // itself at the first unlock, so it can never re-park the button later.
 public static class DojoEarlySettings
 {
+	/// True while the button is parked on the main screen. ResearchController
+	/// syncs the button's active state to the research page's visibility on
+	/// every view refresh (that page is ALWAYS hidden pre-nav, so the sync
+	/// switches an unpatched parked button straight back off); patch 16b makes
+	/// both sync sites honor this flag.
+	public static bool Parked;
+
 	public static void Install(Main main)
 	{
 		if (main == null || main.navMenu == null || main.settingsButton == null)
@@ -69,6 +76,41 @@ public class DojoEarlySettingsWatcher : MonoBehaviour
 		rectTransform.pivot = new Vector2(1f, 0f);
 		rectTransform.anchoredPosition = new Vector2(-15f, 15f);
 		rectTransform.sizeDelta = originalSizeDelta;
+		// ResearchController has already synced the button off by now (its page
+		// is hidden); flag first so its next sync leaves us alone, then wake the
+		// button up -- an inactive GameObject also never runs this watcher.
+		DojoEarlySettings.Parked = true;
+		base.gameObject.SetActive(true);
+		DumpState("parked");
+	}
+
+	private void OnDestroy()
+	{
+		// Covers both the normal restore and a scene teardown (Reset Progress
+		// reloads the scene; statics survive it).
+		DojoEarlySettings.Parked = false;
+	}
+
+	private int frames;
+
+	/// Diagnostic: the park is asserted headlessly, but "parked" and "visible"
+	/// are different claims -- log where the button actually ended up.
+	private void DumpState(string when)
+	{
+		System.Text.StringBuilder sb = new System.Text.StringBuilder("[dojo] early settings ");
+		sb.Append(when);
+		sb.Append(": activeInHierarchy=").Append(base.gameObject.activeInHierarchy);
+		sb.Append(" worldPos=").Append(base.transform.position.ToString("F1"));
+		sb.Append(" scale=").Append(base.transform.lossyScale.ToString("F2"));
+		for (Transform t = base.transform; t != null; t = t.parent)
+		{
+			sb.Append(" | ").Append(t.name);
+			if (!t.gameObject.activeSelf)
+			{
+				sb.Append("(OFF)");
+			}
+		}
+		Debug.Log(sb.ToString());
 	}
 
 	private void Update()
@@ -77,6 +119,10 @@ public class DojoEarlySettingsWatcher : MonoBehaviour
 		{
 			Object.Destroy(this);
 			return;
+		}
+		if (++frames == 90)
+		{
+			DumpState("state@90f");
 		}
 		if (!main.navMenu.gameObject.activeSelf)
 		{

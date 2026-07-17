@@ -457,6 +457,16 @@ gone after the first unlock, so it can never re-park. `cloud_save_test.mjs`
 asserts the park on a fresh boot; the restore needs 9 heat of real play —
 Aaron's eyes.
 
+**Gotcha (cost one live round-trip): `ResearchController` OWNS the button's
+active state** — it syncs `SetActive(research page visible)` at init and on
+every view refresh, which forced the parked button straight back off (and a
+component on an inactive object never runs `Update`, so the watcher stalled
+too). Patch 16b makes both sync sites honor `DojoEarlySettings.Parked`;
+`Park()` flags first, then activates the button. The watcher logs an
+ancestor/visibility dump at park and at frame 90 (`webgl_console.mjs` shows
+it) — check `activeInHierarchy=True` there before assuming a park regression
+is positional.
+
 ## Background-tab contract (PUBLIC): audio mute + hidden-time credit
 
 Player question (2026-07-16): can the game live in a pinned tab for long

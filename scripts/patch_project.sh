@@ -618,6 +618,26 @@ patch("Main.cs",
       "\t\tDojoEarlySettings.Install(this);\n\t\tstartupComplete = true;",
       "Main: park the settings button on screen until the nav menu unlocks")
 
+# 16b. ResearchController OWNS the settings button's active state: it syncs
+#      SetActive(research page visible) at init AND on every view refresh.
+#      Pre-nav that page is always hidden, so the sync forces a parked button
+#      straight back off (found live: the parked button never showed). Both
+#      sync sites must honor the parked flag. The line appears twice with
+#      identical text, so this replaces every occurrence, not just the first.
+p = src / "ResearchController.cs"
+t = p.read_text()
+old_line = "\t\tsettingsButtonView.gameObject.SetActive(base.gameObject.activeInHierarchy);"
+new_line = "\t\tsettingsButtonView.gameObject.SetActive(base.gameObject.activeInHierarchy || DojoEarlySettings.Parked);"
+if new_line in t:
+    print("  ResearchController.cs: already patched (parked settings button survives the sync)")
+elif old_line not in t:
+    print("  ResearchController.cs: PATTERN NOT FOUND -- parked settings button", file=sys.stderr)
+    sys.exit(1)
+else:
+    n = t.count(old_line)
+    p.write_text(t.replace(old_line, new_line))
+    print(f"  ResearchController.cs: parked settings button survives the visibility sync ({n} sites)")
+
 PY
 
 echo "patch complete"
