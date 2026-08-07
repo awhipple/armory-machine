@@ -163,12 +163,56 @@ public class DojoCloudSave : MonoBehaviour
 	// why a browser needs these at all (no visibility callback in this build,
 	// runInBackground=1).
 
+	// The mute has an opt-OUT: "Background Audio" on the settings page (web
+	// only, off by default). One player asked for pinned-tab silence
+	// (2026-07-16, the mute); another asked for the opposite -- the machinery
+	// droning from a background tab as lo-fi ambience (2026-08-07). Conflicting
+	// requests, so it's a per-player pref, and the mute stays the default.
+	// What "on" actually delivers: a hidden tab's main loop is frozen, but
+	// WebAudio keeps playing, so already-running loops (the job hum) carry on;
+	// a visible-but-unfocused window simulates normally and sounds fully.
+
+	private const string BG_AUDIO_PREF = "DojoBackgroundAudio";
+
+	public static bool BackgroundAudioEnabled
+	{
+		get { return PlayerPrefs.GetInt(BG_AUDIO_PREF, 0) != 0; }
+	}
+
+	/// Instance + int so the settings row and the headless test share one entry
+	/// point (SendMessage'able, the UploadNow/DownloadNow contract).
+	public void SetBackgroundAudio(int enabled)
+	{
+		PlayerPrefs.SetInt(BG_AUDIO_PREF, (enabled != 0) ? 1 : 0);
+		PlayerPrefs.Save();
+		if (enabled != 0)
+		{
+			AudioListener.volume = 1f;   // lift a background-mute already in effect
+		}
+		Debug.Log("[dojo] background audio " + ((enabled != 0) ? "on" : "off"));
+	}
+
+	// One "kept" line per background stint, not one per event -- a single tab
+	// switch fires both blur and visibilitychange, and remote logging ships
+	// every line.
+	private static bool bgAudioKeptLogged;
+
 	/// Mute while the tab is hidden or the window unfocused. Deliberately NOT
 	/// the game's own mute (Main.audioMuted, a per-play check the player owns
 	/// via settings) -- AudioListener.volume is a separate channel nothing else
 	/// in this game touches, so the two never clobber each other.
 	public void SetAudioFocus(int focused)
 	{
+		if (focused == 0 && BackgroundAudioEnabled)
+		{
+			if (!bgAudioKeptLogged)
+			{
+				bgAudioKeptLogged = true;
+				Debug.Log("[dojo] audio kept (background audio on)");
+			}
+			return;
+		}
+		bgAudioKeptLogged = false;
 		float target = (focused != 0) ? 1f : 0f;
 		if (AudioListener.volume != target)
 		{

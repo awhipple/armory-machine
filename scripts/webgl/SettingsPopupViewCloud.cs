@@ -31,6 +31,24 @@ using UnityEngine;
 // The vocabularies are deliberately disjoint (TO/FROM CLOUD vs EXPORT/IMPORT):
 // an earlier draft said UPLOAD/DOWNLOAD on both pairs and Aaron found it
 // genuinely confusing which was which. See DojoCloudSave.cs.
+//
+// There is also a "Background Audio" row (web only, off by default) -- the
+// opt-out of the background-tab mute (see DojoCloudSave.SetAudioFocus). It sits
+// directly under Toggle Sound so the two audio rows read as a pair, which slides
+// the original Dark Mode / Credits / Reset rows down one slot. Full web layout:
+//
+//     0  Toggle Sound            [TURN OFF]
+//     1  Background Audio        [TURN ON ]      <- web only
+//     2  Toggle Dark Mode        [TURN ON ]
+//     3  Show Credits            [  SHOW  ]
+//     4  Reset Progress          [ RESET  ]
+//     5  This device: Jul 9, 7:42 PM        [ TO CLOUD ]   <- dojo only
+//     6  Cloud: Jul 8, 9:15 PM              [FROM CLOUD]   <- dojo only
+//     7  Save file                   [EXPORT] [IMPORT]     <- slot 5 off-dojo
+//
+// The popup was drawn for six rows; SizePopupForRows() grows it from the live
+// row count (8 on the dojo, 6 elsewhere), so added rows can never spill again.
+// On Android none of this runs and the original four-row popup is untouched.
 public partial class SettingsPopupView
 {
 	// Two side-by-side buttons must share the row with its label; the prefab's
@@ -38,6 +56,8 @@ public partial class SettingsPopupView
 	private const float FILE_BUTTON_WIDTH = 135f;
 
 	private const float FILE_BUTTON_GAP = 10f;
+
+	private SettingsToggleSectionView bgAudioSection;
 
 	private SettingsToggleSectionView cloudUploadSection;
 
@@ -58,7 +78,7 @@ public partial class SettingsPopupView
 
 	private bool cloudBusy;
 
-	private bool popupStretched;
+	private float popupBaseHeight;
 
 	private string cloudNotice = "";
 
@@ -70,12 +90,24 @@ public partial class SettingsPopupView
 	/// Called from Initialize(), just before ShowToggles().
 	private void InitializeCloudSaveRows()
 	{
-		cloudUploadSection = CreateToggle("CloudUploadSection", "This device", CloudUpload, 4, "TO CLOUD");
-		cloudDownloadSection = CreateToggle("CloudDownloadSection", "Cloud", CloudDownload, 5, "FROM CLOUD");
+		// Background Audio goes under Toggle Sound; the three original rows
+		// below it move down one slot. Web only -- on Android there is no tab
+		// to background, and the original popup stays byte-for-byte.
+		if (!string.IsNullOrEmpty(Application.absoluteURL))
+		{
+			bgAudioSection = CreateToggle("BackgroundAudioSection", "Background Audio",
+				ToggleBackgroundAudio, 1, GetTextForAudioStatus(DojoCloudSave.BackgroundAudioEnabled));
+			darkModeToggleSection.gameObject.GetRectTransform().SetAnchoredPositionY(-80f * 2f);
+			creditsToggleSection.gameObject.GetRectTransform().SetAnchoredPositionY(-80f * 3f);
+			resetProgressSection.gameObject.GetRectTransform().SetAnchoredPositionY(-80f * 4f);
+		}
 
-		// One row, two buttons: [EXPORT] [IMPORT]. Created in slot 4;
-		// RefreshCloudRows() moves it to 6 whenever the cloud rows occupy 4/5.
-		fileSection = CreateToggle("FileSaveSection", "Save file", FileExport, 4, "EXPORT");
+		cloudUploadSection = CreateToggle("CloudUploadSection", "This device", CloudUpload, 5, "TO CLOUD");
+		cloudDownloadSection = CreateToggle("CloudDownloadSection", "Cloud", CloudDownload, 6, "FROM CLOUD");
+
+		// One row, two buttons: [EXPORT] [IMPORT]. Created in slot 5;
+		// RefreshCloudRows() moves it to 7 whenever the cloud rows occupy 5/6.
+		fileSection = CreateToggle("FileSaveSection", "Save file", FileExport, 5, "EXPORT");
 		RectTransform exportRect = (RectTransform)fileSection.buttonView.transform;
 		exportRect.sizeDelta = new Vector2(FILE_BUTTON_WIDTH, exportRect.sizeDelta.y);
 		GameObject importGo = UnityEngine.Object.Instantiate(
@@ -97,10 +129,26 @@ public partial class SettingsPopupView
 		fileImportButton.textGraphics[0].text = text;
 	}
 
+	/// The "Background Audio" toggle: opt out of the background-tab mute so the
+	/// machinery keeps sounding from a background tab (see DojoCloudSave).
+	private void ToggleBackgroundAudio()
+	{
+		AudioController.PlayAndDestroy("ClickSound", 0.2f);
+		bool on = !DojoCloudSave.BackgroundAudioEnabled;
+		DojoCloudSave.Instance.SetBackgroundAudio(on ? 1 : 0);
+		bgAudioSection.SetButtonText(GetTextForAudioStatus(on));
+	}
+
 	/// Called from SetColors(). ToggleDarkMode() recolors only what it is told to;
 	/// rows it never touches keep their light-mode text on a now-black background.
 	private void SetCloudSaveColors(Color textColor, Color buttonBgColor, Color buttonTextColor)
 	{
+		if (bgAudioSection != null)
+		{
+			bgAudioSection.toggleLabel.color = textColor;
+			bgAudioSection.buttonView.SetButtonBGColor(buttonBgColor);
+			bgAudioSection.buttonView.SetButtonTextColor(buttonTextColor);
+		}
 		if (cloudUploadSection != null)
 		{
 			cloudUploadSection.toggleLabel.color = textColor;
@@ -156,16 +204,22 @@ public partial class SettingsPopupView
 		bool filesMode = web && cloud.state != DojoCloudSave.State.Probing;
 		cloudUploadSection.gameObject.SetActive(present);
 		cloudDownloadSection.gameObject.SetActive(present);
+		// 8 rows when a dojo answers (originals 0-4 + cloud 5/6 + file 7),
+		// 6 elsewhere on the web (originals 0-4 + file 5). Both arguments are
+		// no-ops on Android (present is false there and 6 rows need no growth).
+		SizePopupForRows(present ? 8 : 6);
+		if (bgAudioSection != null)
+		{
+			// Resync on every refresh: the pref can move under an open popup
+			// (the headless test drives SetBackgroundAudio directly).
+			bgAudioSection.SetButtonText(GetTextForAudioStatus(DojoCloudSave.BackgroundAudioEnabled));
+		}
 		if (fileSection != null)
 		{
 			fileSection.gameObject.SetActive(filesMode);
 			if (filesMode)
 			{
-				fileSection.gameObject.GetRectTransform().SetAnchoredPositionY(-80f * (present ? 6f : 4f));
-				if (present)
-				{
-					StretchPopupForDojoRows();
-				}
+				fileSection.gameObject.GetRectTransform().SetAnchoredPositionY(-80f * (present ? 7f : 5f));
 				RefreshFileRow();
 			}
 		}
@@ -222,19 +276,27 @@ public partial class SettingsPopupView
 		}
 	}
 
-	/// On the dojo the file row lands in slot 6, which pokes ~20px past the
-	/// toggles area the popup was designed around (rows 0-5 fit; Aaron saw 6/7
-	/// spill). Grow the popup once by one row height; every layer between it and
-	/// the rows is stretch-anchored, so they all follow.
-	private void StretchPopupForDojoRows()
+	/// The popup was drawn around six 80px rows: its toggles area is 540px, so
+	/// rows 0-5 fit with slack and slot 6 pokes ~20px out (Aaron watched it
+	/// spill before this existed as a one-shot +80 stretch). Sizing is now
+	/// COMPUTED from the row count -- base height plus a row height per row
+	/// past six -- so the next added row cannot reintroduce the overflow.
+	/// Every layer between the popup and the rows is stretch-anchored and
+	/// follows; the popup is center-anchored on a 1280-reference-height canvas,
+	/// so even 8 rows (860px) keep ~185px of margin. Idempotent: absolute
+	/// height from a latched base, safe on every refresh.
+	private void SizePopupForRows(int rows)
 	{
-		if (popupStretched)
-		{
-			return;
-		}
-		popupStretched = true;
 		RectTransform popup = (RectTransform)bgImage.transform.parent;
-		popup.sizeDelta += new Vector2(0f, 80f);
+		if (popupBaseHeight == 0f)
+		{
+			popupBaseHeight = popup.sizeDelta.y;
+		}
+		float height = popupBaseHeight + 80f * Mathf.Max(0, rows - 6);
+		if (popup.sizeDelta.y != height)
+		{
+			popup.sizeDelta = new Vector2(popup.sizeDelta.x, height);
+		}
 	}
 
 	private void RefreshFileRow()

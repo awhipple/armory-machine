@@ -342,10 +342,16 @@ cloud download, adopting the file's `lastModified` as the save's logical time.
 IMPORT two-tap confirms when a local save exists (EXPORT hides for that beat so
 the long confirm text fits). The IMPORT button is a runtime clone of the row's
 own button — the prefab's TouchArea EventTrigger remaps to the clone on
-Instantiate. On the public site (probe = Absent) the row sits alone in slot 4;
-on the dojo it sits BELOW the cloud rows in slot 6, and the popup grows +80
-once to make room (rows 0–5 fit the original 700-tall popup; 6 pokes out —
-Aaron saw it). Vocabularies are deliberately disjoint — cloud buttons say
+Instantiate. On the public site (probe = Absent) the row sits alone in slot 5;
+on the dojo it sits BELOW the cloud rows (5/6) in slot 7. Web builds also
+insert a **Background Audio** row in slot 1 (under Toggle Sound; the original
+Dark Mode/Credits/Reset rows shift to 2/3/4) — see "Background-tab contract"
+below. The popup was drawn for six 80px rows (toggles area 540px; slot 6 pokes
+~20px out — Aaron saw it), so `SizePopupForRows()` sets its height FROM THE
+LIVE ROW COUNT (base + 80 per row past six: 8 rows on the dojo, 6 on the
+public site, original 4 on Android untouched) — computed, not a one-shot
+stretch, so the next added row can't reintroduce the overflow. The row diagram
+lives at the top of `SettingsPopupViewCloud.cs`. Vocabularies are deliberately disjoint — cloud buttons say
 **TO CLOUD / FROM CLOUD**, file buttons say **EXPORT / IMPORT** — because a
 draft that said UPLOAD/DOWNLOAD on both pairs was genuinely confusing. Lives in
 `DojoFileSave.jslib` + the same two C# files; on Android none of it appears.
@@ -494,10 +500,24 @@ Fix, in `DojoSave.jslib` (`DojoInstallFocusHooks`) + `DojoCloudSave.cs`:
   `Main.audioMuted` (the player-owned settings mute, a per-play check) — the
   two channels can't clobber each other. WebAudio otherwise keeps playing from
   a frozen hidden tab.
+- **The mute has a player opt-out: "Background Audio"** (settings slot 1, web
+  only, OFF by default). A second player asked for the exact opposite of the
+  mute — the machinery droning from a background tab as lo-fi ambience
+  (r/incremental_games, 2026-08-07) — so it's a per-player pref, not a
+  behavior change. `SetAudioFocus` skips the mute when the
+  `DojoBackgroundAudio` PlayerPref is on; the jslib hook still always reports
+  raw focus. What "on" delivers: already-playing loops (the job hum) keep
+  sounding from a hidden tab (WebAudio outlives the frozen main loop; no NEW
+  one-shots fire there), and a visible-but-unfocused window sounds fully.
+  Hidden-time credit is unaffected either way. Note the in-game quiet-hum
+  behavior is SEPARATE and original: `Job.cs` fades the hum to 0.3 (and the
+  complete-ding to 0.1) when that job's in-game tab isn't on screen — design,
+  not a bug.
 
 Both are PUBLIC features, asserted headlessly in `cloud_save_test.mjs` (the
 hooks read `document.hidden`/`hasFocus()`, so the test overrides those and
-dispatches the events).
+dispatches the events; the opt-out is driven through `SetBackgroundAudio`,
+the same entry point the settings row calls).
 
 ## Remote debug logging
 
@@ -684,6 +704,10 @@ See `notes/KNOWN_ISSUES.md` for the detail. Headlines:
   container stretches, so they should fit, but only Aaron can confirm. The file
   rows additionally need a real-browser check that the download lands and the
   picker opens (headless can only drive the code path, not the browser chrome).
+- **The 2026-08-07 settings relayout is unverified visually too**: the
+  Background Audio row in slot 1, the shifted originals (2/3/4), the cloud/file
+  rows at 5/6/7, and the computed popup height (8 rows on the dojo). Logic
+  asserted headlessly; the layout needs Aaron's eyes on dojo AND public.
 - ~~Save migration across origins~~ — **done.** Cloud save is the migration path:
   upload on one origin, download on the other.
 

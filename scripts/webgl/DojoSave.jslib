@@ -78,6 +78,10 @@ mergeInto(LibraryManager.library, {
   // 1. AUDIO. A backgrounded tab keeps its WebAudio thread alive, so the game
   //    kept dinging from a pinned tab. Mute whenever the tab is hidden OR the
   //    window unfocused; restore on return. Player request (2026-07-16).
+  //    A later player asked for the opposite -- lo-fi machinery from a
+  //    background tab -- so the mute is now skippable via the "Background
+  //    Audio" settings row. The C# side (SetAudioFocus) owns that check; this
+  //    hook always reports the raw focus state.
   //
   // 2. OFFLINE CREDIT ON TAB RETURN. A hidden tab's main loop is frozen (rAF
   //    stops), and without this hook the hidden hours were simply LOST -- the

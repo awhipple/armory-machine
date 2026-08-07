@@ -240,6 +240,45 @@ async function run() {
       .catch(e => { check(false, 'audio unmutes when focus returns', e.message); return null; });
     if (hit) check(true, 'audio unmutes when focus returns', hit.trim());
 
+    // ---------- "Background Audio" opt-out of the mute ----------
+    // Off by default (the two checks above ARE the default-off assertion).
+    // With the pref on, backgrounding must keep the sound; turning it back
+    // off must restore the mute. Driven by SendMessage like the cloud rows --
+    // SetBackgroundAudio is the same entry point the settings row calls.
+    await page.evaluate(() => window.__unity.SendMessage('DojoCloudSave', 'SetBackgroundAudio', 1));
+    hit = await waitForLog(lines, /\[dojo\] background audio on/, 15_000, 'the background-audio enable')
+      .catch(e => { check(false, 'background-audio pref turns on', e.message); return null; });
+    if (hit) check(true, 'background-audio pref turns on', hit.trim());
+    const beforeBgBlur = lines.length;
+    await page.evaluate(() => {
+      document.hasFocus = () => false;
+      window.dispatchEvent(new Event('blur'));
+    });
+    hit = await waitForLog(lines, /\[dojo\] audio kept \(background audio on\)/, 15_000, 'the kept line')
+      .catch(e => { check(false, 'background audio keeps sound while backgrounded', e.message); return null; });
+    if (hit) check(true, 'background audio keeps sound while backgrounded', hit.trim());
+    check(!lines.slice(beforeBgBlur).some(l => /audio muted \(tab backgrounded\)/.test(l)),
+          'the mute is skipped while background audio is on');
+    await page.evaluate(() => {
+      document.hasFocus = () => true;
+      window.dispatchEvent(new Event('focus'));
+    });
+    await page.evaluate(() => window.__unity.SendMessage('DojoCloudSave', 'SetBackgroundAudio', 0));
+    hit = await waitForLog(lines, /\[dojo\] background audio off/, 15_000, 'the background-audio disable')
+      .catch(e => { check(false, 'background-audio pref turns off', e.message); return null; });
+    if (hit) check(true, 'background-audio pref turns off', hit.trim());
+    await page.evaluate(() => {
+      document.hasFocus = () => false;
+      window.dispatchEvent(new Event('blur'));
+    });
+    hit = await waitForLog(lines, /\[dojo\] audio muted \(tab backgrounded\)/, 15_000, 'the mute after disable')
+      .catch(e => { check(false, 'the mute returns once background audio is off', e.message); return null; });
+    if (hit) check(true, 'the mute returns once background audio is off', hit.trim());
+    await page.evaluate(() => {
+      document.hasFocus = () => true;
+      window.dispatchEvent(new Event('focus'));
+    });
+
     // hidden -> visible must credit the frozen gap through the game's own
     // pause path (save-on-hide stamps pausedDateTime on the way out, so the
     // credited amount here is ~0s -- the LOG is the contract under test).
