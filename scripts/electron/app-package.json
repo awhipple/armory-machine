@@ -1,0 +1,7 @@
+{
+  "name": "armory-and-machine",
+  "productName": "Armory & Machine",
+  "version": "1.0.0",
+  "description": "Armory & Machine — offline desktop build",
+  "main": "main.cjs"
+}

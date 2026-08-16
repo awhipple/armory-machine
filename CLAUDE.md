@@ -84,6 +84,12 @@ identical artifact (`notes/PUBLIC_RELEASE.md`) — the dojo-only features (cloud
 save, remote log, debug speed) probe their own origin at runtime and
 self-disable off the dojo, so nothing is stripped for the public copy.
 
+**Optional fifth step — offline Windows zip** (`scripts/package_desktop.sh
+--test`): wraps the released `dist/webgl` in the Electron shell at
+`scripts/electron/` and, on Aaron's approval, ships as a GitHub Release asset
+(tag `desktop-<hash>`) on the pages repo. Full recipe + rationale:
+`notes/PUBLIC_RELEASE.md` § "Desktop (offline) build".
+
 `unity_import.sh --fresh` discards `unity-work/` and re-copies from the pristine
 export. Do that if the working copy gets into a weird state; it costs a full
 (slow) reimport. **Run it twice** — the first pass fails with

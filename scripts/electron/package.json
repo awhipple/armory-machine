@@ -1,0 +1,9 @@
+{
+  "name": "armory-machine-desktop-tooling",
+  "private": true,
+  "description": "Dev tooling for the desktop shell: Linux electron for the headless smoke test, resedit for stamping the Windows exe. The manifest shipped inside the app is app-package.json.",
+  "devDependencies": {
+    "electron": "43.4.0",
+    "resedit": "3.0.2"
+  }
+}

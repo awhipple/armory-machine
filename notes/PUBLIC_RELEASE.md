@@ -85,3 +85,39 @@ There is no cloud slot off the dojo, by design.
 Aaron's own save note: the public origin is a *third* origin (dojo, installed
 PWA, public site each have their own local save). Cloud save bridges the first
 two; a save file bridges any of them.
+
+## Desktop (offline) build — GitHub Release asset
+
+For archivists / offline play (first asked for by a player, 2026-08-15): the
+released `dist/webgl` wrapped in a minimal Electron shell
+(`scripts/electron/`, common `main.cjs` — a custom `app://` protocol serves
+the build, because Unity's loader fetch()es and file:// forbids that; missing
+paths 404 like GitHub Pages, so cloud save / remote logging self-disable
+identically to the public site).
+
+```bash
+./scripts/package_desktop.sh --test   # headless boot check (xvfb + linux
+                                      # electron), then the Windows zip
+# -> dist/desktop/ArmoryAndMachine-windows-x64-<hash>.zip
+```
+
+No wine anywhere: the prebuilt Electron win64 runtime is downloaded (cached in
+`tools/electron-cache/`), our app dropped into `resources/app`, and the
+renamed exe stamped (icon + version strings) with `resedit` (pure-JS PE
+editing). `<hash>` is the wasm content hash from `dist/webgl/index.html`, so
+every zip is traceable to the exact web release it wraps.
+
+**Publishing** = a GitHub Release on the pages repo, tag `desktop-<hash>`,
+the zip as the asset. Same rule as `--public`: Aaron approves each one. Part
+of the release cycle: after `publish.sh --public`, run the packager and
+
+```bash
+gh release create desktop-<hash> dist/desktop/ArmoryAndMachine-*.zip \
+  -R awhipple/armory-machine --latest \
+  --title "Windows offline build (<date>)" --notes-file <notes>
+```
+
+The exe is unsigned (SmartScreen "unknown publisher" — documented in the
+in-zip README.txt and the release notes). Saves live in
+`%AppData%\Armory & Machine`, a fourth origin; the save-file rows bridge it
+to the web/dojo copies like any other.

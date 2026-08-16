@@ -26,6 +26,8 @@ if [[ "${1:-}" == "--public" ]]; then
   if git -C "$PAGES" status -sb | head -1 | grep -q ahead; then
     git -C "$PAGES" push
     echo "PUBLIC release pushed -- GitHub Pages rebuilds in about a minute"
+    echo "desktop zip (GitHub Release asset, needs Aaron's approval to publish):"
+    echo "  ./scripts/package_desktop.sh --test   # then: gh release create (see notes/PUBLIC_RELEASE.md)"
   else
     echo "pages checkout has nothing to push"
   fi

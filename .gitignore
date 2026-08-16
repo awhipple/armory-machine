@@ -15,3 +15,6 @@ dist/
 
 # derived build logs
 notes/unity-*.log
+
+# desktop shell dev deps
+scripts/electron/node_modules/
