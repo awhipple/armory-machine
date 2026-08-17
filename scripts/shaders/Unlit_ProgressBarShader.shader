@@ -20,6 +20,7 @@ Shader "Unlit/ProgressBarShader"
 		_StencilReadMask ("Stencil Read Mask", Float) = 255
 
 		_ColorMask ("Color Mask", Float) = 15
+		_Animate ("Animate", Float) = 0
 	}
 
 	SubShader
@@ -82,6 +83,7 @@ Shader "Unlit/ProgressBarShader"
 			// whose glyphs live in ALPHA with RGB=0. Omit it and every Text on this
 			// material draws pure black regardless of its colour.
 			fixed4 _TextureSampleAdd;
+			float _Animate;
 
 			v2f vert(appdata_t v)
 			{
@@ -96,7 +98,12 @@ Shader "Unlit/ProgressBarShader"
 
 			fixed4 frag(v2f IN) : SV_Target
 			{
-				return (tex2D(_MainTex, IN.texcoord) + _TextureSampleAdd) * IN.color;
+				fixed4 col = (tex2D(_MainTex, IN.texcoord) + _TextureSampleAdd) * IN.color;
+				// Restored boost-success flash: ProgressBarView drives _Animate from
+				// 1 -> 0 after a successful boost press; the fill flares white-hot
+				// and decays. At the default 0 this is a no-op for every other bar.
+				col.rgb += _Animate * _Animate * 0.6;
+				return col;
 			}
 		ENDCG
 		}
