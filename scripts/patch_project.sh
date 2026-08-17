@@ -638,23 +638,6 @@ else:
     p.write_text(t.replace(old_line, new_line))
     print(f"  ResearchController.cs: parked settings button survives the visibility sync ({n} sites)")
 
-# 17. Offline gains fidelity (player report 2026-08-17: "12h away gives ~2h of
-#     progress"). UpdateJobsForPausedTime sims the away-gap in <=1000 steps, so
-#     a 12h absence uses 43s ticks. CanAutomateJob gates each tick all-or-
-#     nothing on a FULL tick's inputs being in stock, and this economy runs
-#     huge input quantities against tiny caps (Zinc eats 1000 Heat; Heat caps
-#     at 15) -- so at 43s granularity chained jobs starve. Measured with a
-#     faithful port of the sim over the real job data (5-seed avg, 12h):
-#     Shells/Powder/Steel Bolts produce ZERO offline, Cell 8%, Tanks 20%,
-#     end-chain ammo 69% of live. A 20000-step ceiling (2.16s ticks for 12h)
-#     restores 0.9-1.1x of live for the same state, ~20k cheap ticks behind
-#     the loading overlay. Semantics otherwise untouched (original break and
-#     clamps kept; a month-long gap still coarsens, but 20x less).
-patch("Main.cs",
-      "\t\tfloat num3 = Mathf.Max(0.5f, num / 1000f);",
-      "\t\tfloat num3 = Mathf.Max(0.5f, num / 20000f);",
-      "offline credit: 20000-step ceiling so chained jobs don't starve")
-
 PY
 
 echo "patch complete"

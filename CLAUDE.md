@@ -693,8 +693,9 @@ Archive item: `https://archive.org/details/apk_com.uken.armory`
 
 ## Reddit reports 2026-08-17: QTE boost + offline gains (fixes staged, unverified in-engine)
 
-Two player reports, both investigated to root cause; **fixes are in the tree
-but NOT built or released** (Unity license lapsed — see Open work).
+Two player reports, both investigated to root cause. The QTE-feedback fix is
+in the tree but **NOT built or released** (Unity license lapsed — see Open
+work); the offline one is WONTFIX by decision.
 
 - **"QTE bonuses don't work."** The mechanic (`Job.AttemptBoost` while progress
   is inside `GetBoostIndicator`'s window, one attempt per cycle) is intact by
@@ -709,16 +710,19 @@ but NOT built or released** (Unity license lapsed — see Open work).
   with the timer; no-op at 0 everywhere else). Open question for the probe:
   whether a browser tap can double-fire and burn the attempt at cycle start —
   do NOT add a forgiveness guard until the probe measures it.
-- **"12h away gives ~2h of progress."** `Main.UpdateJobsForPausedTime` sims
-  the gap in ≤1000 steps (43s ticks for 12h); `CanAutomateJob` is
-  all-or-nothing per tick and the economy runs huge inputs against tiny caps
-  (Zinc eats 1000 Heat, Heat caps at 15), so chained jobs starve at coarse
-  ticks. **Verified numerically** with a faithful Python port of the sim over
-  the real job data (`scripts/offline_sim.py`, repeatable; 5-seed avg):
-  offline 12h produced ZERO Shells/Powder/Steel Bolts, 8% Cell, 20% Tanks,
-  69% end-chain ammo vs live; with a 20000-step ceiling everything lands at
-  0.9–1.1×. Fix staged: patch 17 in `patch_project.sh` (num/1000 → num/20000).
-  The all-idle early break never fired in the sims — left untouched.
+- **"12h away gives ~2h of progress." WONTFIX — original behavior, Aaron's
+  call (2026-08-17): "I don't want to change original game behavior."**
+  Root cause understood and measured: `Main.UpdateJobsForPausedTime` sims the
+  gap in ≤1000 steps (43s ticks for 12h); `CanAutomateJob` is all-or-nothing
+  per tick and the economy runs huge inputs against tiny caps (Zinc eats 1000
+  Heat, Heat caps at 15), so chained jobs starve at coarse ticks — on Android
+  originally too. Verified numerically with `scripts/offline_sim.py`
+  (faithful port over the real job data, repeatable; 5-seed avg): offline 12h
+  produced ZERO Shells/Powder/Steel Bolts, 8% Cell, 20% Tanks, 69% end-chain
+  ammo vs live; a 20000-step ceiling would restore 0.9–1.1×. That one-line
+  change (num/1000 → num/20000) was staged as patch 17 and **deliberately
+  reverted** — if this ever gets revisited, the sim + this note are the whole
+  case. Player-facing answer: matches the original game.
 - **Verification probe ready**: `scripts/probes/DojoQteOfflineProbe.cs` +
   `scripts/probe_qte_offline.mjs` (real-tap burn test, in-window press via the
   real button path, world-space zone/fill geometry, and the three-way offline
@@ -733,8 +737,9 @@ See `notes/KNOWN_ISSUES.md` for the detail. Headlines:
   Hub signed out — `firstTimeUser: true`). All builds exit 198 until Aaron does
   the 2-minute Hub sign-in (procedure above, § Toolchain). Dropping
   `-nographics` does NOT help (batchmode still needs the headless entitlement).
-- **The 2026-08-17 QTE-feedback + offline-credit fixes are unbuilt/unverified**
-  — see the section above; run the probe, then the release suite.
+- **The 2026-08-17 QTE-feedback fix (shader flash restoration) is
+  unbuilt/unverified** — see the section above; run the probe, then the
+  release suite. (The offline-credit change was reverted — WONTFIX above.)
 
 - **Dark mode leaves much text black** (PARKED by Aaron). `ToggleDarkMode()`
   provably runs clean; the text it never recolors is the suspect. Half the
