@@ -745,9 +745,11 @@ See `notes/KNOWN_ISSUES.md` for the detail. Headlines:
   Hub signed out — `firstTimeUser: true`). All builds exit 198 until Aaron does
   the 2-minute Hub sign-in (procedure above, § Toolchain). Dropping
   `-nographics` does NOT help (batchmode still needs the headless entitlement).
-- **The 2026-08-17 QTE-feedback fix (shader flash restoration) is
-  unbuilt/unverified** — see the section above; run the probe, then the
-  release suite. (The offline-credit change was reverted — WONTFIX above.)
+- **The 2026-08-17/26 QTE fixes (boost-zone proportional mapping + shader
+  flash restoration) are RELEASED TO THE DOJO** (build 16f90889e234,
+  2026-08-26, 46/46 checks; probe-verified in both layouts). The PUBLIC push
+  awaits Aaron's verification on /armory + approval (`publish.sh --public`).
+  The temporary /armory.dev mount is torn down.
 
 - **Dark mode leaves much text black** (PARKED by Aaron). `ToggleDarkMode()`
   provably runs clean; the text it never recolors is the suspect. Half the
