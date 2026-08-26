@@ -697,19 +697,27 @@ Two player reports, both investigated to root cause. The QTE-feedback fix is
 in the tree but **NOT built or released** (Unity license lapsed — see Open
 work); the offline one is WONTFIX by decision.
 
-- **"QTE bonuses don't work."** The mechanic (`Job.AttemptBoost` while progress
-  is inside `GetBoostIndicator`'s window, one attempt per cycle) is intact by
-  static analysis: the zone is RectTransform geometry (`BoostIndicatorView`),
-  the fill is geometry with a 0.2s ease (`ProgressBarView`), the shader ships
-  (scene-referenced material). What IS broken on web: **all three success
-  effects are `_Animate` shader params our stand-in shaders ignored** — the
-  boostEffect flash quad, the fill's 1s pulse — and `BoostSuccess` plays at
-  volume 0.05, and a Volume-type boost shows nothing until cycle end. A
-  successful press was near-invisible. Fix staged: minimal `_Animate` support
-  in `Unlit_BoostProgressBarShader` + `Unlit_ProgressBarShader` (flash fades
-  with the timer; no-op at 0 everywhere else). Open question for the probe:
-  whether a browser tap can double-fire and burn the attempt at cycle start —
-  do NOT add a forgiveness guard until the probe measures it.
+- **"QTE bonuses don't work." ROOT CAUSE probe-measured 2026-08-26, two
+  layers, both ours to fix:**
+  1. **The drawn zone is at the wrong place on wide layouts** (the primary
+     bug for desktop players): `BoostIndicatorView` positions the zone with
+     fixed px constants tuned for the portrait bar, while the bar itself
+     stretches — on the desktop 960×600 canvas the zone draws at 13–17% of
+     the bar when the logical window is at 50–60%. Pressing at the drawn zone
+     always misses AND burns the one-per-cycle attempt. Portrait measured
+     aligned (Android never saw wide). Fix = patch 17 (`patch_project.sh`):
+     scale the mapping by actual/design bar width — pixel-identical (k=1) on
+     portrait, correct on stretch.
+  2. **Success feedback was invisible**: all three success effects are
+     `_Animate` shader params our stand-in shaders ignored (boostEffect flash
+     quad, fill pulse), plus `BoostSuccess` at volume 0.05 and Volume-type
+     boosts paying only at cycle end. Fix: minimal `_Animate` support in
+     `Unlit_BoostProgressBarShader` + `Unlit_ProgressBarShader` (no-op at 0).
+  The mechanic itself is probe-verified working (in-window press through the
+  real button logic succeeds; one-shot-per-cycle is original design). The
+  probe's real-tap test never landed a hit (raycast question, unresolved) —
+  the double-fire hypothesis is unmeasured but no longer needed to explain
+  the report; do NOT add a forgiveness guard without measuring first.
 - **"12h away gives ~2h of progress." WONTFIX — original behavior, Aaron's
   call (2026-08-17): "I don't want to change original game behavior."**
   Root cause understood and measured: `Main.UpdateJobsForPausedTime` sims the

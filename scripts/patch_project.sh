@@ -638,6 +638,39 @@ else:
     p.write_text(t.replace(old_line, new_line))
     print(f"  ResearchController.cs: parked settings button survives the visibility sync ({n} sites)")
 
+# 17. Boost-zone indicator on wide layouts (Reddit report 2026-08-17, root
+#     cause probe-measured 2026-08-26). BoostIndicatorView positions the drawn
+#     QTE zone with FIXED pixel constants hand-tuned for the portrait bar
+#     (~(minPosX+maxPosX) px wide). The bar itself stretches with the layout,
+#     so on the desktop 960x600 canvas the zone draws at 13-17% of the bar
+#     while the logical press window sits at its true spot (e.g. 50-60%) --
+#     every press aimed at the drawn zone misses AND burns the one attempt
+#     per cycle. Portrait (the only form factor Android ever had) measured
+#     aligned. Scaling the whole mapping by actual/design bar width is
+#     pixel-identical at k=1 (portrait unchanged) and corrects the stretch.
+replace_body(src / "BoostIndicatorView.cs",
+             "public void Initialize(float boostStart, float boostWidth)",
+             """{
+\t\tthis.boostStart = boostStart;
+\t\tthis.boostWidth = boostWidth;
+\t\t// The px constants are tuned for the portrait-width bar; the bar
+\t\t// stretches on wide layouts. Scale the mapping with the real width so
+\t\t// the drawn zone tracks the logical window (k == 1 on portrait).
+\t\tfloat k = 1f;
+\t\tRectTransform rectTransform = boostTransform.parent as RectTransform;
+\t\tfloat designWidth = minPosX + maxPosX;
+\t\tif (rectTransform != null && designWidth > 1f)
+\t\t{
+\t\t\tk = rectTransform.rect.width / designWidth;
+\t\t}
+\t\tfloat num = Mathf.Lerp(minPosX * k, maxPosX * k, boostStart);
+\t\tfloat num2 = Mathf.Lerp(minWidth * k, maxWidth * k, boostWidth);
+\t\tfloat x = Mathf.Min(maxWidth * k - num, minWidth * k + num2);
+\t\tboostTransform.anchoredPosition = new Vector2(num, boostTransform.anchoredPosition.y);
+\t\tboostTransform.sizeDelta = new Vector2(x, boostTransform.sizeDelta.y);
+\t}""",
+             "boost zone scales with the stretched bar (wide layouts)")
+
 PY
 
 echo "patch complete"

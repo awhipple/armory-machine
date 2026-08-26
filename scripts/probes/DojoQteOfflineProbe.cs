@@ -114,27 +114,42 @@ public class DojoQteOfflineProbe : MonoBehaviour
 			float cap = main.resourceCollection.GetResourceCap(heat.reward.Resource);
 			float have = main.resourceCollection[heat.reward.Resource];
 			if (have >= cap - 1f) main.resourceCollection.SetBaseResourceCap(heat.reward.Resource, have + 1000f);
-			Button btn = heatPanel.jobButton.GetComponent<Button>();
-			if (btn != null)
+			UnityEngine.EventSystems.EventTrigger trig = heatPanel.jobButton.GetComponent<UnityEngine.EventSystems.EventTrigger>();
+			if (trig != null)
 			{
-				btn.onClick.AddListener(delegate
+				foreach (UnityEngine.EventSystems.EventTrigger.Entry entry in trig.triggers)
 				{
-					clickCount++;
-					Log(string.Format("click #{0} t={1:F3} jobStarted={2} jobTime={3:F3} attempted={4}",
-						clickCount, Time.realtimeSinceStartup, heat.jobStarted, heat.time, heat.boostAttemptedForCycle));
-				});
+					if (entry.eventID != UnityEngine.EventSystems.EventTriggerType.PointerClick) continue;
+					entry.callback.AddListener(delegate
+					{
+						clickCount++;
+						Log(string.Format("click #{0} t={1:F3} jobStarted={2} jobTime={3:F3} attempted={4}",
+							clickCount, Time.realtimeSinceStartup, heat.jobStarted, heat.time, heat.boostAttemptedForCycle));
+					});
+				}
+				Log("click hook installed on EventTrigger (" + trig.triggers.Count + " entries)");
 			}
 			else
 			{
-				Log("QTE note: no Button component on jobButton (components: " + ComponentList(heatPanel.jobButton.gameObject) + ")");
+				Log("QTE note: no EventTrigger on jobButton (components: " + ComponentList(heatPanel.jobButton.gameObject) + ")");
 			}
 			Canvas canvas = heatPanel.jobButton.GetComponentInParent<Canvas>();
 			Camera cam = (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay) ? canvas.worldCamera : null;
-			Vector2 sp = RectTransformUtility.WorldToScreenPoint(cam, heatPanel.jobButton.transform.position);
-			Log(string.Format("fabricated job='{0}' rate={1:F2}s window=[0.50,0.60) btnpos {2:F0} {3:F0} screen {4} {5}",
+			// Tap target = the button rect's CENTER (the pivot can sit on an edge).
+			Vector3[] bc = new Vector3[4];
+			((RectTransform)heatPanel.jobButton.transform).GetWorldCorners(bc);
+			Vector2 sp = RectTransformUtility.WorldToScreenPoint(cam, (bc[0] + bc[2]) * 0.5f);
+			Log(string.Format("fabricated job='{0}' rate={1:F2}s window=[0.50,0.60) btncenter {2:F0} {3:F0} screen {4} {5}",
 				heat.Name, heat.GetProductionRate(), sp.x, sp.y, Screen.width, Screen.height));
 		}
 		catch (Exception e) { Log("QTE ERROR fabricate: " + e); }
+	}
+
+	private static string Chain(Transform tr)
+	{
+		string s = tr.name;
+		for (Transform p = tr.parent; p != null && s.Length < 90; p = p.parent) s += "<" + p.name;
+		return s;
 	}
 
 	private static string ComponentList(GameObject go)
@@ -219,6 +234,14 @@ public class DojoQteOfflineProbe : MonoBehaviour
 		zone.GetWorldCorners(c);
 		float zoneL = (c[0].x - barL) / barW, zoneR = (c[2].x - barL) / barW;
 		Log(string.Format("geom zone drawn=[{0:F3},{1:F3}] logical=[0.500,0.600) barW={2:F0}wu", zoneL, zoneR, barW));
+		// Frame check: are the zone and the fill measured in the same parent?
+		Log("geom fill parent chain: " + Chain(fill) + " | zone parent chain: " + Chain(zone));
+		RectTransform zp = (RectTransform)zone.parent;
+		zp.GetWorldCorners(c);
+		float zpL = c[0].x, zpW = c[2].x - c[0].x;
+		zone.GetWorldCorners(c);
+		Log(string.Format("geom zone in ITS OWN parent frame=[{0:F3},{1:F3}] (parent {2}, {3:F0}wu wide; anchored x={4:F1} w={5:F1})",
+			(c[0].x - zpL) / zpW, (c[2].x - zpL) / zpW, zp.name, zpW, zone.anchoredPosition.x, zone.sizeDelta.x));
 
 		foreach (float p in new float[] { 0.50f, 0.55f, 0.60f })
 		{
@@ -259,14 +282,19 @@ public class DojoQteOfflineProbe : MonoBehaviour
 			j.mode = JobPanelMode.Automated;
 			j.workers = 2f;
 			if (j.GetAutomationProductionModifier() <= 0f) j.baseAutomationRate = 1f;
+			float rcap = -1f;
+			try { rcap = main.resourceCollection.GetResourceCap(j.reward.Resource); } catch (Exception) { }
 			Log(string.Format("auto job[{0}] '{1}' reqs={2} mod={3:F2} workerEff={4:F2} rewardCap={5:F0}",
-				i, j.Name, j.requirements.Count, j.GetAutomationProductionModifier(), j.GetWorkerProductionEffect(),
-				main.resourceCollection.GetResourceCap(j.reward.Resource)));
+				i, j.Name, j.requirements.Count, j.GetAutomationProductionModifier(), j.GetWorkerProductionEffect(), rcap));
 		}
 		// stocks at half cap so chains have both input and headroom
+		// (GetResourceCap THROWS on types with no defined cap -- guard each)
 		foreach (ResourceType t in Enum.GetValues(typeof(ResourceType)))
 		{
-			float cap = main.resourceCollection.GetResourceCap(t);
+			if (t == ResourceType.None) continue;
+			float cap;
+			try { cap = main.resourceCollection.GetResourceCap(t); }
+			catch (Exception) { continue; }
 			if (cap <= 0f) continue;
 			float cur = main.resourceCollection[t];
 			main.resourceCollection.UpdateResourceQuantity(t, cap * 0.5f - cur, trackTotal: false);
@@ -277,7 +305,10 @@ public class DojoQteOfflineProbe : MonoBehaviour
 	{
 		snapshot = new Dictionary<ResourceType, float>();
 		foreach (ResourceType t in Enum.GetValues(typeof(ResourceType)))
+		{
+			if (t == ResourceType.None) continue;
 			snapshot[t] = main.resourceCollection[t];
+		}
 		savedPaused = main.pausedDateTime;
 		savedBoostTimer = Main.speedBoostTimer;
 		savedBoostRecharge = Main.speedBoostRechargeTimer;
