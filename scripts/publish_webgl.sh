@@ -46,7 +46,7 @@ t = re.sub(r'<title>[^<]*</title>', '<title>Armory &amp; Machine</title>', t, co
 # (phones already fill via the template's .unity-mobile path). The game renders
 # any aspect since the matchWidthOrHeight fix, and the loader's default
 # matchWebGLToCanvasSize follows the DOM size, so this is bigger AND sharper.
-# Requested by Aaron: windowed play was too small to read the numbers.
+# Requested by the maintainer: windowed play was too small to read the numbers.
 #
 # Deliberately SMALLER than the viewport (92%), with display:block: a first
 # attempt at 100vw/100vh overflowed the window on both hosts -- the canvas is

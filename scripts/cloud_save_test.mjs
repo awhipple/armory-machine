@@ -19,15 +19,12 @@
 //             gateway preserves even on the installable subdomain) plus a mock
 //             implementation of gateway/cloud_saves.py's contract.
 //
-// Uses playwright out of the dojo's gateway/.verify-tools.
-import { createRequire } from 'module';
+// Needs playwright: npm i playwright && npx playwright install chromium
+import { chromium } from './lib/playwright.mjs';
 import { createServer } from 'http';
 import { readFile, stat } from 'fs/promises';
 import { join, extname, resolve } from 'path';
-import { homedir } from 'os';
 
-const require = createRequire(join(homedir(), 'projects/dojo/gateway/.verify-tools/package.json'));
-const { chromium } = require('playwright');
 
 const DIR = resolve(process.argv[2] || 'unity-work/build/webgl-dev');
 const BOOT_TIMEOUT_MS = 120_000;

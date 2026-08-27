@@ -1,0 +1,13 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Play the game
+    url: https://armory-machine.whipple.ninja
+    about: The current build, always. No install needed.
+  - name: Downloads (Windows offline build, self-hostable web build)
+    url: https://github.com/awhipple/armory-machine/releases
+    about: You do not need Unity, or this repo, to play or archive the game.
+  - name: Before reporting something that looks broken
+    url: https://github.com/awhipple/armory-machine/blob/main/notes/KNOWN_ISSUES.md
+    about: >
+      Some of it is the 2017 original's behavior, faithfully reproduced. The
+      "deliberate non-fixes" section lists what we won't be changing.

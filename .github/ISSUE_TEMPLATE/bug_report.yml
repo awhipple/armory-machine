@@ -1,0 +1,78 @@
+name: Bug report
+description: Something in the game is broken, wrong, or missing
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. A few of these fields look fussy but aren't:
+        several bugs in this project have been **layout-dependent** — fine on a
+        phone, broken on a desktop window, or the reverse — so without your
+        screen shape a report can be impossible to reproduce.
+
+        Please don't attach the APK, decompiled source, or extracted game
+        assets. Your own save file is fine and often helps.
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, what you got instead.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where were you playing?
+      options:
+        - armory-machine.whipple.ninja (the website)
+        - Installed to home screen / desktop from the website
+        - Windows offline build (from Releases)
+        - Self-hosted web build
+        - A build I made myself
+    validations:
+      required: true
+
+  - type: input
+    id: build
+    attributes:
+      label: Build hash
+      description: >
+        View the page source and search for `webgl.wasm.unityweb?v=` — copy the
+        twelve characters after it. For the Windows build it's in README.txt and
+        the exe's file properties. "Don't know" is acceptable.
+      placeholder: 8d71dfb838e3
+    validations:
+      required: false
+
+  - type: input
+    id: platform
+    attributes:
+      label: Device, OS and browser
+      placeholder: Pixel 8, Android 15, Chrome 141
+    validations:
+      required: true
+
+  - type: input
+    id: viewport
+    attributes:
+      label: Screen or window size
+      description: >
+        Roughly is fine — "phone, portrait" or "maximized on a 2560×1440
+        monitor". If it's a browser, the window size matters more than the
+        monitor.
+      placeholder: maximized desktop window, 1920×1080
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: >
+        Screenshots or a video are ideal for anything visual. Browser console
+        output helps for anything that hangs or dies. Drag a save file in if
+        the bug depends on your progress.
+    validations:
+      required: false

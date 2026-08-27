@@ -20,7 +20,7 @@
 //   Blend OneMinusDstColor OneMinusSrcAlpha, with fragment rgb == alpha == coverage
 //   => out = coverage*(1-dst) + dst*(1-coverage) = lerp(dst, 1-dst, coverage)
 //
-// This is authorship, not pixel-perfect restoration; Aaron chose the invert.
+// This is authorship, not pixel-perfect restoration; the maintainer chose the invert.
 Shader "Unlit/FlipTextShader"
 {
 	Properties

@@ -6,7 +6,8 @@
 
 **Armory & Machine** is a 2017 incremental game by Daybreak Industries, a Uken
 Games label. It was delisted from Google Play in 2023, and its APK ships only
-32-bit native libraries — so it can't even install on a phone made after 2022.
+32-bit native libraries — so it won't install on the 64-bit-only phones that
+became the norm from the Pixel 7 generation onward.
 
 This repository is the **pipeline that brings it back**: it reconstructs the
 game from the archived APK, imports it into Unity 6, patches what a browser
@@ -21,8 +22,8 @@ Republished free, **with Uken's permission**.
 
 **Not here:** the game. No APK, no decompiled C#, no sprites, audio, scenes or
 balance data, no build output. All of that is Uken/Daybreak's copyrighted work
-and none of it has ever been committed (see `.gitignore`). The exported
-`CONSTANTS.asset` additionally carries Uken's live analytics API keys, which is
+and none of it has ever been committed (see `.gitignore`). The export also
+contains third-party service credentials that are nobody's to publish, which is
 a second reason nothing derived from the binary is tracked.
 
 **Here:** everything *around* the game — the extraction pipeline, the patch set
@@ -141,19 +142,51 @@ broken — several things that look like bugs are faithful to the original.
 The site itself lives on the [`gh-pages`](https://github.com/awhipple/armory-machine/tree/gh-pages)
 branch: built artifact only, nothing else.
 
-## Legal
+## Where help would actually help
 
-**The game is not ours.** All code, art, audio, music and story are © Uken
-Games / Daybreak Industries. In July 2026 Uken granted permission to
-re-release the game publicly, free of charge, which is what
-<https://armory-machine.whipple.ninja> and the Releases artifacts are.
+[`CONTRIBUTING.md`](CONTRIBUTING.md) has the rules and the traps. If you're
+looking for somewhere to start:
 
-That permission covers this republication. It is not a grant to anyone else,
-and nothing here relicenses Uken's work.
+**Play it and report what's wrong.** This is genuinely the most valuable thing,
+and it needs no setup at all. SwiftShader can't render this game's UI, so
+*nothing about appearance can be verified headlessly* — every visual fix in this
+repo was ultimately confirmed by a human looking at a screen. Unusual screen
+shapes are especially useful: the QTE bug fixed in August 2026 worked on phones
+and was broken on desktop for months. And if you still own a device that runs the
+original APK, A/B comparisons against it are worth more than anything else here.
 
-**The tooling is ours**, and is MIT licensed — see [LICENSE](LICENSE). That
-covers everything tracked in this repository: the scripts, patches,
-replacement shaders, stubs, our C#/JS, the tests and the notes. It does not
-cover anything those scripts download or generate on your machine.
+**Audit the stand-in shaders.** Nine of the original shaders couldn't be
+recovered and are neutral replacements, so any `material.SetFloat("_Thing", …)`
+whose property they don't declare is silently doing nothing — no error, no
+warning, just a missing effect. Grep the C# for `SetFloat`/`SetInt`, check each
+property exists. That method has already found two real bugs; there are more.
 
-Please don't redistribute the original APK.
+**Rebuild a missing effect.** The title screen's glowing red **O**, the circular
+timer's arc sweep, and the flip-text digit animation are visibly absent — the
+originals shipped compiled, with nothing left to restore from. Open an issue
+before writing one: these are authorship rather than restoration, and the
+project's bar is "recognizable and natural."
+
+**Something small.** `Uken/Core/FileEncryption.AndroidPersistentPath()` still
+makes a JNI call that should be `#if UNITY_ANDROID` guarded. It's dead code, it's
+tidy work, and it's a complete first pull request.
+
+`notes/KNOWN_ISSUES.md` is the real backlog. Note that its "deliberate non-fixes"
+section is load-bearing: some of what looks broken is the 2017 original.
+
+## License
+
+Two separate things are involved here, and they have different owners.
+
+**The game** — its code, art, audio, music and story — belongs to Uken Games /
+Daybreak Industries, and none of it is in this repository. In July 2026 Uken
+granted permission to re-release it publicly, free of charge; the website and
+the release artifacts exist under that permission. It covers this
+republication and nothing broader — no part of Uken's work is relicensed here,
+and the original APK shouldn't be redistributed.
+
+**This project** — the pipeline, the patch set, the replacement shaders and
+stubs, the C# and JavaScript written for the browser build, the tests, the
+notes — is MIT licensed. See [LICENSE](LICENSE). That applies to what's tracked
+in this repository, not to anything the scripts download or generate on your
+machine.

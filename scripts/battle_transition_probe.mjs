@@ -12,14 +12,11 @@
 //
 // The interesting output is `backbuffer ... brightPx=` -- an in-engine readback of
 // what was really rasterized. That is how the missing _TextureSampleAdd was found.
-import { createRequire } from 'module';
+import { chromium } from './lib/playwright.mjs';
 import { createServer } from 'http';
 import { readFile, stat } from 'fs/promises';
 import { join, extname, resolve } from 'path';
-import { homedir } from 'os';
 
-const require = createRequire(join(homedir(), 'projects/dojo/gateway/.verify-tools/package.json'));
-const { chromium } = require('playwright');
 
 const DIR = resolve(process.argv[2] || 'unity-work/build/webgl-dev');
 const PORT = 8127;

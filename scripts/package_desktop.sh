@@ -12,7 +12,7 @@
 # so the zip is traceable to the exact public release it wraps.
 #
 # Publishing the zip (GitHub Release on the public pages repo) is a separate,
-# Aaron-approved step — same rule as publish.sh --public.
+# the maintainer-approved step — same rule as publish.sh --public.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

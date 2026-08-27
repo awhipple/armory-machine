@@ -128,7 +128,7 @@ mergeInto(LibraryManager.library, {
   // overwrite the file we just downloaded.
   //
   // History: this used to reload after a flat 4s whether or not the flush had
-  // completed. On 2026-07-16 Aaron's browser stalled the IndexedDB transaction
+  // completed. On 2026-07-16 the maintainer's browser stalled the IndexedDB transaction
   // past 4s on every import attempt, and the premature reload discarded the
   // imported save each time -- silently, because the failure lines were plain
   // console.* which the remote sink can't hear. Now: reload the moment the

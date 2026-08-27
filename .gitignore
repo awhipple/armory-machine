@@ -16,5 +16,6 @@ dist/
 # derived build logs
 notes/unity-*.log
 
-# desktop shell dev deps
+# dev deps (playwright for the headless suites, electron shell)
+node_modules/
 scripts/electron/node_modules/

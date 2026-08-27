@@ -11,14 +11,11 @@
 // layout-stretched bar), so both must be measured. The tap test uses a REAL
 // Playwright touch tap on the button's world-rect center. The offline
 // comparison runs once (desktop pass) -- it's layout-independent.
-import { createRequire } from 'module';
+import { chromium } from './lib/playwright.mjs';
 import { createServer } from 'http';
 import { readFile, stat } from 'fs/promises';
 import { join, extname, resolve } from 'path';
-import { homedir } from 'os';
 
-const require = createRequire(join(homedir(), 'projects/dojo/gateway/.verify-tools/package.json'));
-const { chromium } = require('playwright');
 
 const DIR = resolve(process.argv[2] || 'unity-work/build/webgl-dev');
 const BOOT_TIMEOUT_MS = 180_000;

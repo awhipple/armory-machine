@@ -1,6 +1,6 @@
 # Public release (GitHub Pages + armory-machine.whipple.ninja)
 
-Uken gave Aaron permission (July 2026) to re-release the game publicly, free.
+Uken granted permission (July 2026) to re-release the game publicly, free.
 The public copy is served by GitHub Pages behind the custom domain
 `armory-machine.whipple.ninja`.
 
@@ -37,18 +37,18 @@ Switching branches is a Pages setting:
 
 ## Every release (dojo first, public on approval)
 
-The GitHub Pages copy is a **public release, not a mirror** (Aaron,
-2026-07-14). Updates land on the dojo first; Aaron verifies them there, then
-approves the public push as a separate, deliberate step.
+The GitHub Pages copy is a **public release, not a mirror** (policy set
+2026-07-14). Updates land on the dojo first, get verified there, and only then
+is the public push made as a separate, deliberate step.
 
 ```bash
 ./scripts/unity_build_webgl.sh    # build
 ./scripts/publish.sh              # DOJO ONLY -- live immediately, verify here
-# ... Aaron verifies on the dojo, then approves:
+# ... verify on the dojo, then approve:
 ./scripts/publish.sh --public     # pages commit + push = the public release
 ```
 
-Never run `--public` (or push the pages checkout) without Aaron's approval.
+Never run `--public` (or push the pages checkout) without the maintainer's approval.
 Both sides still serve the same artifact — the public step releases exactly
 the build that was verified on the dojo.
 
@@ -96,7 +96,7 @@ path. An imported file adopts its own `lastModified` as the save's logical
 time (the stamp sidecar), so the "which copy is newer" confirms keep working.
 There is no cloud slot off the dojo, by design.
 
-Aaron's own save note: the public origin is a *third* origin (dojo, installed
+The maintainer's own save note: the public origin is a *third* origin (dojo, installed
 PWA, public site each have their own local save). Cloud save bridges the first
 two; a save file bridges any of them.
 
@@ -133,7 +133,7 @@ archivists who want the *game*, not a Windows binary.
 
 Both zips go on **one GitHub Release** of the repo, tag `build-<hash>` — the
 same wasm hash the site is serving, so an artifact is always traceable to a
-web release. Same rule as `--public`: Aaron approves each one. Part of the
+web release. Same rule as `--public`: the maintainer approves each one. Part of the
 cycle, after `publish.sh --public`:
 
 ```bash

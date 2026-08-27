@@ -29,7 +29,7 @@ using UnityEngine;
 //     Save file                     [EXPORT] [IMPORT]
 //
 // The vocabularies are deliberately disjoint (TO/FROM CLOUD vs EXPORT/IMPORT):
-// an earlier draft said UPLOAD/DOWNLOAD on both pairs and Aaron found it
+// an earlier draft said UPLOAD/DOWNLOAD on both pairs and the maintainer found it
 // genuinely confusing which was which. See DojoCloudSave.cs.
 //
 // There is also a "Background Audio" row (web only, off by default) -- the
@@ -277,7 +277,7 @@ public partial class SettingsPopupView
 	}
 
 	/// The popup was drawn around six 80px rows: its toggles area is 540px, so
-	/// rows 0-5 fit with slack and slot 6 pokes ~20px out (Aaron watched it
+	/// rows 0-5 fit with slack and slot 6 pokes ~20px out (the maintainer watched it
 	/// spill before this existed as a one-shot +80 stretch). Sizing is now
 	/// COMPUTED from the row count -- base height plus a row height per row
 	/// past six -- so the next added row cannot reintroduce the overflow.

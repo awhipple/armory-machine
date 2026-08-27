@@ -70,7 +70,7 @@ public class DojoQteOfflineProbe : MonoBehaviour
 		announced = true;
 		Log("ready");
 		// Phone-friendly manual mode: opening the dev build with ?qteboost in
-		// the URL fabricates the Heat boost window automatically, so Aaron can
+		// the URL fabricates the Heat boost window automatically, so the maintainer can
 		// eyeball the QTE + success flash on an early file, no console needed.
 		// (Dev-build-only file; never shipped.)
 		if (Application.absoluteURL != null && Application.absoluteURL.Contains("qteboost"))

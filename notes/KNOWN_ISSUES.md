@@ -10,7 +10,7 @@ repeats it. Read `../CLAUDE.md` first.
 > **Status:** fix applied (patch_project.sh #12a–c), verified with the probe
 > (all controls OK, round-trip CORRECT, every battle's save serializes through
 > the full wall→wall→dingo→wall→wall sequence — the dingo's drops persist for
-> the first time on this port). Aaron verified on the dojo; **public release
+> the first time on this port). The maintainer verified on the dojo; **public release
 > pushed** (pages commit 659c259, wasm ?v=62a0289a0791). Affected players
 > recover automatically: their backup save is intact and the fixed build stops
 > re-truncating the main one.
@@ -19,7 +19,7 @@ repeats it. Read `../CLAUDE.md` first.
 the Crater boss (Aggressive Dingo), then the next Crater Wall fight is frozen
 from its first frame — the wall does nothing, skills don't respond, nothing is
 clickable, and reloading rolls their progress back so they can never get past
-it. Aaron could never reproduce it (he tests with debug speed x100 — see "why"
+it. The maintainer could never reproduce it (they test with debug speed x100 — see "why"
 below).
 
 ### Root cause — reproduced 100% deterministically, twice, headlessly
@@ -50,7 +50,7 @@ This is why static analysis kept coming up empty — no code path ever assigns
    player ever fights** — that's why it presents exactly there.
 2. The battle-end `SaveState()` throws. `SaveManager.SaveToDisk` catches
    `IOException` only, so the `SerializationException` escapes, uncaught,
-   from inside `FixedUpdate`. (Reproduced; also captured 7× from Aaron's own
+   from inside `FixedUpdate`. (Reproduced; also captured 7× from the maintainer's own
    sessions by the gateway remote debug-log sink, 2026-07-14 — the crash a
    release build reports as `undefined`.)
 3. The failed save has already truncated `GameSave.bin` (`FileMode.Create`
@@ -77,7 +77,7 @@ This is why static analysis kept coming up empty — no code path ever assigns
    → replay the dingo → re-poison → stuck loop. Matches "unable to get past
    this point" exactly.
 
-**Why Aaron can't repro:** debug speed x100 finishes the next battle well
+**Why the maintainer can't repro:** debug speed x100 finishes the next battle well
 inside the 60 s autosave window, so the poisoned `lastBattleResult` is
 replaced before the autosave ever lands on it. He only ever got the harmless
 one-shot battle-end exceptions — invisible in a release build. Browser choice
@@ -136,7 +136,7 @@ one.
 
 ---
 
-## 🟠 MOSTLY FIXED (needs Aaron's eyes): dark mode leaves a lot of text black
+## 🟠 MOSTLY FIXED (needs the maintainer's eyes): dark mode leaves a lot of text black
 
 > **Root cause found 2026-07-09 while fixing the combat countdown: the missing
 > `_TextureSampleAdd` in `UI/Fast-Default`.** Every `Text` on `FastUIMaterial`
@@ -154,13 +154,13 @@ one.
 > `UpgradeButtonView`'s text colours, so those keep their serialized *light-mode*
 > colours — previously that was invisible (everything drew black anyway), and now
 > they will render genuinely dark-on-black. Extending the recolour is a change to
-> the original's behaviour: **decide with Aaron before doing it.**
+> the original's behaviour: **decide with the maintainer before doing it.**
 >
-> Status is 🟠 not ✅ because only Aaron can look. Turn dark mode on and report
+> Status is 🟠 not ✅ because only the maintainer can look. Turn dark mode on and report
 > which text is now readable and which is still dark.
 
-**Symptom (Aaron, on a real GPU).** With dark mode on, much of the app's text
-stays black on a now-black background and is unreadable — he specifically named
+**Symptom (maintainer, on a real GPU).** With dark mode on, much of the app's text
+stays black on a now-black background and is unreadable — they specifically named
 "the rates that show how fast you gain a material when automated" and "other text
 across the app." Separately, the **log page shows nothing at all** in dark mode,
 and tapping does not reveal it.
@@ -247,12 +247,12 @@ against a real Android build before "fixing" it.
 ### Next step
 
 Enumerate every `Text` under a `JobPanelView` and diff it against the set
-`ToggleDarkMode()` recolors. Then decide *with Aaron* whether to extend the
+`ToggleDarkMode()` recolors. Then decide *with the maintainer* whether to extend the
 recolor (a change to the original's behavior) or leave it. His bar is
-"recognizable and natural," and he explicitly parked this.
+"recognizable and natural," and they explicitly parked this.
 
 🚫 **You cannot verify this yourself.** SwiftShader won't render this UI headless.
-Aaron is the only instrument for appearance.
+The maintainer is the only instrument for appearance.
 
 ---
 
@@ -275,7 +275,7 @@ placeholders.
 
 ---
 
-## 🟠 FIXED IN CODE (needs Aaron's eyes): "New log" indicator white-on-white in dark mode
+## 🟠 FIXED IN CODE (needs the maintainer's eyes): "New log" indicator white-on-white in dark mode
 
 Reported by a public player (2026-07-14, day one of the release). The "new log"
 notification on the NAV BAR's Log button — `Page.shaderAnim`, a sprite-less quad
@@ -290,13 +290,13 @@ its animations key only position/active, and it draws on `FastUIMaterial`.
 Reconstructed (authorship — the original effect is lost) as a slowly pulsing
 INVERTED frame around the button edge: `Blend OneMinusDstColor` like
 FlipTextShader, so it reads on both themes by construction and never covers the
-label. In `gen_ui_shaders.py`'s SKIP set. Only Aaron can judge whether it looks
+label. In `gen_ui_shaders.py`'s SKIP set. Only the maintainer can judge whether it looks
 "recognizable and natural"; tune the frame width / pulse rate in
 `scripts/shaders/Unlit_NavBarHighlightShader.shader` if it distracts.
 
 ---
 
-## 🟠 BUILT (needs Aaron's eyes): combat hotkeys (QWE/ASD) + skill-grid width clamp
+## 🟠 BUILT (needs the maintainer's eyes): combat hotkeys (QWE/ASD) + skill-grid width clamp
 
 Community request (2026-07-16). Q W E / A S D fire combat loadout slots 1–6;
 the key letters render top-left on each button **on desktop browsers only**
@@ -314,7 +314,7 @@ toggling ×100.
 
 ---
 
-## 🟠 BUILT (needs Aaron's eyes): background-tab audio mute + hidden-time credit
+## 🟠 BUILT (needs the maintainer's eyes): background-tab audio mute + hidden-time credit
 
 Player question/request (2026-07-16): long sessions in a pinned tab, and sound
 should stop when the tab isn't focused. Was actually broken worse than asked:
@@ -328,7 +328,7 @@ jumped and sound cut/restored cleanly.
 
 ---
 
-## 🟠 BUILT (needs Aaron's eyes): widescreen upgrades row (all upgrades, no arrows)
+## 🟠 BUILT (needs the maintainer's eyes): widescreen upgrades row (all upgrades, no arrows)
 
 Community request (2026-07-16). On a wide window the job-details upgrade row
 now shows ALL of a job's upgrades (max 5) spread across the width, and the
@@ -340,7 +340,7 @@ then narrow the browser window before opening details — arrows return. Phone:
 unchanged. If the spread spacing looks too airy, the knob is the spacing
 divisor (patch 14) / `UPGRADE_MIN_GAP` in `UpgradeOptionsWide.cs`.
 
-Follow-up (Aaron, same day): the stat columns above the row use the same
+Follow-up (maintainer, same day): the stat columns above the row use the same
 spread formula on purpose — column i sits over button i. They now read the
 upgrade row's slot count (patch 15 + `StatsViewWide.cs`) so the alignment
 holds in every mode. Eyes-on: stat columns line up with the first three
@@ -348,7 +348,7 @@ buttons on desktop AND on phone.
 
 ---
 
-## 🟠 BUILT (needs Aaron's eyes): settings button on a brand-new file
+## 🟠 BUILT (needs the maintainer's eyes): settings button on a brand-new file
 
 Community request (2026-07-16). A fresh file couldn't open settings at all
 (the button lives on the Research page; nav unlocks at the first heat
@@ -361,9 +361,9 @@ Research. Existing saves: nothing visible changes.
 
 ---
 
-## 🟠 FIXED IN CODE (needs Aaron's retry): file import silently discarded — premature reload on a slow IndexedDB flush
+## 🟠 FIXED IN CODE (needs the maintainer's retry): file import silently discarded — premature reload on a slow IndexedDB flush
 
-Live, 2026-07-16 evening: Aaron exported his far-along save, reset to test the
+Live, 2026-07-16 evening: the maintainer exported their far-along save, reset to test the
 early settings button, then couldn't import the file back — three attempts,
 still the fresh game. Remote-sink forensics: every attempt reloaded at +4.2s,
 i.e. `DojoReloadAfterSync`'s flat 4s fallback fired with `FS.syncfs` still
@@ -375,7 +375,7 @@ the remote sink can't hear.
 Fixes (430f2fd): reload only on a CONFIRMED flush (retry at 8s, give up
 loudly at 30s); every autosave flush reports failed/slow through the new
 `RemoteNote` (jslib → `Debug.Log` → sink); the import path narrates its
-write. Headless: his actual file round-trips, flush confirms in ~140ms.
+write. Headless: their actual file round-trips, flush confirms in ~140ms.
 
 If an import still fails after this: suspect another same-origin game tab
 holding the IndexedDB lock — close ALL armory tabs, reopen one, retry. The
@@ -432,7 +432,7 @@ no `RectMask2D`, `cull=False` throughout.
 What has been established:
 
 - **The Animators run.** `CountdownChime` / `TextWoosh` / `TextCrash` are
-  *animation events*; Aaron hears them over the black screen.
+  *animation events*; the maintainer hears them over the black screen.
 - **The clips survived the export, correctly targeted.** e.g. FadeIn drives
   `m_Color.a` on paths `Background` and `Overlay`; `…AnimationCount` drives
   `m_Color.a` on `Text/OneText`, `Text/TwoText`, `Text/ThreeText`.
@@ -527,7 +527,7 @@ inputs**, so the original effects lived entirely in UV math, vertex data and
 
 - `UI/Fast-Default` — hand-written, correct. Backs 234 of 267 graphics.
 - `Unlit/StaticShader` — hand-written **reconstruction** (animated monochrome
-  noise). Authorship, not restoration. Aaron approved provisionally; the fallback
+  noise). Authorship, not restoration. The maintainer approved provisionally; the fallback
   if it distracts is to make those quads match the background.
 - `Unlit/FillTimerShader`, `Unlit/CircularTimerShader`, `Unlit/EndBattleMosaic` —
   reconstructed against the exact property contracts `BattleFillTimer.cs` and
@@ -541,7 +541,7 @@ how the cooldown and mosaic bugs were found, and it will find the rest.
 **Visibly missing:** the title screen's glowing red **O**
 (`TitleLightShader` / `TitleLightHaloShader`, clearly present in
 `armory-reference/title_screen.png`), the circular timer's arc sweep, the
-flip-text digit animation. Ask Aaron before inventing replacements.
+flip-text digit animation. Ask the maintainer before inventing replacements.
 
 ---
 
@@ -558,7 +558,7 @@ flip-text digit animation. Ask Aaron before inventing replacements.
   below (hand-rolled export/import) is superseded.
 - **Android treats every path on one origin as the same installed app**, which is
   precisely why the dojo's installable feature uses a subdomain. Shipping our own
-  manifest at `/armory/` does *not* produce a separate home-screen app. (Aaron
+  manifest at `/armory/` does *not* produce a separate home-screen app. (the maintainer
   corrected an earlier wrong assumption of mine here.)
 - `publish_webgl.sh` therefore ships **no** manifest and no `apple-mobile-*` meta:
   the gateway's `installable_pwa.inject()` splices its generated manifest before
@@ -579,7 +579,7 @@ Eviction insurance only; not a daily concern.
 
 ## ✅ FIXED: closing or refreshing the tab lost up to 60 s of progress
 
-Reported by Aaron: "sometimes I lose save data locally, like if I close the window
+Reported by the maintainer: "sometimes I lose save data locally, like if I close the window
 or hit refresh."
 
 Autosave fires every `SAVE_GAME_INTERVAL` (60 s) and **that was the only trigger**.
@@ -641,7 +641,7 @@ interval itself is untouched — lowering it would also shrink the bounded
   right-aligned number all point to a **background invert**: each glyph draws as
   the photographic negative of whatever's behind it (`Blend OneMinusDstColor
   OneMinusSrcAlpha`, fragment rgb==alpha==coverage). Reconstructed in
-  `scripts/shaders/Unlit_FlipTextShader.shader` (Aaron chose the invert over a
+  `scripts/shaders/Unlit_FlipTextShader.shader` (the maintainer chose the invert over a
   fixed light color). This is authorship — the digit-*flip animation* is still
   lost, only legibility is restored. ⚠️ The shader is now in `gen_ui_shaders.py`'s
   SKIP set; don't let a regen clobber it.
@@ -662,7 +662,7 @@ interval itself is untouched — lowering it would also shrink the bounded
 
 ## ✅ FIXED: washed-out screen on a new file until the nav menu appears (9 heat)
 
-**Symptom (Aaron, 2026-07-14).** On a **new save**, the whole interface looks
+**Symptom (maintainer, 2026-07-14).** On a **new save**, the whole interface looks
 faded / low-contrast, "like there's a shader in front of it". The instant the
 bottom tab bar appears (first time you reach 9 heat), everything snaps crisp.
 Almost certainly the same phenomenon as the earlier PWA-at-launch report
@@ -699,7 +699,7 @@ coroutine hides the menu (~10 frames). On 2017 phones those init frames
 time; in a fast browser at 60 fps, 10 frames ≈ 0.17 s → frozen at high alpha.
 So: latent original bug, exposed by the port. Not an intended look.
 
-**Fix (Aaron approved, shipped 2026-07-14 to both hosts).** `patch_project.sh`
+**Fix (the maintainer approved, shipped 2026-07-14 to both hosts).** `patch_project.sh`
 patch 11 adds an `OnDisable()` to `NavMenuView` that nulls the in-flight
 `pageTransitionTimer` and deactivates `globalFadeLayer`. Covers the other freeze
 window too (`StartBattle()` hides the nav menu mid-game). Original *intent*

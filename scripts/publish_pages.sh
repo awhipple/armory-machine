@@ -19,7 +19,7 @@
 # artifact, not two.
 #
 # This COMMITS the pages checkout but never pushes. Pushing IS the public
-# deploy -- Aaron does that. Setup checklist: notes/PUBLIC_RELEASE.md.
+# deploy -- the maintainer does that. Setup checklist: notes/PUBLIC_RELEASE.md.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

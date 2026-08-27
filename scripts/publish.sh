@@ -5,8 +5,8 @@
 #   ./scripts/publish.sh --public   -> also commit + push the GitHub Pages
 #                                      checkout: THE public release.
 #
-# Policy (Aaron, 2026-07-14): the GitHub Pages copy is a public release, not a
-# mirror. Updates land on the dojo first; Aaron verifies them there and then
+# Policy (maintainer, 2026-07-14): the GitHub Pages copy is a public release, not a
+# mirror. Updates land on the dojo first; the maintainer verifies them there and then
 # approves the public push as a separate, deliberate step. Never run --public
 # (or push the pages checkout) without that approval.
 #
@@ -26,7 +26,7 @@ if [[ "${1:-}" == "--public" ]]; then
   if git -C "$PAGES" status -sb | head -1 | grep -q ahead; then
     git -C "$PAGES" push
     echo "PUBLIC release pushed -- GitHub Pages rebuilds in about a minute"
-    echo "release artifacts (GitHub Release assets, need Aaron's approval to publish):"
+    echo "release artifacts (GitHub Release assets, need the maintainer's approval to publish):"
     echo "  ./scripts/package_desktop.sh --test   # Windows offline zip"
     echo "  ./scripts/package_web.sh              # self-host / archive zip"
     echo "  then: gh release create build-<hash>  # see notes/PUBLIC_RELEASE.md"

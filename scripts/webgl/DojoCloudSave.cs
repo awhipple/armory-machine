@@ -301,7 +301,7 @@ public class DojoCloudSave : MonoBehaviour
 
 	/// The interactive entry point: the page's backtick key (DojoFileSave.jslib
 	/// SendMessages here; was D until D became combat hotkey slot 6). Toggles
-	/// x100 on/off. A "secret developer option" by Aaron's choice -- no settings
+	/// x100 on/off. A "secret developer option" by the maintainer's choice -- no settings
 	/// row, keyboard only, so in practice it's a desktop-dojo tool (?speed=
 	/// still works anywhere a URL bar exists).
 	public void ToggleDebugSpeed()

@@ -5,7 +5,7 @@ using UnityEngine;
 // every Unity Debug.Log/Warning/Error/Exception (with stack traces) plus uncaught
 // JS/wasm errors -- to a per-user sink on the gateway, so a crash that a release
 // WebGL build otherwise reports as `undefined` can be read server-side AFTER the
-// fact. Aaron can't open devtools on his phone; this is how we see what his
+// fact. The maintainer can't open devtools on their phone; this is how we see what their
 // device actually did.
 //
 // It reuses the cloud-save conventions exactly, so it is safe to ship anywhere:

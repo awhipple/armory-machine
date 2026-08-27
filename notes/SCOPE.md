@@ -1,6 +1,11 @@
 # Armory & Machine — recovery scope report
 
-Written 2026-07-09, after a full decompile + asset extraction of the archived APK.
+Written 2026-07-09, after a full decompile + asset extraction of the archived
+APK — **before anything had been built**. Kept as written, because it records
+what was known and unknown at the start. Several of its open questions have
+since been answered (the project does compile, road A was taken, and Uken
+granted permission in July 2026); the README and `notes/KNOWN_ISSUES.md` are
+the current picture.
 
 ## What the original is
 
@@ -84,10 +89,9 @@ Dead weight, and none of it should ship in a revival:
 - `UnityEngine.Advertisements` — Unity Ads (`isAdJob` on `JobData` gates ad-watch jobs)
 - `UnityEngine.Analytics`
 
-⚠️ **`Resources/CONSTANTS.asset` contains Uken's live analytics API keys**
-(`devAnalogApiKey`, `prodAnalogApiKey`). They are not ours, they may still be
-valid, and they must never be committed or published. This is why `.gitignore`
-excludes every derived directory.
+⚠️ **`Resources/CONSTANTS.asset` carries Uken's analytics service credentials.**
+They are not ours, they may still be valid, and they must never be committed or
+published. This is why `.gitignore` excludes every derived directory.
 
 ## Two roads
 

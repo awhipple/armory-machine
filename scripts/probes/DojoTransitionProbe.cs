@@ -130,7 +130,7 @@ public class DojoTransitionProbe : MonoBehaviour
 		while (Time.time - t0 < 9f)
 		{
 			// Sample the render state at the moment the countdown is fully opaque --
-			// the instant Aaron says he sees nothing.
+			// the instant the maintainer says they see nothing.
 			if (!sampled && three.color.a > 0.9f)
 			{
 				sampled = true;

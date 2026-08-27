@@ -1,7 +1,12 @@
 # armory-machine — agent quick-orient
 
 Reviving **Armory & Machine**, a 2017 idle game by Daybreak Industries (a Uken
-Games label), as a browser build served from Aaron's dojo.
+Games label), as a browser build.
+
+*The dojo*, throughout these notes, is the maintainer's private self-hosted
+server, where the game runs alongside the public site. Dojo-only features probe
+their own origin at runtime and disappear everywhere else, so none of it reaches
+the public build.
 
 Read this before touching anything. This file is the map.
 
@@ -23,7 +28,7 @@ The game (`com.uken.armory` v1.2, versionCode 21) was **delisted from Google Pla
 on 2023-09-26**, six years after its last update. It also cannot install on a
 modern phone: the APK ships `armeabi-v7a` + `x86` native libs and **no
 `arm64-v8a`**, and the Pixel 7 generation onward (Tensor G2, incl. Pixel Fold) is
-64-bit-only. Aaron owns the game and wants to play it again.
+64-bit-only. The maintainer owns the game and wants to play it again.
 
 We recovered it from the Internet Archive's copy of the APK, decompiled it,
 imported it into Unity 6, fixed what a browser broke, and now serve it at
@@ -48,7 +53,7 @@ that game's servers went down 2022-04-04 and it can't get past its login screen.
 ### Legal posture
 
 We rebuilt an abandoned, delisted app from a publicly archived binary. **The
-code, art, audio and story are Uken/Daybreak's.** In July 2026 Uken gave Aaron
+code, art, audio and story are Uken/Daybreak's.** In July 2026 Uken gave the maintainer
 **permission to re-release it publicly, free** — so alongside the
 Access-whitelisted dojo mount there is now a public copy on GitHub Pages at
 `armory-machine.whipple.ninja`. See `notes/PUBLIC_RELEASE.md` for the
@@ -97,20 +102,20 @@ Four scripts, in order. Each is idempotent and safe to re-run.
 ./scripts/publish.sh          # DOJO ONLY (dist/webgl, live instantly).
                               # --public additionally commits + pushes the
                               # GitHub Pages checkout = THE public release —
-                              # only after Aaron verifies on the dojo and
+                              # only after the maintainer verifies on the dojo and
                               # approves (see policy below).
 ```
 
-**Release policy (Aaron, 2026-07-14): dojo first.** `publish.sh` alone ships
-only the dojo; `--public` is the public release and needs Aaron's explicit
-approval after he verifies the fixes on the dojo. Both hosts serve one
+**Release policy (maintainer, 2026-07-14): dojo first.** `publish.sh` alone ships
+only the dojo; `--public` is the public release and needs the maintainer's explicit
+approval after they verify the fixes on the dojo. Both hosts serve one
 identical artifact (`notes/PUBLIC_RELEASE.md`) — the dojo-only features (cloud
 save, remote log, debug speed) probe their own origin at runtime and
 self-disable off the dojo, so nothing is stripped for the public copy.
 
 **Optional fifth step — offline Windows zip** (`scripts/package_desktop.sh
 --test`): wraps the released `dist/webgl` in the Electron shell at
-`scripts/electron/` and, on Aaron's approval, ships as a GitHub Release asset
+`scripts/electron/` and, on the maintainer's approval, ships as a GitHub Release asset
 (tag `desktop-<hash>`) on the pages repo. Full recipe + rationale:
 `notes/PUBLIC_RELEASE.md` § "Desktop (offline) build".
 
@@ -140,7 +145,7 @@ expect it to survive** — put the change in `patch_project.sh`.
 
 ---
 
-## Toolchain (already installed on this box)
+## Toolchain (versions this project is built against)
 
 - **.NET SDK 8.0** (apt) + **ilspycmd 9.1.0.7988** (`~/.dotnet/tools`).
   ilspycmd 8.x targets net6 and will fail; pin 9.x.
@@ -163,8 +168,8 @@ expect it to survive** — put the change in `patch_project.sh`.
   in to the Unity Hub GUI **on this machine**. Copying a Windows-activated
   `.ulf` in doesn't work either — Unity binds it to the hostname.
   If the license ever lapses: launch `~/unity-tools/launch-hub-gui.sh` (renders on
-  Aaron's Windows desktop via WSLg), click Sign in, and because the Linux Hub
-  can't handle its own `unityhub://` redirect, have him paste the blank
+  the maintainer's Windows desktop via WSLg), click Sign in, and because the Linux Hub
+  can't handle its own `unityhub://` redirect, have them paste the blank
   redirect page's URL back so you can run `unityhub "unityhub://..."`.
 - Builds: **first WebGL build ~8 min** (IL2CPP + Emscripten). Incremental
   shader-only rebuilds are **~10 s**.
@@ -210,8 +215,8 @@ GameObject now holds missing scripts, which Unity doesn't run. `CIBuild.cs` also
 disables Unity's own crash reporting, analytics and performance reporting.
 
 **`JobData.isAdJob` rewards are granted immediately** rather than gated on a
-rewarded video. The ad was the monetization, not the content. Aaron approved;
-`scripts/stubs/AdsController.cs` is a two-line change if he changes his mind.
+rewarded video. The ad was the monetization, not the content. The maintainer approved;
+`scripts/stubs/AdsController.cs` is a two-line change if they change their mind.
 
 For the record: Uken's API keys do **not** appear in the build, and the Analog
 pipeline was already dead (`analog.Enabled = false`).
@@ -267,9 +272,8 @@ harmless.
 the title's red halo glow (visible in the store screenshot), the flip-text
 digit animation. Every stub's `Properties` block carried *no custom inputs*, so
 those effects lived entirely in UV math, vertex data and `_Time`. Nothing
-survives to rebuild them from. Reimplementing is authorship. Aaron's bar is
-**"recognizable and natural,"** not pixel-perfect — check with him before
-inventing.
+survives to rebuild them from. Reimplementing is authorship. The bar is **"recognizable and natural,"**
+not pixel-perfect — check before inventing.
 
 ---
 
@@ -377,7 +381,7 @@ on the dojo it sits BELOW the cloud rows (5/6) in slot 7. Web builds also
 insert a **Background Audio** row in slot 1 (under Toggle Sound; the original
 Dark Mode/Credits/Reset rows shift to 2/3/4) — see "Background-tab contract"
 below. The popup was drawn for six 80px rows (toggles area 540px; slot 6 pokes
-~20px out — Aaron saw it), so `SizePopupForRows()` sets its height FROM THE
+~20px out — the maintainer saw it), so `SizePopupForRows()` sets its height FROM THE
 LIVE ROW COUNT (base + 80 per row past six: 8 rows on the dojo, 6 on the
 public site, original 4 on Android untouched) — computed, not a one-shot
 stretch, so the next added row can't reintroduce the overflow. The row diagram
@@ -433,7 +437,7 @@ feature — nothing dojo-gated about it.
 The same file clamps the grid width: the scene's "Skills" container is
 stretch-anchored edge-to-edge, and since the canvas scales by height, a 16:9
 desktop stretched it to ~2200 reference px (buttons scattered across the
-screen — Aaron's report). `ClampGridWidth()` re-anchors it to a centered
+screen — the maintainer's report). `ClampGridWidth()` re-anchors it to a centered
 680-px column (the 720 phone design minus the panel's insets) whenever it
 measures wider; phones measure at/under the cap and are never touched.
 
@@ -491,7 +495,7 @@ past the unlock?" test and normal saves never see any of this. Battles also
 deactivate the nav menu, but combat is unreachable pre-nav and the watcher is
 gone after the first unlock, so it can never re-park. `cloud_save_test.mjs`
 asserts the park on a fresh boot; the restore needs 9 heat of real play —
-Aaron's eyes.
+the maintainer's eyes.
 
 **Gotcha (cost one live round-trip): `ResearchController` OWNS the button's
 active state** — it syncs `SetActive(research page visible)` at init and on
@@ -551,8 +555,8 @@ the same entry point the settings row calls).
 
 ## Remote debug logging
 
-Aaron plays on a phone, where devtools aren't reachable, and a **release WebGL
-build reports an unhandled managed exception as `undefined`.** So a crash he hits
+The maintainer plays on a phone, where devtools aren't reachable, and a **release WebGL
+build reports an unhandled managed exception as `undefined`.** So a crash they hit
 live is otherwise invisible. This feature ships the build's console to the dojo so
 it can be read **server-side, after the fact**.
 
@@ -585,7 +589,7 @@ it can be read **server-side, after the fact**.
 `node scripts/webgl_console.mjs <build-dir> [seconds]` serves a build to headless
 Chromium (SwiftShader) and dumps the console. This reproduces **runtime errors**
 faithfully and is how every crash in this project was found. Use it before asking
-Aaron to look.
+the maintainer to look.
 
 ### SwiftShader DOES rasterize — read the back buffer, don't screenshot
 
@@ -611,7 +615,7 @@ self-installs a `DojoProbe` GameObject you can reach with
 `unityInstance.SendMessage`); `scripts/battle_transition_probe.mjs` drives it.
 
 You still can't judge *taste* — layout, whether a colour looks right, whether an
-effect reads as the original. **Aaron remains the only instrument for that.** But
+effect reads as the original. **The maintainer remains the only instrument for that.** But
 "is this drawn at all?" is now a measurement, not a guess. Take the measurement.
 
 Playwright lives at `~/projects/dojo/gateway/.verify-tools`.
@@ -669,9 +673,9 @@ Read `~/projects/dojo/gateway/CLAUDE.md` before touching the gateway.
 Ground truth for what the game *should* look like — the original Play listing
 screenshots, archived alongside the APK:
 
-- `C:\Users\Aaron\Desktop\armory-reference\title_screen.png` — black, logo, a
+- `armory-reference/title_screen.png` — black, logo, a
   **glowing red O** (that's `TitleLightShader`, now a neutral stand-in).
-- `C:\Users\Aaron\Desktop\armory-reference\gameplay_early.jpg` — the exact early
+- `armory-reference/gameplay_early.jpg` — the exact early
   state: dark `Heat` button, `5/15` bar, white `ENABLE AUTOMATION` button with a
   border, dark top bar with flame/fuel/trophy tabs and a `5/5` wrench, dark `LOG`
   panel with white caps text.
@@ -742,7 +746,7 @@ work); the offline one is WONTFIX by decision.
   probe's real-tap test never landed a hit (raycast question, unresolved) —
   the double-fire hypothesis is unmeasured but no longer needed to explain
   the report; do NOT add a forgiveness guard without measuring first.
-- **"12h away gives ~2h of progress." WONTFIX — original behavior, Aaron's
+- **"12h away gives ~2h of progress." WONTFIX — original behavior, the maintainer's
   call (2026-08-17): "I don't want to change original game behavior."**
   Root cause understood and measured: `Main.UpdateJobsForPausedTime` sims the
   gap in ≤1000 steps (43s ticks for 12h); `CanAutomateJob` is all-or-nothing
@@ -766,16 +770,16 @@ work); the offline one is WONTFIX by decision.
 See `notes/KNOWN_ISSUES.md` for the detail. Headlines:
 
 - **Unity license lapsed 2026-08-17** (`LicenseGroupOfflineValidityPeriodIsExpired`,
-  Hub signed out — `firstTimeUser: true`). All builds exit 198 until Aaron does
+  Hub signed out — `firstTimeUser: true`). All builds exit 198 until the maintainer does
   the 2-minute Hub sign-in (procedure above, § Toolchain). Dropping
   `-nographics` does NOT help (batchmode still needs the headless entitlement).
-- ~~The 2026-08-17/26 QTE fixes~~ — **RELEASED PUBLICLY 2026-08-26** (Aaron
+- ~~The 2026-08-17/26 QTE fixes~~ — **RELEASED PUBLICLY 2026-08-26** (the maintainer
   verified on the dojo; pages 96e0d34, wasm 8d71dfb838e3). The interim
   `?qteboost` tester was stripped before the public build (pattern in git:
   e4ccda7 / reverted ffb1080). Both artifacts shipped 2026-08-27 as release
   `build-8d71dfb838e3`.
 
-- **Dark mode leaves much text black** (PARKED by Aaron). `ToggleDarkMode()`
+- **Dark mode leaves much text black** (PARKED by the maintainer). `ToggleDarkMode()`
   provably runs clean; the text it never recolors is the suspect. Half the
   investigation is already written up — read it before starting.
 - **Effect shaders.** 12 neutral stand-ins. The title halo and circular timer are
@@ -787,13 +791,13 @@ See `notes/KNOWN_ISSUES.md` for the detail. Headlines:
 - **Cloud-save AND save-file rows are unverified visually.** The logic is tested
   end-to-end (`cloud_save_test.mjs`) but nobody has *seen* either pair of rows on
   the settings page. They are appended below Reset Progress at `-80px` each; the
-  container stretches, so they should fit, but only Aaron can confirm. The file
+  container stretches, so they should fit, but only the maintainer can confirm. The file
   rows additionally need a real-browser check that the download lands and the
   picker opens (headless can only drive the code path, not the browser chrome).
 - **The 2026-08-07 settings relayout is unverified visually too**: the
   Background Audio row in slot 1, the shifted originals (2/3/4), the cloud/file
   rows at 5/6/7, and the computed popup height (8 rows on the dojo). Logic
-  asserted headlessly; the layout needs Aaron's eyes on dojo AND public.
+  asserted headlessly; the layout needs the maintainer's eyes on dojo AND public.
 - ~~Save migration across origins~~ — **done.** Cloud save is the migration path:
   upload on one origin, download on the other.
 
@@ -818,9 +822,9 @@ See `notes/KNOWN_ISSUES.md` for the detail. Headlines:
 
 ## Working agreements
 
-- Aaron tests visuals; you test runtime. Say plainly when you can't verify.
+- The maintainer tests visuals; you test runtime. Say plainly when you can't verify.
 - Long builds: write `~/.claude/progress/<name>` (see `scripts/build_progress.sh`)
   rather than posting progress to chat. Chat gets start / finish / errors.
-- Commit locally. **Don't push** — Aaron pushes.
+- Commit locally. **Don't push** — the maintainer pushes.
 - Keep `patch_project.sh` idempotent and self-explaining. It is the only record
   of what we changed and why.
