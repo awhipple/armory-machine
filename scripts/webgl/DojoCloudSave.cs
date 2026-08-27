@@ -286,10 +286,6 @@ public class DojoCloudSave : MonoBehaviour
 			{
 				SetSpeedInternal(s, "url");
 			}
-			if (parts[i] == "qteboost")
-			{
-				qteBoostRequested = true;
-			}
 		}
 	}
 
@@ -352,84 +348,8 @@ public class DojoCloudSave : MonoBehaviour
 	/// public build's behavior is observable in tests.
 	private static bool debugSpeedRefusalLogged;
 
-	// ---- ?qteboost: dojo-only QTE tester (player-report verification) -------
-	//
-	// The boost QTE only exists on late-game Ammo jobs, so verifying a QTE fix
-	// needs either progression or this: open the game with ?qteboost and the
-	// FIRST visible job (Heat on a fresh file) gets a Fixed/Speed boost window
-	// at 50-60% of its cycle. Same dojo gate as debug speed: applies only once
-	// the cloud probe says Ready, refused with a log line on the public copy.
-	// It mutates the CURRENT file (boost data on that job, small resource
-	// grant) -- a tester's tool for throwaway files, not a player feature.
-
-	private static bool qteBoostRequested;
-
-	private static bool qteBoostDone;
-
-	private static bool qteBoostRefusalLogged;
-
-	private void TryFabricateQteDemo()
-	{
-		JobPanelView[] panels = UnityEngine.Object.FindObjectsOfType<JobPanelView>();
-		JobPanelView target = null;
-		for (int i = 0; i < panels.Length; i++)
-		{
-			if (panels[i].job != null && panels[i].gameObject.activeInHierarchy && panels[i].jobButton != null)
-			{
-				target = panels[i];
-				break;
-			}
-		}
-		if (target == null)
-		{
-			return; // UI not up yet; retry next frame
-		}
-		Main main = UnityEngine.Object.FindAnyObjectByType<Main>();
-		if (main == null || main.resourceCollection == null)
-		{
-			return;
-		}
-		Job job = target.job;
-		job.boostData.type = JobBoostType.Fixed;
-		job.boostData.rewardType = JobBoostRewardType.Speed;
-		job.boostData.boostPosition = 0.5f;
-		job.boostData.boostWidth = 0.1f;
-		job.boostData.boostEffect = 0.5f;
-		job.boostUnlocked = true;
-		try
-		{
-			foreach (JobRequirement req in job.requirements)
-			{
-				main.resourceCollection.UpdateResourceQuantity(req.Resource, req.Quantity * 5f + 10f, trackTotal: false);
-			}
-			float cap = main.resourceCollection.GetResourceCap(job.reward.Resource);
-			if (main.resourceCollection[job.reward.Resource] >= cap - 1f)
-			{
-				main.resourceCollection.UpdateResourceCap(job.reward.Resource, 1000f);
-			}
-		}
-		catch (Exception e)
-		{
-			Debug.Log("[dojo] qte demo: resource top-up skipped (" + e.GetType().Name + ")");
-		}
-		qteBoostDone = true;
-		Debug.Log("[dojo] qte demo: boost window on '" + job.Name + "' at 50-60% (dojo only)");
-	}
-
 	private void Update()
 	{
-		if (qteBoostRequested && !qteBoostDone)
-		{
-			if (state == State.Ready)
-			{
-				TryFabricateQteDemo();
-			}
-			else if (state == State.Absent && !qteBoostRefusalLogged)
-			{
-				qteBoostRefusalLogged = true;
-				Debug.Log("[dojo] qte demo refused (no dojo behind this origin)");
-			}
-		}
 		if (debugSpeed <= 0f)
 		{
 			return;

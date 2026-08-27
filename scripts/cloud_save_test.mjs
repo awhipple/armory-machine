@@ -146,19 +146,11 @@ async function run() {
     const lines = [];
     page.on('console', m => lines.push(m.text()));
     page.on('pageerror', e => lines.push('PAGEERROR ' + e.message));
-    await page.goto('http://127.0.0.1:8125/?qteboost');
+    await page.goto('http://127.0.0.1:8125/');
     try {
       const hit = await waitForLog(lines, /\[dojo\] cloud probe:/, BOOT_TIMEOUT_MS, 'the cloud probe');
       check(/state=Absent/.test(hit), 'off-dojo probe reports Absent (feature hides itself)', hit.trim());
     } catch (e) { check(false, 'off-dojo probe ran', e.message); }
-
-    // The ?qteboost tester must refuse off-dojo, like debug speed.
-    {
-      const hit = await waitForLog(lines, /qte demo refused \(no dojo/, 15_000, 'the qte-demo refusal')
-        .catch(e => { check(false, 'qte demo refused off-dojo', e.message); return null; });
-      if (hit) check(true, 'qte demo refused off-dojo', hit.trim());
-      check(!lines.some(l => /qte demo: boost window/.test(l)), 'no qte fabrication off-dojo');
-    }
 
     // A fresh file boots with the nav menu locked, so the settings button must
     // park itself on the main screen (public feature, EarlySettingsButton.cs).
@@ -323,13 +315,8 @@ async function run() {
     page.on('console', m => lines.push(m.text()));
     page.on('pageerror', e => lines.push('PAGEERROR ' + e.message));
 
-    await page.goto('http://127.0.0.1:8126/armory/?qteboost');
+    await page.goto('http://127.0.0.1:8126/armory/');
     let hit = await waitForLog(lines, /\[dojo\] cloud probe:/, BOOT_TIMEOUT_MS, 'the first cloud probe');
-    {
-      const demo = await waitForLog(lines, /qte demo: boost window on/, 30_000, 'the qte demo fabrication')
-        .catch(e => { check(false, 'qte demo fabricates on the dojo', e.message); return null; });
-      if (demo) check(true, 'qte demo fabricates on the dojo', demo.trim());
-    }
     check(/state=Ready/.test(hit), 'on-dojo probe reports Ready', hit.trim());
     check(/exists=False/.test(hit), 'empty cloud reports exists=false');
 
