@@ -54,11 +54,35 @@ Access-whitelisted dojo mount there is now a public copy on GitHub Pages at
 `armory-machine.whipple.ninja`. See `notes/PUBLIC_RELEASE.md` for the
 dual-publish loop and the one-time setup.
 
-**Nothing derived from the binary is tracked in THIS repo.** Not the APK, not
+**Nothing derived from the binary is tracked on `main`.** Not the APK, not
 the decompiled C#, not the extracted assets, not the build. `rebuild.sh`
-regenerates all of it from the Archive. Keep it that way. The public pages
-checkout (`~/projects/armory-machine-pages`) is the deliberate,
-permission-backed exception: it holds the built artifact only.
+regenerates all of it from the Archive. Keep it that way. The `gh-pages`
+branch is the deliberate, permission-backed exception: it holds the built
+artifact only.
+
+### This repo is PUBLIC (2026-08-27)
+
+`github.com/awhipple/armory-machine`, one repo, two branches:
+
+| branch | what | checkout |
+|---|---|---|
+| `main` | this project — pipeline, patches, notes, `CLAUDE.md` | `~/projects/armory-machine` |
+| `gh-pages` | the built site Pages serves | `~/projects/armory-machine-pages` |
+
+Plus **Releases** — a `build-<wasm-hash>` release per public build carrying the
+Windows offline zip and the web zip, so nobody has to own Unity to get the game.
+
+Consequences to hold in mind while editing:
+- **Everything you write here is public**, including these notes. That's fine
+  and deliberate (they're the interesting part), but no secrets, ever, and no
+  hostname/token that isn't already public.
+- **`README.md` is the front page**, `CLAUDE.md` is the long-form log. Keep the
+  README aimed at a stranger; put the war stories here.
+- **Don't hard-code paths into `$HOME`.** `scripts/lib/unity.sh` finds the
+  editor (honors `UNITY_BIN` / `UNITY_VERSION`) and `headless` only reaches for
+  xvfb where it exists. Someone else's machine has to be able to run this.
+- MIT (`LICENSE`) covers our tooling only; the scope note there spells out that
+  the game isn't ours and isn't relicensed.
 
 ---
 
@@ -748,7 +772,8 @@ See `notes/KNOWN_ISSUES.md` for the detail. Headlines:
 - ~~The 2026-08-17/26 QTE fixes~~ — **RELEASED PUBLICLY 2026-08-26** (Aaron
   verified on the dojo; pages 96e0d34, wasm 8d71dfb838e3). The interim
   `?qteboost` tester was stripped before the public build (pattern in git:
-  e4ccda7 / reverted ffb1080). Desktop zip for this build not yet cut.
+  e4ccda7 / reverted ffb1080). Both artifacts shipped 2026-08-27 as release
+  `build-8d71dfb838e3`.
 
 - **Dark mode leaves much text black** (PARKED by Aaron). `ToggleDarkMode()`
   provably runs clean; the text it never recolors is the suspect. Half the

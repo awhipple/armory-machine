@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Publish dist/webgl to the PUBLIC GitHub Pages checkout, which serves
-# https://armory-machine.whipple.ninja (Pages: branch main, root; the CNAME
+# https://armory-machine.whipple.ninja (Pages: branch gh-pages, root; the CNAME
 # file below is what binds the custom domain).
+#
+# One repo, two branches: `main` is this project's source, `gh-pages` is the
+# built site. The checkout at $PAGES tracks gh-pages and holds nothing else.
 #
 # The dual-mode invariant: the public copy is the SAME artifact the dojo
 # serves. Run scripts/publish_webgl.sh first, then this -- never let the two

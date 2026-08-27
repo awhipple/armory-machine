@@ -138,6 +138,9 @@ traces back to the exact web release it came from.
 `notes/KNOWN_ISSUES.md` is worth reading before "fixing" anything that looks
 broken — several things that look like bugs are faithful to the original.
 
+The site itself lives on the [`gh-pages`](https://github.com/awhipple/armory-machine/tree/gh-pages)
+branch: built artifact only, nothing else.
+
 ## Legal
 
 **The game is not ours.** All code, art, audio, music and story are © Uken

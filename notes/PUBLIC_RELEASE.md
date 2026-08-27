@@ -1,16 +1,31 @@
 # Public release (GitHub Pages + armory-machine.whipple.ninja)
 
 Uken gave Aaron permission (July 2026) to re-release the game publicly, free.
-The public copy is served by GitHub Pages from the **separate, public** repo
-checkout at `~/projects/armory-machine-pages`, behind the custom domain
+The public copy is served by GitHub Pages behind the custom domain
 `armory-machine.whipple.ninja`.
+
+## Repo layout: one repo, two branches (2026-08-27)
+
+`github.com/awhipple/armory-machine` is public and holds both halves:
+
+| branch | what | checkout |
+|---|---|---|
+| `main` | **this project** — pipeline, patches, notes. The repo's front page. | `~/projects/armory-machine` |
+| `gh-pages` | the **built site** only, what Pages serves | `~/projects/armory-machine-pages` |
+
+Releases (Windows offline zip + web zip) hang off the repo, not a branch.
+
+Before this, the source was local-only and `main` was the site; the site's
+whole publish history moved to `gh-pages` untouched, so nothing was lost.
+Switching branches is a Pages setting:
+`gh api -X PUT repos/awhipple/armory-machine/pages -f 'source[branch]=gh-pages' -f 'source[path]=/'`.
 
 ## What "public release" changes — and what it doesn't
 
-- **This repo stays private and stays clean.** "Nothing derived from the
-  binary is tracked in git" still holds HERE. The pages repo is the deliberate,
-  permission-backed exception: it holds only the built WebGL artifact (plus
-  CNAME/README), no source, no APK, no decompiled C#.
+- **Nothing derived from the binary is tracked on `main`.** Still true, still
+  the rule. `gh-pages` is the deliberate, permission-backed exception: it
+  holds only the built WebGL artifact (plus CNAME/README), no APK, no
+  decompiled C#, no extracted assets.
 - **One artifact, two hosts.** The dojo (`dojo.whipple.ninja/armory`) and the
   public site serve the *same* `dist/webgl`. Nothing is stripped for the
   public copy — the build already carries no dojo address, and every
@@ -37,17 +52,16 @@ Never run `--public` (or push the pages checkout) without Aaron's approval.
 Both sides still serve the same artifact — the public step releases exactly
 the build that was verified on the dojo.
 
-## One-time setup (Aaron)
+## One-time setup (done; kept for a rebuild)
 
-1. **Create the public GitHub repo** (suggested: `awhipple/armory-machine`)
-   and wire the local checkout to it:
+1. **Create the public GitHub repo** (`awhipple/armory-machine`) and wire the
+   checkouts to it — source on `main`, site on `gh-pages`:
    ```bash
-   cd ~/projects/armory-machine-pages
-   git remote add origin git@github.com:awhipple/armory-machine.git
-   git push -u origin main
+   git -C ~/projects/armory-machine       push -u origin main
+   git -C ~/projects/armory-machine-pages push -u origin gh-pages
    ```
 2. **GitHub → repo Settings → Pages:** Source "Deploy from a branch", branch
-   `main`, folder `/ (root)`. Then set **Custom domain** =
+   `gh-pages`, folder `/ (root)`. Then set **Custom domain** =
    `armory-machine.whipple.ninja` and, once the certificate is issued,
    check **Enforce HTTPS**.
 3. **Cloudflare DNS (whipple.ninja zone):** add
@@ -107,15 +121,33 @@ renamed exe stamped (icon + version strings) with `resedit` (pure-JS PE
 editing). `<hash>` is the wasm content hash from `dist/webgl/index.html`, so
 every zip is traceable to the exact web release it wraps.
 
-**Publishing** = a GitHub Release on the pages repo, tag `desktop-<hash>`,
-the zip as the asset. Same rule as `--public`: Aaron approves each one. Part
-of the release cycle: after `publish.sh --public`, run the packager and
+## Web (self-host) build — GitHub Release asset
+
+`./scripts/package_web.sh` zips `dist/webgl` as
+`dist/web/armory-machine-webgl-<hash>.zip` (~19 MB) with a README that tells
+the downloader the one thing they will otherwise get wrong: it needs an HTTP
+server, because Unity's loader fetches and `file://` forbids that. For
+archivists who want the *game*, not a Windows binary.
+
+## Publishing the artifacts
+
+Both zips go on **one GitHub Release** of the repo, tag `build-<hash>` — the
+same wasm hash the site is serving, so an artifact is always traceable to a
+web release. Same rule as `--public`: Aaron approves each one. Part of the
+cycle, after `publish.sh --public`:
 
 ```bash
-gh release create desktop-<hash> dist/desktop/ArmoryAndMachine-*.zip \
+./scripts/package_desktop.sh --test
+./scripts/package_web.sh
+gh release create build-<hash> \
+  dist/desktop/ArmoryAndMachine-windows-x64-<hash>.zip \
+  dist/web/armory-machine-webgl-<hash>.zip \
   -R awhipple/armory-machine --latest \
-  --title "Windows offline build (<date>)" --notes-file <notes>
+  --title "Armory & Machine — <date> build" --notes-file <notes>
 ```
+
+(The first desktop-only release used the tag `desktop-<hash>`; `build-<hash>`
+replaced it once the web zip joined.)
 
 The exe is unsigned (SmartScreen "unknown publisher" — documented in the
 in-zip README.txt and the release notes). Saves live in
