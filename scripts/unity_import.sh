@@ -9,13 +9,13 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-UNITY="$HOME/Unity/Hub/Editor/6000.0.79f1/Editor/Unity"
 SRC="$ROOT/unity-project/ExportedProject"
 WORK="$ROOT/unity-work"
 LOG="$ROOT/notes/unity-import.log"
 
-[[ -x $UNITY ]] || { echo "Unity not installed at $UNITY"; exit 1; }
-[[ -d $SRC   ]] || { echo "No export at $SRC -- run ./rebuild.sh"; exit 1; }
+. "$ROOT/scripts/lib/unity.sh"
+UNITY="$(find_unity)" || exit 1
+[[ -d $SRC ]] || { echo "No export at $SRC -- run ./rebuild.sh"; exit 1; }
 
 if [[ ${1:-} == --fresh || ! -d $WORK ]]; then
   echo "==> fresh working copy: $WORK"
@@ -27,7 +27,7 @@ echo "==> patching removed-API calls"
 
 echo "==> importing (this can take several minutes on first run)"
 # -quit makes Unity exit once the import + compile settles.
-xvfb-run -a "$UNITY" \
+headless "$UNITY" \
   -batchmode -nographics -quit \
   -projectPath "$WORK" \
   -logFile "$LOG" \

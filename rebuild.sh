@@ -34,10 +34,20 @@ rm -rf decompiled && mkdir -p decompiled
 ilspycmd extracted/Assembly-CSharp.dll -r extracted -o decompiled -p
 
 step "Fetching AssetRipper $ASSETRIPPER_VER"
+# Release asset name is per-platform. Only linux_x64 is regularly exercised;
+# the others follow AssetRipper's naming and are a best guess -- a 404 here
+# means the name changed, check the releases page.
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64)   AR_ASSET="AssetRipper_linux_x64.zip"  ;;
+  Linux-aarch64)  AR_ASSET="AssetRipper_linux_arm64.zip";;
+  Darwin-x86_64)  AR_ASSET="AssetRipper_mac_x64.zip"    ;;
+  Darwin-arm64)   AR_ASSET="AssetRipper_mac_arm64.zip"  ;;
+  *) echo "unsupported platform $(uname -s)-$(uname -m); download AssetRipper manually into tools/assetripper/"; exit 1 ;;
+esac
 mkdir -p tools
 if [[ ! -x tools/assetripper/AssetRipper.GUI.Free ]]; then
   curl -fSL --progress-bar -o tools/ar.zip \
-    "https://github.com/AssetRipper/AssetRipper/releases/download/${ASSETRIPPER_VER}/AssetRipper_linux_x64.zip"
+    "https://github.com/AssetRipper/AssetRipper/releases/download/${ASSETRIPPER_VER}/${AR_ASSET}"
   unzip -oq tools/ar.zip -d tools/assetripper
   chmod +x tools/assetripper/AssetRipper.GUI.Free
 fi

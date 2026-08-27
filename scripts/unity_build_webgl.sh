@@ -4,18 +4,18 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-UNITY="$HOME/Unity/Hub/Editor/6000.0.79f1/Editor/Unity"
 WORK="$ROOT/unity-work"
 LOG="$ROOT/notes/unity-build.log"
 
-[[ -x $UNITY ]] || { echo "Unity not installed"; exit 1; }
-[[ -d $WORK  ]] || { echo "No working copy -- run ./scripts/unity_import.sh"; exit 1; }
+. "$ROOT/scripts/lib/unity.sh"
+UNITY="$(find_unity)" || exit 1
+[[ -d $WORK ]] || { echo "No working copy -- run ./scripts/unity_import.sh"; exit 1; }
 
 mkdir -p "$WORK/Assets/Editor"
 cp "$ROOT/scripts/CIBuild.cs" "$WORK/Assets/Editor/CIBuild.cs"
 
 echo "==> building WebGL (UNITY_BUILD_DEV=${UNITY_BUILD_DEV:-0})"
-xvfb-run -a "$UNITY" \
+headless "$UNITY" \
   -batchmode -nographics -quit \
   -projectPath "$WORK" \
   -executeMethod CIBuild.WebGL \
