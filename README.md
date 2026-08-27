@@ -15,8 +15,14 @@ playing in a tab: on a phone, use your browser's **Add to Home Screen** /
 address bar.
 
 All game code, art, audio and story are © Uken Games, and are published here
-**with their permission**. This repository hosts only the rebuilt WebGL
-binary — there is no source here.
+**with their permission**.
+
+**This branch (`gh-pages`) holds only the built site.** The project that
+produces it — the pipeline that reconstructs the game from the archived APK,
+the patch set, the notes — lives on the
+[`main` branch](https://github.com/awhipple/armory-machine). Offline and
+self-hostable builds are on the
+[Releases](https://github.com/awhipple/armory-machine/releases) page.
 
 Your save lives in your browser's local storage, scoped to this site. To back
 it up or move it to another browser or device, use the save-file **DOWNLOAD** /
