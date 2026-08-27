@@ -366,6 +366,17 @@ through `window.__dojoApplySaveImport` — the exact function the picker calls.
 
 ---
 
+## QTE demo mode (DOJO ONLY): ?qteboost
+
+`?qteboost` on the URL grafts a Fixed/Speed boost window (50-60%, effect 0.5)
+onto the FIRST visible job — Heat on a fresh file — so the boost QTE can be
+verified without progressing to the Ammo jobs. Lives in `DojoCloudSave.cs`
+beside debug speed and shares its gate: applies only once the cloud probe is
+Ready (dojo), logs `qte demo refused` on the public copy; both asserted in
+`cloud_save_test.mjs`. It MUTATES the current file (boost data + a small
+resource top-up) — a tester's tool for throwaway files. Born from the
+2026-08-17 Reddit QTE report round.
+
 ## Debug speed mode (DOJO ONLY)
 
 For chasing player-reported bugs without waiting on real time: **press backtick
