@@ -35,7 +35,10 @@ build from the same reconstructed source still behaves like the original.
 
 ## Getting a build running
 
-The README has the full sequence. Two things it's worth repeating:
+`cp .env.example .env` first — that file is the only place this repo keeps a
+path that differs between machines, and every key in it is optional and
+commented. The README has the full build sequence. Two things it's worth
+repeating:
 
 - **`unity_import.sh --fresh` needs to be run twice the first time.** The first
   pass fails on `Application.CaptureScreenshot is obsolete`; Unity's API updater
@@ -53,6 +56,9 @@ Unity import is slow.
 npm i playwright && npx playwright install chromium   # once
 node scripts/cloud_save_test.mjs unity-work/build/webgl
 ```
+
+(Already have Playwright somewhere else? Point `PLAYWRIGHT_ROOT` at it in
+`.env` instead of installing a second copy.)
 
 That's the release suite (46 checks). It runs the build twice: once with no
 cloud-save backend answering — the public site's situation — and once against a

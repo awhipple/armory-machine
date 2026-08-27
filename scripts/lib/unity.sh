@@ -8,6 +8,7 @@
 # The version is pinned because the patch set in patch_project.sh targets the
 # APIs of this editor. Newer 6000.x releases will very likely work; bump at
 # your own pace.
+. "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 UNITY_VERSION="${UNITY_VERSION:-6000.0.79f1}"
 
 find_unity() {

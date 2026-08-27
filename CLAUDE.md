@@ -71,8 +71,8 @@ artifact only.
 
 | branch | what | checkout |
 |---|---|---|
-| `main` | this project — pipeline, patches, notes, `CLAUDE.md` | `~/projects/armory-machine` |
-| `gh-pages` | the built site Pages serves | `~/projects/armory-machine-pages` |
+| `main` | this project — pipeline, patches, notes, `CLAUDE.md` | this checkout |
+| `gh-pages` | the built site Pages serves | wherever `$ARMORY_PAGES_DIR` points |
 
 Plus **Releases** — a `build-<wasm-hash>` release per public build carrying the
 Windows offline zip and the web zip, so nobody has to own Unity to get the game.
@@ -83,11 +83,13 @@ Consequences to hold in mind while editing:
   hostname/token that isn't already public.
 - **`README.md` is the front page**, `CLAUDE.md` is the long-form log. Keep the
   README aimed at a stranger; put the war stories here.
-- **Don't hard-code paths into `$HOME`.** `scripts/lib/unity.sh` finds the
-  editor (honors `UNITY_BIN` / `UNITY_VERSION`) and `headless` only reaches for
-  xvfb where it exists. Someone else's machine has to be able to run this.
-- MIT (`LICENSE`) covers our tooling only; the scope note there spells out that
-  the game isn't ours and isn't relicensed.
+- **Don't hard-code paths into `$HOME`.** Anything that differs between
+  machines goes in the untracked `.env` (`.env.example` is the tracked
+  template, loaded by `scripts/lib/env.sh` and `env.mjs`); `scripts/lib/unity.sh`
+  finds the editor and `headless` only reaches for xvfb where it exists.
+  Someone else's machine has to be able to run this.
+- MIT (`LICENSE`) covers this project's own tooling; the scope note there
+  spells out that the game belongs to Uken and isn't relicensed.
 
 ---
 
@@ -115,8 +117,8 @@ self-disable off the dojo, so nothing is stripped for the public copy.
 
 **Optional fifth step — offline Windows zip** (`scripts/package_desktop.sh
 --test`): wraps the released `dist/webgl` in the Electron shell at
-`scripts/electron/` and, on the maintainer's approval, ships as a GitHub Release asset
-(tag `desktop-<hash>`) on the pages repo. Full recipe + rationale:
+`scripts/electron/` and, on the maintainer's approval, ships as a GitHub Release
+asset (tag `build-<hash>`, alongside the web zip). Full recipe + rationale:
 `notes/PUBLIC_RELEASE.md` § "Desktop (offline) build".
 
 `unity_import.sh --fresh` discards `unity-work/` and re-copies from the pristine
@@ -152,8 +154,8 @@ expect it to survive** — put the change in `patch_project.sh`.
 - **AssetRipper 1.3.14** — a local web app, not a CLI. Start it headless
   (`--headless --port 9111`), drive it over HTTP (`POST /LoadFile`,
   `POST /Export/UnityProject`); it has an `/openapi.json`.
-- **Unity 6000.0.79f1** with the **WebGL module**, at
-  `~/Unity/Hub/Editor/6000.0.79f1/Editor/Unity`. ~14 GB.
+- **Unity 6000.0.79f1** with the **WebGL module** (~14 GB). Found at the Hub's
+  default install location, or wherever `UNITY_BIN` in `.env` points.
 - **Unity Personal license, activated.** Free under a $200k trailing-12-month
   threshold. Entitlement lives at
   `~/.config/unity3d/Unity/licenses/UnityEntitlementLicense.xml` and includes
@@ -618,7 +620,9 @@ You still can't judge *taste* — layout, whether a colour looks right, whether 
 effect reads as the original. **The maintainer remains the only instrument for that.** But
 "is this drawn at all?" is now a measurement, not a guess. Take the measurement.
 
-Playwright lives at `~/projects/dojo/gateway/.verify-tools`.
+Playwright is resolved by `scripts/lib/playwright.mjs`: `$PLAYWRIGHT_ROOT`
+(set in `.env`) first, then this repo's own `node_modules`. On this machine it
+comes from the dojo's `gateway/.verify-tools`.
 
 `node scripts/cloud_save_test.mjs <build-dir>` is the end-to-end test for the cloud
 save and save-on-hide. It runs the build twice: once served at `/` with nothing

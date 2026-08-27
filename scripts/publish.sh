@@ -15,7 +15,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PAGES="${ARMORY_PAGES_DIR:-$HOME/projects/armory-machine-pages}"
+. "$ROOT/scripts/lib/env.sh"
+PAGES="${ARMORY_PAGES_DIR:-}"
 
 "$ROOT/scripts/publish_webgl.sh"
 

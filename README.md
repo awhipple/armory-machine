@@ -18,6 +18,29 @@ Republished free, **with Uken's permission**.
 
 ---
 
+## Setup
+
+Everything machine-specific lives in one untracked file. Before running any
+script in here:
+
+```bash
+cp .env.example .env
+```
+
+Then edit it if you need to. Every key is optional and commented — the scripts
+auto-detect what they can and tell you exactly which setting is missing when
+they can't. Nothing else in this repository assumes a directory layout, so
+`.env` is the only place your paths go.
+
+| key | when you need it |
+|---|---|
+| `UNITY_BIN` · `UNITY_VERSION` | building, if Unity isn't where the Hub installs it by default |
+| `PLAYWRIGHT_ROOT` | running the headless suites against a Playwright you already have |
+| `ARMORY_PAGES_DIR` | publishing the site — a checkout of the `gh-pages` branch |
+| `PROGRESS_DIR` | optional; a build-progress file for a shell statusline |
+
+`.env` is gitignored, and should stay that way.
+
 ## What's in this repo — and what isn't
 
 **Not here:** the game. No APK, no decompiled C#, no sprites, audio, scenes or

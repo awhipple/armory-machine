@@ -23,11 +23,19 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+. "$ROOT/scripts/lib/env.sh"
 SRC="$ROOT/dist/webgl"
-PAGES="${ARMORY_PAGES_DIR:-$HOME/projects/armory-machine-pages}"
+PAGES="${ARMORY_PAGES_DIR:-}"
 DOMAIN="armory-machine.whipple.ninja"
 
 [[ -f $SRC/index.html ]] || { echo "no published build at $SRC -- run scripts/publish_webgl.sh first"; exit 1; }
+[[ -n $PAGES ]] || { cat >&2 <<'EOF'
+ARMORY_PAGES_DIR is not set -- it must point at a checkout of the gh-pages
+branch (the built site). Put it in .env (see .env.example); create one with:
+
+  git worktree add ../armory-machine-pages gh-pages
+EOF
+exit 1; }
 [[ -d $PAGES/.git ]] || { echo "no pages checkout at $PAGES -- see notes/PUBLIC_RELEASE.md"; exit 1; }
 
 rsync -a --delete \

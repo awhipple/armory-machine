@@ -10,8 +10,8 @@ The public copy is served by GitHub Pages behind the custom domain
 
 | branch | what | checkout |
 |---|---|---|
-| `main` | **this project** — pipeline, patches, notes. The repo's front page. | `~/projects/armory-machine` |
-| `gh-pages` | the **built site** only, what Pages serves | `~/projects/armory-machine-pages` |
+| `main` | **this project** — pipeline, patches, notes. The repo's front page. | this checkout |
+| `gh-pages` | the **built site** only, what Pages serves | wherever `$ARMORY_PAGES_DIR` points |
 
 Releases (Windows offline zip + web zip) hang off the repo, not a branch.
 
@@ -57,8 +57,9 @@ the build that was verified on the dojo.
 1. **Create the public GitHub repo** (`awhipple/armory-machine`) and wire the
    checkouts to it — source on `main`, site on `gh-pages`:
    ```bash
-   git -C ~/projects/armory-machine       push -u origin main
-   git -C ~/projects/armory-machine-pages push -u origin gh-pages
+   git push -u origin main
+   git worktree add ../armory-machine-pages gh-pages   # set ARMORY_PAGES_DIR to it
+   git -C ../armory-machine-pages push -u origin gh-pages
    ```
 2. **GitHub → repo Settings → Pages:** Source "Deploy from a branch", branch
    `gh-pages`, folder `/ (root)`. Then set **Custom domain** =

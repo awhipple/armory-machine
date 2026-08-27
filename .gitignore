@@ -8,6 +8,9 @@ decompiled/
 unity-project/
 derived/
 
+# machine-local config (.env.example is the tracked template)
+.env
+
 # tooling
 tools/
 unity-work/
